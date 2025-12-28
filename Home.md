@@ -24,10 +24,10 @@
 <br>
 
 ## 주요 기능
-- 기능 1 (예: 모임 개설 / 참여 / 삭제)
-- 기능 2
-- 기능 3
-- 기능 4
+- 기능 1 일정 생성/삭제/수정
+- 기능 2 AI 활용 일정 시간대별 자동 배치 기능
+- 기능 3 오픈 채팅 기능
+- 기능 4 비디오 송출 기능(스터디 룸)
 
 <br>
 
@@ -47,9 +47,9 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
+| Frontend | React, TypeScript |
+| Backend | Spring Boot, MySQL, JWT |
+| DevOps | GitHub Actions, Docker, AWS |
 
 <br>
 
@@ -59,8 +59,12 @@
 |------|-----------|
 | 12/22 ~ 01/04 | 기획 |
 | 01/05 ~ 01/18 | 설계 |
-| MM/DD ~ MM/DD | 개발 |
-| MM/DD ~ MM/DD | 테스팅 및 배포 |
+| 01/19 ~ 02/01 | 개발 |
+| 02/02 ~ 02/08 | 테스팅 및 1차 배포 |
+| 02/09 ~ 03/01 | 개발 |
+| 03/02 ~ 03/08 | 테스팅 및 2차 배포 |
+| 03/09 ~ 03/22 | 개발 |
+| 03/23 ~ 03/26 | 테스팅 및 3차 배포 |
 
 <br>
 
@@ -70,7 +74,7 @@
 <br>
 
 ## API 명세서
-- [Google Sheet](#)
+- [Google Sheet](https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?gid=1878554884#gid=1878554884)
 
 <br>
 
