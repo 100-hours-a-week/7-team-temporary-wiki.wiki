@@ -1,10 +1,10 @@
 ### 1. MOLIP 프로젝트를 프로젝트로 지정 한 뒤 Spring-Backlog 칸반 보드 issue 생성
 
-![image.png](attachment:f165c30b-c21d-4a9a-813f-e8691ce63449:image.png)
+<img width="1211" height="526" alt="image" src="https://github.com/user-attachments/assets/5757b3ce-735b-44b7-a7f4-4df97d3814aa" />
 
 ### 2. Commit 메시지에 issue 번호 등록 → 자동으로 커밋을 등록한 issue와 연결
 
-![image.png](attachment:7dd9b316-c7f5-4df2-84ad-6b6bfeeb50f8:image.png)
+<img width="1011" height="566" alt="image (1)" src="https://github.com/user-attachments/assets/ef6a6602-b975-4248-98b9-870887134c1d" />
 
 ```java
 git commit -m "feat : #10/issue 테스트"
@@ -30,14 +30,14 @@ issue 키워드는 다음 키워드와 함께 커밋 메시지를 작성하면 i
 - resolves
 - resolved
 
-![image.png](attachment:ae6795f2-5b3f-4c93-8614-b8b5af86c202:image.png)
+<img width="1022" height="462" alt="image (2)" src="https://github.com/user-attachments/assets/28fb76e8-6d33-4dee-82c0-54a6bca8545b" />
 
 다음과 같이 종료할 issue를 지정하고, Wiki Repo에 PR을 올린다.
 
 이후 Merge를 진행하면
 
-![image.png](attachment:702eb87e-38a8-4f7b-a7d4-a6607bd555f7:image.png)
+<img width="1049" height="503" alt="image (3)" src="https://github.com/user-attachments/assets/5c90790f-ca80-45fd-8c83-7122db25c352" />
 
-![image.png](attachment:9fe95749-e372-4b21-ab0a-e83904bd276d:image.png)
+<img width="407" height="288" alt="image (4)" src="https://github.com/user-attachments/assets/d61271c5-8cfe-4348-b993-d654df895516" />
 
 다음과 같이 issue가 자동으로 종료된다.
