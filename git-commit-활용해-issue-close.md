@@ -1,5 +1,3 @@
-## 참고 - git commit 활용해 wiki issue close 하기
-
 ### 1. MOLIP 프로젝트를 프로젝트로 지정 한 뒤 Spring-Backlog 칸반 보드 issue 생성
 
 ![image.png](attachment:f165c30b-c21d-4a9a-813f-e8691ce63449:image.png)
