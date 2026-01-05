@@ -1,5 +1,5 @@
 # 프로젝트 이름 Backend Wiki
-a
+
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Backend Repository](https://github.com/100-hours-a-week/7-team-temporary-be)
 
@@ -144,3 +144,9 @@ deploy |
 | JaCoCo |  |  |
 | Java Test Fixtures |  |  |
 | SonarQube |  |  |
+
+
+## 개념적 모델링(ER Diagram - 까마귀 발)
+
+
+## 용어 사전
