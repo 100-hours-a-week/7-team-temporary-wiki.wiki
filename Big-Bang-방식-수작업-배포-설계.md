@@ -110,7 +110,8 @@ curl https://domain/api/health
 ```java
 pm2 stop all
 
-git reset --hard <LAST_STABLE_COMMIT>
+git fetch origin
+git checkout <해당커밋지점>
 
 npm install && npm run build
 
