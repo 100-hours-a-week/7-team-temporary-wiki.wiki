@@ -41,7 +41,7 @@
 
 |엔드포인트 | Method | 역할 | 비고|
 |-- | -- | -- | --|
-|/agent/chat | POST | 메인 대화 및 의도 파악 | 10회 제한, 도구 호출(Tool Call)의 관문|
+|/chat | POST | 메인 대화 및 의도 파악 | 10회 제한, 도구 호출(Tool Call)의 관문|
 |/tools/report | GET | 주간 활동 요약 리포트 (MCP) | 월요일 00:30 활성, DB 데이터 통계 분석|
 |/tools/recommend | POST | 차주 작업 추천 및 배치 (MCP) | 과거 패턴 분석 및 시간 충돌(Conflict) 감지|
 |/tools/execute | POST | 추천 결과 최종 DB 반영 (MCP) | 챗봇 내 사용자 확정 시 호출|
