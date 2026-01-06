@@ -4,7 +4,6 @@
 
 ---
 
-
 ## 🧭 기획 / 방향성
 - [[Vision]]
 - [[Roadmap]]
@@ -14,9 +13,8 @@
 
 ---
 
-## 🌀 애자일
+## 🌀 스크럼
 - [[Daily‐Scrum]]
-- [[PL 미팅 ‐ 풀스택]]
 - [[Product‐Backlog]]
 - [[Sprint‐Planning]]
 - [[Sprint‐Backlog]]
@@ -29,23 +27,24 @@
 ## 🖥️ 프론트엔드
 - [[Frontend Wiki]]
 - [[프론트엔드 기술 스택 선정]]
-
+- [[PL 미팅 ‐ 풀스택]]
 ---
 
 ## 🖥️ 백엔드
 - [[Backend Wiki]]
-
+- [[PL 미팅 ‐ 풀스택]]
 ---
 
 ## ☁️ 클라우드
 - [[Big Bang 방식 수작업 배포 설계]]
 - [[CI 파이프라인 구축 설계]]
 - [[CD 파이프라인 구축]]
-
+- [[PL 미팅 ‐ 클라우드]]
 ---
 
 ## 🤖 인공지능
 - [[AI Service Architecture Design — Approval Proposal]]
+- [[PL 미팅 ‐ 인공지능]]
 
 ---
 ## 📌 팀 규칙
