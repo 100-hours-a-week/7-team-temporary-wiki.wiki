@@ -80,6 +80,47 @@ Flash Attention 등 메모리 효율적 연산 기법을 적용하여 리포트 
 챗봇 인터페이스에서 사용자의 대기 이탈을 방지하는 가장 중요한 UX 지표  
 $T_{TTFT} = t_{first\_token} - t_{request}$
 
+- TPOT (Time Per Output Token): 첫 토큰 이후 각 토큰이 생성되는 평균 간격  
+연산 병목으로 텍스트 출력이 끊기는지 확인  
+$T_{TPOT} = \frac{T_{total} - T_{TTFT}}{N_{tokens} - 1}$
+
+- E2E Latency (End-to-End Latency): 전체 작업 스케줄링 리포트가 완료되어 사용자에게 전달되는 총 시간  
+플래너의 복잡한 배치 작업 생성 기능의 최종 완성 속도를 측정
+
+### 2. 처리량 및 부하 지표
+시스템이 단위 시간당 처리할 수 있는 작업량과 확장성을 측정한다.
+
+- TPS (Tokens Per Second): 초당 생성되는 토큰의 총량  
+추론 엔진(vLLM, TensorRT-LLM 등)의 최적화 효율을 직접적으로 나타낸다  
+$\text{TPS} = \frac{\sum N_{tokens}}{\sum T_{inference}}$
+
+- RPS (Requests Per Second): 시스템이 장애 없이 초당 수용 가능한 최대 요청 수  
+특정 시점(예: 아침 시간대)에 사용자가 몰릴 때 서버가 버틸 수 있는 한계치를 파악
+
+### 3. 자원 및 효율성 지표
+인프라 운영 비용과 하드웨어 효율성을 측정한다.
+
+- Peak VRAM Usage: 추론 중 점유하는 최대 GPU 메모리 양  
+양자화(Quantization)를 통한 모델 경량화 성능을 검증하고, 단일 GPU 내 멀티 배칭 가능 여부를 결정
+
+- GPU Utilization (Compute Intensity): 추론 중 GPU 연산 유닛의 사용률  
+하드웨어 가속 기법이 실제 연산 장치를 얼마나 밀도 있게 사용하는지 확인
+
+- Cost per Request: 요청 1건당 발생하는 API 비용 또는 인프라 감가상각 비용  
+비즈니스 지속 가능성을 수치로 제시
+
+### 4. 측정 방법론 및 환경 설정
+정확한 비교를 위해 다음과 같은 통제된 환경에서 측정을 수행
+
+- 측정 시나리오 구성
+- - 단일 요청 (Single Query): 단일 사용자의 작업 배치 요청에 대한 지연 시간 측정.
+- - 동시 요청 (Concurrent Load): 10, 50, 100명의 가상 사용자가 동시에 요청을 보낼 때의 처리량 및 응답 저하율 측정.
+- - 가변 문맥 (Variable Context): 500자(단기 계획)부터 4,000자(월간 리포트 분석)까지 문맥 길이에 따른 성능 변화 측정.
+
+- 성능 측정 도구 (Toolstack)
+- - Load Testing: Locust 또는 k6를 사용하여 동시 접속자 시뮬레이션.
+- - Profiling: NVIDIA Nsight Systems 또는 PyTorch Profiler를 통한 GPU 커널 연산 분석.
+- - Monitoring: Prometheus와 Grafana를 연동하여 추론 서버의 실시간 리소스 점유율 기록.
 
 ## 제출 항목
 
