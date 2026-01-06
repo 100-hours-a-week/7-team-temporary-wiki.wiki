@@ -33,7 +33,7 @@
 
 ### 사용도구
 
-- docker, git, ssh, nginx
+- git, ssh, nginx
 - spring, react, mysql, fastAPI
 - firebase, S3, route53
 
@@ -61,52 +61,36 @@
 3. 서버상태점검
 4. ssh 접속
 5. 프로젝트 pull
-6. docker 이미지 build
+6. 프로젝트 build
 7. 기존서비스 중지
-8. docker 이미지 실행
-9. 컨테이너 상태 및 로그 확인
+8. pm2로 신규 빌드 파일 실행
+9. pm2 로그 확인
 10. health check 확인
 11. 기본적인 e2e테스트 수행
 
 ### 배포시 실행 명령어
 ```java
-# 1. 서버 접속
+# 서버 접속
 ssh ubuntu@server-ip
 
-# 2. 코드 반영
+# 코드 반영
 git pull origin main
 
-# 3. 이미지 빌드 (서버 내부)
-docker build -t next:latest ./frontend
-docker build -t backend:latest ./backend
-docker build -t ai:latest ./ai
+# 빌드
+npm install && npm run build
 
-# 4. 전체 서비스 중지 (Big Bang)
-docker stop next backend ai
-docker rm next backend ai
+# 전체 서비스 중지 (Big Bang)
+pm2 stop all
 
-# 5. 컨테이너 기동
-docker run -d --name next \
-  --network app-net \
-  -e NODE_ENV=production \
-  next:latest
+# 전체 서비스 기동 (Big Bang)
+pm2 start ecosystem.config.js
+pm2 save
 
-docker run -d --name backend \
-  --network app-net \
-  backend:latest
+# 로그 확인
+pm2 logs
 
-docker run -d --name ai \
-  --network app-net \
-  ai:latest
-
-# 6. 컨테이너 확인 & 로그 확인
-docker ps
-docker logs -f backend
-docker logs -f ai
-docker logs -f frontend
-
-# 7. Health Check
-curl <https://domain/api/health>
+# Health Check
+curl https://domain/api/health
 
 ```
 ### 롤백 시행 기준
@@ -115,43 +99,27 @@ curl <https://domain/api/health>
 ### 롤백 시나리오 & 소요시간
 
 1. db마이그레이션 롤백(30분-1시간)
-2. 기존 이미지 중지 & 삭제(30초)
-3. 배포전 롤백 버젼 이미지 확인(30초)
-4. 해당이미지로 재배포(1분)
-5. docker 컨테이너 확인 및 로그확인(30초)
+2. 기존 서비스 중지(30초)
+3. 롤백 지점 커밋 확인(30초)
+4. 해당 커밋 pull 및 재빌드(1분)
+5. pm2로 롤백파일 실행(1분)
+5. pm2 로그 확인(30초)
 6. 헬스체크 확인(30초)
 
 ### 롤백시 실행 명령어
 ```java
-# 1. 서버 접속
-ssh ubuntu@server-ip
+pm2 stop all
 
-# 2. 이미지 확인
-docker images
+git reset --hard <LAST_STABLE_COMMIT>
 
-# 2. 출력
-REPOSITORY   TAG        IMAGE ID
-next         v1.3.0     aaa111
-next         v1.2.0     bbb222   ← 롤백 대상
-next         v1.1.0     ccc333
+npm install && npm run build
 
-# 3. 기존 서비스 중단 및 삭제
-docker stop next
-docker rm next
+pm2 start ecosystem.config.js
 
-# 4. 롤백이미지 실행
-docker run -d \
-  --name next \
-  --network app-net \
-  -e NODE_ENV=production \
-  next:v1.2.0
+pm2 save
 
-# 5. 서버 실행 및 로그확인
-docker ps
-docker logs -f next
+curl https://domain/api/health
 
-# 6. Health Check
-curl <https://domain/api/health>
 ```
 
 ### 체크리스트
@@ -168,9 +136,9 @@ curl <https://domain/api/health>
 - [ ]  배포 브랜치 확인
 - [ ]  새로운 코드 git pull 여부
 - [ ]  서버상태확인
-- [ ]  기존이미지 삭제
-- [ ]  신규 이미지 빌드 및 가동
-- [ ]  배포후 서버활성상태확인
+- [ ]  기존 서버 중지
+- [ ]  신규 빌드 및 실행
+- [ ]  배포후 서버 활성상태 확인
 - [ ]  헬스체크
 
 **에러 발생시 대응방안 체크리스트**
@@ -184,10 +152,10 @@ curl <https://domain/api/health>
 **롤백 상황 발생시 체크리스트**
 
 - [ ]  데이터베이스 마이그레이션 복구
-- [ ]  롤백대상 이미지 확인
+- [ ]  롤백대상 커밋 확인 및 pull
 - [ ]  기존서비스 중지
-- [ ]  해당 이미지로 재배포
-- [ ]  도커 컨테이너 상태 & 로그확인
+- [ ]  해당 커밋 재빌드 및 재배포
+- [ ]  로그확인
 - [ ]  헬스체크 확인
 
 ## 빅뱅배포 도입 배경 및 한계 분석
