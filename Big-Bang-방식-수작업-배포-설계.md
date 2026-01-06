@@ -7,7 +7,7 @@
 -- | -- | -- | -- | -- | --
 배포전 | RUNNING(V1) | RUNNING(V1) | RUNNING | RUNNING | 정상
 배포중 | DOWN(X) | DOWN(X) | RUNNING | DOWN(X) | 전체기능 장애
-배포후 | RUNNING(V2) | RUNNING(V2) | RUNNING | RUNNING | 정상
+배포후 | RUNNING(V2) | RUNNING(V2) | RUNNING | RUNNING(V2) | 정상
 
 ## 배포 절차와 설명서
 ### 담당자
