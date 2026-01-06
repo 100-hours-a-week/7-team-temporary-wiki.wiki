@@ -32,7 +32,7 @@
 ## 제출 항목
 
 api 명세서  
-https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
+- https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
 
 # II. 모델 추론 성능 최적화
 
