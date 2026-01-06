@@ -79,10 +79,10 @@ git pull origin main
 # 빌드
 npm install && npm run build
 
-# 전체 서비스 중지 (Big Bang)
+# 전체 서비스 중지
 pm2 stop all
 
-# 전체 서비스 기동 (Big Bang)
+# 전체 서비스 기동
 pm2 start ecosystem.config.js
 pm2 save
 
@@ -108,17 +108,24 @@ curl https://domain/api/health
 
 ### 롤백시 실행 명령어
 ```java
+# 전체 서비스 중지
 pm2 stop all
 
+# 코드 반영
 git fetch origin
 git checkout <해당커밋지점>
 
+# 빌드
 npm install && npm run build
 
+# 전체프로세스 재시작
 pm2 start ecosystem.config.js
-
 pm2 save
 
+# 로그 확인
+pm2 logs
+
+# 헬스체크
 curl https://domain/api/health
 
 ```
