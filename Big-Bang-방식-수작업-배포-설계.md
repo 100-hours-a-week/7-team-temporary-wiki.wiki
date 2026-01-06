@@ -1,6 +1,6 @@
 ## 수작업 배포 아키텍쳐 다이어그램
 ### 빅뱅배포 아키텍쳐 이미지
-<img width="738" height="569" alt="image" src="https://github.com/user-attachments/assets/4bda0e56-b4c8-4aea-8269-c7fe1e800d06" />
+<img width="700" height="544" alt="스크린샷 2026-01-06 오후 1 06 10" src="https://github.com/user-attachments/assets/79b3ceff-2459-48e3-a0d3-0692c91709d8" />
 
 ### 배포전후 단계별 상태
 구분 | Frontend | Backend | DB | AI | 서비스 상태
