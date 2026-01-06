@@ -27,24 +27,6 @@
 ## 설계 과제  
 본 API는 기존 서비스 아키텍처 내에서 **작업 분석 및 플래너 배치 엔진**과 **과거 데이터 조회와 포트 생성**의 역할을 수행한다.
 
-### 1) AI 모델 엔드포인트   
-**[A. Planner & Task 관리 (Core ML)]**  
-
-|엔드포인트 | Method | 역할 | 비고|
-|-- | -- | -- | --|
-|/ai/tasks/todo | GET | 수행되지 않은 Todo list 조회 | 사전 입력된 과업 및 시간 미배치 과업 리스트|
-|/ai/planner/today | GET | 당일 확정된 플래너 데이터 조회 | 홈피드 출력용 (AI 배치 결과 포함)|
-|/ai/segment | POST | 2시간 이상 과업 세분화 | 하위 작업 분할 및 상위 작업 제거 로직|
-|/ai/arrange | POST | 가용 시간 내 최적 스케줄링 | 1일 1회 제한, 집중 시간대 매칭 알고리즘|
-
-**[B. Agent & MCP Tools (Intelligence)]**  
-
-|엔드포인트 | Method | 역할 | 비고|
-|-- | -- | -- | --|
-|/chat | POST | 메인 대화 및 의도 파악 | 10회 제한, 도구 호출(Tool Call)의 관문|
-|/tools/report | GET | 주간 활동 요약 리포트 (MCP) | 월요일 00:30 활성, DB 데이터 통계 분석|
-|/tools/recommend | POST | 차주 작업 추천 및 배치 (MCP) | 과거 패턴 분석 및 시간 충돌(Conflict) 감지|
-|/tools/execute | POST | 추천 결과 최종 DB 반영 (MCP) | 챗봇 내 사용자 확정 시 호출|
 
 
 ## 제출 항목
