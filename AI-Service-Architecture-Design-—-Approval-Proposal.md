@@ -122,7 +122,30 @@ $\text{TPS} = \frac{\sum N_{tokens}}{\sum T_{inference}}$
 - - Profiling: NVIDIA Nsight Systems 또는 PyTorch Profiler를 통한 GPU 커널 연산 분석.
 - - Monitoring: Prometheus와 Grafana를 연동하여 추론 서버의 실시간 리소스 점유율 기록.
 
-## 제출 항목
+## 측정 비교 결과
+### 1. 시스템 구성 개요
+|구분 | Gemini API 시스템 (Managed) | RunPod 호스팅 시스템 (Self-hosted)|
+|-- | -- | --|
+|사용 모델 | - | - |
+|인프라 | Google Managed Infrastructure | RunPod (NVIDIA L40S 48GB x 1)
+|추론 엔진 | Cloud API Endpoint | vLLM (with PagedAttention & CUDA 12.x)
+
+### 2. 정량적 성능 지표 비교
+동일한 000 토큰 내외의 '사용자 과거 데이터 기반 리포트 생성' 요청을 50회 반복 측정  
+
+|성능 지표 | Gemini API (Base) | RunPod (Optimized) | 비고|
+|-- | -- | -- | --|
+|TTFT (첫 토큰 지연 시간)| - | - | - |
+|TPOT (토큰당 평균 생성 시간)| - | - | - |
+|E2E Latency (총 응답 시간)| - | - | - |
+|TPS (초당 토큰 생성량)| - | - | - |
+|RPS (초당 최대 요청 수)| - | - | - |
+|Peak VRAM Usage| - | - | - |
+|GPU Utilization| - | - | - |
+|Cost per Request| - | - | - |
+|성공률 (Success Rate)| - | - | - |
+
+
 
 # III. 서비스 아키텍처 모듈화
 
