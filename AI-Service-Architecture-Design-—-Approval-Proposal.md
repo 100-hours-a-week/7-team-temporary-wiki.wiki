@@ -81,4 +81,4 @@ Flash Attention 등 메모리 효율적 연산 기법을 적용하여 리포트 
 ## 설계 과제
 
 ## 제출 항목
-
+$$T_{TTFT} = t_{first\_token} - t_{request}$$
