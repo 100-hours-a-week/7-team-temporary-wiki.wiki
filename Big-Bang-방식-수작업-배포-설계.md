@@ -1,7 +1,6 @@
 ## 수작업 배포 아키텍쳐 다이어그램
 ### 빅뱅배포 아키텍쳐 이미지
-<img width="660" height="476" alt="image" src="https://github.com/user-attachments/assets/dd839a37-e1f2-4124-be6e-505f3c671e90" />
-
+<img width="738" height="569" alt="image" src="https://github.com/user-attachments/assets/4bda0e56-b4c8-4aea-8269-c7fe1e800d06" />
 ### 배포전후 단계별 상태
 구분 | Frontend | Backend | DB | AI | 서비스 상태
 -- | -- | -- | -- | -- | --
@@ -208,7 +207,7 @@ curl <https://domain/api/health>
 | **V2** | - 다자간 채팅 (WebSocket)<br>- 실시간 메시지 송수신<br>- 알림과 연계된 실시간 서비스 | - 실시간성이 요구되는 작업 발생<br>- 소켓 서버 추가됨<br>- 대량의 메시지 관리 |
 | **V3** | - 다자간 웹캠 (WebRTC)<br>- 방당 최대 20명<br>- 최대 N개의 독서실 유지 | - WebRTC 추가<br>- 미디어 서버 추가<br>- 방당 20명, 최대 N개의 실시간 통신 처리<br>- 채팅보다 더 높은 실시간성 |
 
- ### 빅뱅배포 선정 이유
+### 빅뱅배포 선정 이유
 
 - **MVP 단계 우선순위:** 고가용성/무중단에 비용·복잡도를 투자하기보다 **빠르고 단순하게 출시/운영**하는 것이 핵심
     - 시장 반응을 빨리 보고, 이후 실시간성 요구를 판단해 개선 예정
