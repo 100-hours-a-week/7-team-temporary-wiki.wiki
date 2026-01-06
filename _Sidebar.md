@@ -26,11 +26,14 @@
 
 ---
 
-## 🖥️ 풀스택
+## 🖥️ 프론트엔드
 - [[Frontend Wiki]]
-- [[Backend Wiki]]
 - [[프론트엔드 기술 스택 선정]]
-- [[git commit 활용해 issue close]]
+
+---
+
+## 🖥️ 백엔드
+- [[Backend Wiki]]
 
 ---
 
