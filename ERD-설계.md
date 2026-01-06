@@ -1,6 +1,12 @@
 ## ERD
 
 
+### DATETIME vs TIMESTAMP
+
+### VARCHAR vs TEXT
+
+### BIGINT vs INTEGER
+
 ***
 
 
