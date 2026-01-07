@@ -146,194 +146,75 @@ DAU | 30명
 
 **[Frontend]**
 ```
-#!/bin/bash
-set -e
+# 1. 프론트엔드 파일 경로로 이동
+cd 7-team-temporary-frontend
 
-# ========= 설정 =========
-REPO_URL="https://github.com/100-hours-a-week/7-team-temporary-fe"
-APP_DIR="/srv/molip/frontend"
-BRANCH="main"
+# 2. 코드 최신화
+git pull origin main
 
-PM2_ECOSYSTEM="ecosystem.config.js"
-# =======================
+# 3. 의존성 설치 및 애플리케이션 빌드
+npm install
+npm run build 
 
-# 1)프로젝트 클론/업데이트
-if [ -d "$APP_DIR/.git" ]; then
-  cd "$APP_DIR"
-  git fetch origin
-  git checkout "$BRANCH"
-  git pull origin "$BRANCH"
-else
-  sudo mkdir -p "$(dirname "$APP_DIR")"
-  sudo chown -R "$USER:$USER" "$(dirname "$APP_DIR")"
-  git clone "$REPO_URL" "$APP_DIR"
-  cd "$APP_DIR"
-  git checkout "$BRANCH"
+# 4. 애플리케이션 실행
+if pm2 describe "frontend" >/dev/null 2>&1; then
+  pm2 delete "frontend" >/dev/null 2>&1 || true
 fi
+pm2 start "npm" --name "frontend" -- run start -- -p 3000
 
-# 2) 의존성 설치 & 빌드 
-if [ -f package-lock.json ]; then
-  npm ci
-else
-  npm install
-fi
-npm run build
+# 5. 홈 디렉토리로 다시 이동
+cd ~
 
-# ) PM2 기동/리로드
-pm2 startOrReload "$PM2_ECOSYSTEM"
-pm2 save
-
-echo "[FE/PM2] 완료: PM2로 프론트 실행 중"
 ```
 **[Backend]**
 ```
-#!/bin/bash
-set -e
+# 1. 백엔드 파일 경로로 이동
+cd 7-team-temporary-backend
 
-# ========= 설정 =========
-REPO_URL="https://github.com/100-hours-a-week/7-team-temporary-be"
-APP_DIR="/srv/molip/backend"
-BRANCH="main"
+# 2. 코드 최신화
+git pull origin main
 
-SERVICE_NAME="molip-backend"
-APP_JAR="/srv/molip/backend/app.jar"     # 고정 경로로 복사해서 systemd가 이걸 실행
+# 3. JAR 생성
+./gradlew clean bootjar
 
-# 헬스체크 URL (네 앱에 맞게 수정)
-HEALTHCHECK_URL="http://127.0.0.1:8080/api/health"
-# =======================
-  
-# 1) 프로젝트 클론/업데이트 
-if [ -d "$APP_DIR/.git" ]; then
-  cd "$APP_DIR"
-  git fetch origin
-  git checkout "$BRANCH"
-  git pull origin "$BRANCH"
-else
-  sudo mkdir -p "$(dirname "$APP_DIR")"
-  sudo chown -R "$USER:$USER" "$(dirname "$APP_DIR")"
-  git clone "$REPO_URL" "$APP_DIR"
-  cd "$APP_DIR"
-  git checkout "$BRANCH"
+# 4. 생성된 JAR 경로 찾기
+JAR_PATH=$(ls -1 build/libs/*.jar 2>/dev/null | grep -v) "plain | head -n 1"
+
+# 5. 애플리케이션 실행
+if pm2 describe "$PM2_AI_NAME" >/dev/null 2>&1; then
+  pm2 delete "$PM2_AI_NAME" >/dev/null 2>&1 || true
 fi
+pm2 start "java" --name "backend" -- \
+-jar "$JAR_PATH" \
+--server.port=8080 
 
-# 2) 빌드 (Gradle Wrapper)
-chmod +x ./gradlew
-./gradlew clean build -x test
-
-# 3) JAR 배포 
-JAR_PATH="$(ls -1 build/libs/*.jar | head -n 1)"
-if [ -z "$JAR_PATH" ]; then
-  echo "JAR 파일을 찾지 못했어: build/libs/*.jar"
-  exit 1
-fi
-
-sudo mkdir -p "$(dirname "$APP_JAR")"
-sudo cp "$JAR_PATH" "$APP_JAR"
-sudo chown root:root "$APP_JAR"
-sudo chmod 644 "$APP_JAR"
-
-# 4) systemd 서비스 생성/갱신
-SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
-sudo tee "$SERVICE_FILE" >/dev/null <<EOF
-[Unit]
-Description=MOLIP Spring Boot Backend
-After=network.target
-
-[Service]
-Type=simple
-User=root
-WorkingDirectory=$(dirname "$APP_JAR")
-ExecStart=/usr/bin/java -jar ${APP_JAR}
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-# 5) 서비스 재시작 
-sudo systemctl daemon-reload
-sudo systemctl enable "$SERVICE_NAME"
-sudo systemctl restart "$SERVICE_NAME"
-
-# 6) 헬스체크 
-curl -fsS "$HEALTHCHECK_URL" >/dev/null
-echo "[BE] 완료: Backend 배포 및 기동 성공"
+# 6. 홈 디렉토리로 다시 이동
+cd ~
 ```
 
 **[AI]**
 ```
-# AI.sh
-# ========= 설정 =========
-REPO_URL="https://github.com/100-hours-a-week/7-team-temporary-ai"
-APP_DIR="/srv/molip/ai"
-BRANCH="main"
+# 1. AI 파일 경로로 이동
+cd 7-team-temporary-ai
 
-SERVICE_NAME="molip-ai"
-VENV_DIR="/srv/molip/ai/.venv"
+# 2. 코드 최신화
+git pull origin main
 
-# FastAPI 엔트리포인트 (예: main:app)
-APP_MODULE="main:app"
-PORT="8000"
+# 3. 가상 환경 실행
+source .venv/bin/activate
 
-HEALTHCHECK_URL="http://127.0.0.1:${PORT}/health"
-# =======================
+# 4. 의존성 설치
+pip install -r requirements.txt
 
-
-# 1) 프로젝트 클론/업데이트 
-if [ -d "$APP_DIR/.git" ]; then
-  cd "$APP_DIR"
-  git fetch origin
-  git checkout "$BRANCH"
-  git pull origin "$BRANCH"
-else
-  sudo mkdir -p "$(dirname "$APP_DIR")"
-  sudo chown -R "$USER:$USER" "$(dirname "$APP_DIR")"
-  git clone "$REPO_URL" "$APP_DIR"
-  cd "$APP_DIR"
-  git checkout "$BRANCH"
+# 5. AI 서버 가동
+if pm2 describe "ai" >/dev/null 2>&1; then
+  pm2 delete "ai" >/dev/null 2>&1 || true
 fi
-
-# 2) 가상환경 생성 & 의존성 설치
-if [ ! -d "$VENV_DIR" ]; then
-  python3 -m venv "$VENV_DIR"
-fi
-
-"$VENV_DIR/bin/pip" install -U pip
-if [ -f requirements.txt ]; then
-  "$VENV_DIR/bin/pip" install -r requirements.txt
-else
-  # requirements.txt 없으면 최소 실행 패키지
-  "$VENV_DIR/bin/pip" install fastapi uvicorn
-fi
-
-# 4) systemd 서비스 생성/갱신 
-SERVICE_FILE="/etc/systemd/system/${SERVICE_NAME}.service"
-sudo tee "$SERVICE_FILE" >/dev/null <<EOF
-[Unit]
-Description=MOLIP FastAPI Service
-After=network.target
-
-[Service]
-Type=simple
-User=root
-WorkingDirectory=${APP_DIR}
-ExecStart=${VENV_DIR}/bin/uvicorn ${APP_MODULE} --host 0.0.0.0 --port ${PORT}
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-echo "===== [AI] 5) 서비스 재시작 ====="
-sudo systemctl daemon-reload
-sudo systemctl enable "$SERVICE_NAME"
-sudo systemctl restart "$SERVICE_NAME"
-
-echo "===== [AI] 6) 헬스체크 ====="
-curl -fsS "$HEALTHCHECK_URL" >/dev/null
-echo "[AI] 완료: AI 서버 배포 및 기동 성공"
+pm2 start ".venv/bin/uvicorn" --name "ai" -- \
+  main:app --host "0.0.0.0" --port "8000"
+  
+# 6. 홈 디렉토리로 다시 이동
+cd ~
 ```
 # 3. 롤백 절차와 설명
 
