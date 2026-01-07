@@ -56,52 +56,47 @@
 <ul>
 <li>1일 평균 배포 횟수: 0.5-1회</li>
 </ul>
-<h3>2.4.1. 프론트엔드 예상 실행시간</h3>
-<ul>
-<li>git fetch/checkout/pull: 5초</li>
-<li>npm ci: 30초</li>
-<li>npm run build: 15초</li>
-<li>합계: 50초</li>
+
+## 2.4.1. 프론트엔드 예상 실행시간
+
+| 단계 | 작업 내용 | 예상 소요 시간 |
+| --- | --- | --- |
+| 1 | git fetch / checkout / pull | 5초 |
+| 2 | npm ci | 30초 |
+| 3 | npm run build | 15초 |
+| **합계** |  | **50초** |
+
 </ul>
-<h3>2.4.2. 백엔드 예상 실행시간</h3>
-<ul>
-<li>git fetch/checkout/pull: 5초</li>
-<li>chmod +x ./gradlew : 0초</li>
-<li>./gradlew clean build -x test
-<ul>
-<li>캐시/의존성 웜(warm): 30–180초</li>
-<li>콜드(cold, 의존성 다시 받는 날): -5분</li>
-</ul>
-</li>
-<li>JAR 복사/권한: 5-15초</li>
-<li>systemd reload/restart: 5-20초</li>
-<li>healthcheck: 1-5초</li>
-<li>합계
-<ul>
-<li>웜기준: 46–225초 (약 0.8–3.8분)</li>
-<li>콜드 기준: 316-345초 (약 5.3-5.8분)</li>
-</ul>
-</li>
-</ul>
-<h3>2.4.3. AI 예상 실행시간</h3>
-<ul>
-<li>git fetch/checkout/pull: 5초</li>
-<li>venv 생성(이미 있으면 0) : <strong>0–20초</strong></li>
-<li>pip install -r requirements.txt
-<ul>
-<li>이미 설치 된거 많으면 10-60초</li>
-<li>설치할거 많으면 1-4분</li>
-</ul>
-</li>
-<li>systemd reload/restart: 5-20초</li>
-<li>healthcheck: 1-5초</li>
-<li>합계:
-<ul>
-<li>이미 requirements.txt에 이미 설치된게 많으면: 10-60초</li>
-<li>requirements.txt에 설치할게 많으면 1-4분</li>
-</ul>
-</li>
-</ul>
+
+## 2.4.2. 백엔드 예상 실행시간
+
+| 단계 | 작업 내용 | 예상 소요 시간 |
+| --- | --- | --- |
+| 1 | git fetch / checkout / pull | 5초 |
+| 2 | chmod +x ./gradlew | 0초 |
+| 3 | ./gradlew clean build -x test (웜 캐시) | 30–180초 |
+|  | ./gradlew clean build -x test (콜드 캐시) | 약 5분 |
+| 4 | JAR 복사 및 권한 설정 | 5–15초 |
+| 5 | systemd reload / restart | 5–20초 |
+| 6 | health check | 1–5초 |
+| **합계 (웜 기준)** |  | **46–225초 (약 0.8–3.8분)** |
+| **합계 (콜드 기준)** |  | **316–345초 (약 5.3–5.8분)** |
+
+
+## 2.4.3. AI 예상 실행시간
+
+| 단계 | 작업 내용 | 예상 소요 시간 |
+| --- | --- | --- |
+| 1 | git fetch / checkout / pull | 5초 |
+| 2 | venv 생성 (이미 존재 시 0) | 0–20초 |
+| 3 | pip install -r requirements.txt (기설치 다수) | 10–60초 |
+|  | pip install -r requirements.txt (설치 항목 다수) | 1–4분 |
+| 4 | systemd reload / restart | 5–20초 |
+| 5 | health check | 1–5초 |
+| **합계 (기설치 다수)** |  | **10–60초** |
+| **합계 (설치 항목 다수)** |  | **1–4분** |
+
+
 <h2>2.5. 다운타임 계획</h2>
 <ul>
 <li>일정관리 서비스 특성상 특정시간대(일정추가를 위한 오전,저녁) 외에 트래픽이 적음</li>
