@@ -153,7 +153,11 @@ cd 7-team-temporary-frontend
 git pull origin main
 
 # 3. 의존성 설치 및 애플리케이션 빌드
-npm install
+if [ -f package-lock.json ]; then
+  npm ci
+else
+  npm install
+fi
 npm run build 
 
 # 4. 애플리케이션 실행
