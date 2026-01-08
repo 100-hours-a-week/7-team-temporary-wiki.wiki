@@ -84,6 +84,11 @@ Todo
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(userId)
+특정 유저가 가지고있는 이미지를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 # 🖼 Image Domain
