@@ -55,22 +55,22 @@ Todo
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| email | VARCHAR(50) | ❌ | IDX | 로그인 / 중복검사 |
+| email | VARCHAR(50) | ❌ | IDX* | 로그인 / 중복검사 |
 | password | VARCHAR(60) | ❌ |  | BCrypt 해시 |
-| nickname | VARCHAR(10) | ❌ | IDX | 닉네임 |
+| nickname | VARCHAR(10) | ❌ | IDX* | 닉네임 |
 | gender | VARCHAR(20) | ❌ |  | MALE/FEMALE |
 | birth | DATETIME(6) | ❌ |  | 생년월일 |
 | focusTimeZone | VARCHAR(20) | ❌ |  | MORNING/AFTERNOON/EVENING/NIGHT |
 | dayEndTime | DATETIME(6) | ❌ |  | 하루 종료 기준 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(email) <br />
+1. IDX(email, deletedAt) <br />
 이메일 중복 여부 판단을 위해 이메일을 활용해 유저를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.<br /><br />
-2. IDX(nickname) <br />
+2. IDX(nickname, deletedAt) <br />
 닉네임 중복 여부 판단을 위해 이메일을 활용해 유저를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
 
 ---
@@ -85,15 +85,15 @@ Todo
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 유저 |
+| userId | BIGINT | ❌ | IDX*, FK | 유저 |
 | imageId | BIGINT | ❌ | FK | 이미지 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId) <br />
+1. IDX(userId, deletedAt) <br />
 특정 유저가 가지고있는 이미지를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
 
 ---
