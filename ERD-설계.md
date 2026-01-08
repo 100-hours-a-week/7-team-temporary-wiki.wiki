@@ -27,6 +27,12 @@ Todo
 <h1>📘 ERD 테이블 정의서</h1>
 
 ---
+# 공통
+
+- 인덱스 설정에서 단일 인덱스는 IDX로 표기한다.
+- 복합 인덱스의 경우 (IDX*)로 표기한 테이블 아래에 명시하도록 한다.
+
+---
 
 # 👤 User Domain
 
@@ -102,8 +108,8 @@ Todo
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | uploadKey | CHAR(36) | ❌ | IDX | S3 경로 |
-| uploadStatus | VARCHAR(20) | ❌ | IDX | 업로드 상태 |
-| expiresAt | DATETIME(6) | ❌ | IDX | 만료 시각 |
+| uploadStatus | VARCHAR(20) | ❌ | IDX* | 업로드 상태 |
+| expiresAt | DATETIME(6) | ❌ | IDX* | 만료 시각 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -127,11 +133,11 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| toUserId | BIGINT | ❌ | IDX, FK | 받는 유저 |
-| fromUserId | BIGINT | ❌ | FK | 보낸 유저 |
+| toUserId | BIGINT | ❌ | IDX*, FK | 받는 유저 |
+| fromUserId | BIGINT | ❌ |  | 보낸 유저 |
 | status | VARCHAR(20) | ❌ |  | PENDING/ACCEPT/REJECT |
 | respondedAt | DATETIME(6) | ⭕ |  | 응답 시각 |
-| createdAt | DATETIME(6) | ❌ | IDX | 생성 시간 |
+| createdAt | DATETIME(6) | ❌ | IDX* | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
@@ -161,13 +167,13 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 대상 유저 |
+| userId | BIGINT | ❌ | IDX, IDX*, FK | 대상 유저 |
 | type | VARCHAR(20) | ❌ |  | 알림 타입 |
 | title | VARCHAR(30) | ❌ |  | 제목 |
 | content | VARCHAR(100) | ❌ |  | 내용 |
 | status | VARCHAR(20) | ❌ | IDX | 전송 상태 |
 | scheduledAt | DATETIME(6) | ❌ |  | 예약 |
-| sentAt | DATETIME(6) | ⭕ | IDX | 발송 |
+| sentAt | DATETIME(6) | ⭕ | IDX* | 발송 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -187,10 +193,10 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 유저 |
+| userId | BIGINT | ❌ | IDX*, FK | 유저 |
 | fcmToken | VARCHAR(255) | ❌ |  | FCM 토큰 |
 | platform | VARCHAR(20) | ❌ |  | iOS/Android/Web |
-| isActive | TINYINT(1) | ❌ | IDX | 활성 여부 |
+| isActive | TINYINT(1) | ❌ | IDX* | 활성 여부 |
 | lastSeenAt | DATETIME(6) | ❌ |  | 마지막 접속 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
@@ -207,8 +213,8 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 유저 |
-| planDate | DATE | ❌ | IDX | 날짜 |
+| userId | BIGINT | ❌ | IDX*, FK | 유저 |
+| planDate | DATE | ❌ | IDX* | 날짜 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -223,13 +229,13 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| dayPlanId | BIGINT | ❌ | IDX, FK | 일자 |
+| dayPlanId | BIGINT | ❌ | IDX*, FK | 일자 |
 | parentScheduleId | BIGINT | ⭕ |  | 분할 부모 |
 | title | VARCHAR(25) | ❌ |  | 제목 |
-| status | VARCHAR(20) | ❌ | IDX | TODO/DONE |
-| type | VARCHAR(20) | ❌ | IDX | FIXED/FLEX |
+| status | VARCHAR(20) | ❌ | IDX* | TODO/DONE |
+| type | VARCHAR(20) | ❌ | IDX* | FIXED/FLEX |
 | assignedBy | VARCHAR(20) | ❌ |  | USER/AI |
-| startAt | DATETIME(6) | ❌ | IDX | 시작 |
+| startAt | DATETIME(6) | ❌ | IDX* | 시작 |
 | endAt | DATETIME(6) | ⭕ |  | 종료 |
 | estimatedTimeRange | VARCHAR(20) | ⭕ |  | 소요시간 |
 | focusLevel | INTEGER | ❌ |  | 1~10 |
@@ -274,12 +280,12 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 작성자 |
+| userId | BIGINT | ❌ | IDX*, FK | 작성자 |
 | dayPlanId | BIGINT | ❌ | FK | 일정 |
-| title | VARCHAR(50) | ❌ |  | 제목 |
-| content | VARCHAR(3000) | ❌ |  | 내용 |
-| isOpen | TINYINT(1) | ❌ | IDX | 공개 여부 |
-| createdAt | DATETIME(6) | ❌ | IDX | 생성 시간 |
+| title | CHAR(13) | ❌ |  | 제목 |
+| content | VARCHAR(200) | ❌ |  | 내용 |
+| isOpen | TINYINT(1) | ❌ | IDX* | 공개 여부 |
+| createdAt | DATETIME(6) | ❌ | IDX* | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
@@ -322,8 +328,8 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 유저 |
-| dayReflectionId | BIGINT | ❌ | IDX, FK | 회고 |
+| userId | BIGINT | ❌ | IDX*, FK | 유저 |
+| dayReflectionId | BIGINT | ❌ | IDX*, FK | 회고 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -401,11 +407,11 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| chatRoomId | BIGINT | ❌ | IDX, FK | 채팅방 |
+| chatRoomId | BIGINT | ❌ | IDX*, FK | 채팅방 |
 | messageType | VARCHAR(20) | ❌ |  | TEXT / FILE |
 | content | VARCHAR(3000) | ⭕ |  | 메시지 내용 |
 | isDeleted | TINYINT(1) | ❌ |  | 삭제 여부 |
-| sentAt | DATETIME(6) | ❌ | IDX | 전송 시각 |
+| sentAt | DATETIME(6) | ❌ | IDX* | 전송 시각 |
 | senderType | VARCHAR(20) | ❌ |  | USER / AI |
 | senderId | BIGINT | ⭕ |  | 발신자 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
@@ -506,9 +512,9 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 유저 |
+| userId | BIGINT | ❌ | IDX, IDX*, FK | 유저 |
 | termsId | BIGINT | ❌ | FK | 약관 |
-| isAgreed | TINYINT(1) | ❌ | IDX | 동의 여부 |
+| isAgreed | TINYINT(1) | ❌ | IDX* | 동의 여부 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -526,8 +532,8 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 유저 |
-| startDate | DATE | ❌ | IDX | 시작일 |
+| userId | BIGINT | ❌ | IDX*, FK | 유저 |
+| startDate | DATE | ❌ | IDX* | 시작일 |
 | endDate | DATE | ❌ |  | 종료일 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
