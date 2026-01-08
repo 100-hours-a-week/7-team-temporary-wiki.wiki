@@ -136,11 +136,11 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | id | BIGINT | ❌ | PK | 식별키 |
 | toUserId | BIGINT | ❌ | IDX*, FK | 받는 유저 |
 | fromUserId | BIGINT | ❌ |  | 보낸 유저 |
-| status | VARCHAR(20) | ❌ |  | PENDING/ACCEPTED/REJECTED/CANCELED |
+| status | VARCHAR(20) | ❌ | IDX* | PENDING/ACCEPTED/REJECTED/CANCELED |
 | respondedAt | DATETIME(6) | ⭕ |  | 응답 시각 |
 | createdAt | DATETIME(6) | ❌ | IDX* | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
@@ -158,15 +158,15 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, FK | 본인 |
+| userId | BIGINT | ❌ | IDX*, FK | 본인 |
 | friendId | BIGINT | ❌ |  | 친구 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId) <br />
+1. IDX(userId, deletedAt) <br />
 친구 조회 기능이 자주 발생하고, 친구가 추가되거나 삭제되기전에도 해당 유저아이디를 통해
 친구 목록에 존재하는지 여부에 대해 판단하는 Validation 코드를 작성하므로,
 동등 조건을 통해 범위를 줄여 인덱싱을 구현하는 것이 맞다고 판단했습니다.
@@ -182,16 +182,16 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, IDX*, FK | 대상 유저 |
+| userId | BIGINT | ❌ | IDX*, FK | 대상 유저 |
 | type | VARCHAR(20) | ❌ |  | FRIEND_REQUEST/LIKED/SCHEDULE_REMINDER |
 | title | VARCHAR(30) | ❌ |  | 제목 |
 | content | VARCHAR(100) | ❌ |  | 내용 |
-| status | VARCHAR(20) | ❌ | IDX | PENDING/SENT/FAILED |
+| status | VARCHAR(20) | ❌ |  | PENDING/SENT/FAILED |
 | scheduledAt | DATETIME(6) | ❌ |  | 예약 시간 |
 | sentAt | DATETIME(6) | ⭕ | IDX* | 발송 시간 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
@@ -223,7 +223,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | lastSeenAt | DATETIME(6) | ❌ |  | 마지막 접속 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
@@ -547,16 +547,12 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | id | BIGINT | ❌ | PK | 식별키 |
 | name | VARCHAR(50) | ❌ |  | 약관명 |
 | termsType | VARCHAR(20) | ❌ |  | MANDATORY / OPTIONAL |
-| isActive | TINYINT(1) | ❌ | IDX | 활성 여부 |
+| isActive | TINYINT(1) | ❌ |  | 활성 여부 |
 | version | INTEGER | ❌ |  | 약관 버전 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
-### 인덱스 설정(IDX)
-
-1. IDX(isActive)<br />
-활성화된 약관 전체를 확인하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
 
@@ -570,20 +566,18 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX, IDX*, FK | 유저 |
-| termsId | BIGINT | ❌ | FK | 약관 |
+| userId | BIGINT | ❌ | IDX*, FK | 유저 |
+| termsId | BIGINT | ❌ | IDX*,FK | 약관 |
 | isAgreed | TINYINT(1) | ❌ | IDX* | 동의 여부 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId) <br />
-특정 유저가 거절,동의한 약관 동의 내용 전체 조회가 많다고 생각해 인덱스를 설정했습니다.<br /><br />
-
-2. IDX(userId, isAgreed)<br />
-특정 유저가 동의한 약관 내용 조회가 많다고 생각해 인덱스를 설정했습니다.
+1. IDX(userId, termsId , isAgreed, deletedAt) <br />
+특정 약관 내용에 대한 유저의 동의 여부에 대해  조회가 많다고 생각해 유저아이디를 활용한
+동등 조건 비교를 최상단에 둬서 범위를 효과적으로 줄일 수 있도록 인덱스를 설정했습니다.
 
 ---
 
