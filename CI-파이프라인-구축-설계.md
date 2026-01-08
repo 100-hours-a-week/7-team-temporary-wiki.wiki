@@ -51,10 +51,9 @@
 - main ( 운영서버 배포)
 - develop (기능 통합용) -> 가장 최신상태
 - release ( 스테이징 배포 및 qa용) 
-- feature ( 기능 개발용 - 대)
-- feature ( 기능 개발용 - 소)
+- feature ( 기능 개발용)
 - hotfix ( 운영서버에 예상치못한 오류 해결용)
-- feature → develop → 스테이징 검수 → release → main (운영서버 배포)
+- feature → develop(CI) → release 머지(CI/CD) -> 스테이징 배포 -> qa(수정할떄마다 CI) → main 머지(CI/CD) -> 운영서버 배포 -> hotfix(CI) -> 운영서버배포(CD)
 ## 2.2. CI 서버 선정
 ### 2.2.1. 필요성
 ### 2.2.2. 후보 비교
