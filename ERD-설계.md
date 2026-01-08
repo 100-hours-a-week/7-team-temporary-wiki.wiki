@@ -18,7 +18,8 @@ Todo
 
 # ERD
 
-<img alt="7-team-erd (2)" src="https://github.com/user-attachments/assets/0a9ea3ed-7d3b-4b46-ab50-b41aaca4e34b" />
+<img alt="7-team-erd (3)" src="https://github.com/user-attachments/assets/c690195a-2e5e-49d6-a577-a3d683a6833e" />
+
 
 링크 : https://www.erdcloud.com/d/uS2d7yj7WpzZF7HND
 
