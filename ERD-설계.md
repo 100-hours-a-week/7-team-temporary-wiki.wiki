@@ -39,7 +39,7 @@ updatedAt | DATETIME(6) | ❌ |   | 수정
 deletedAt | DATETIME(6) | ⭕ |   | 소프트 삭제
 
 
-<!-- notionvc: b1139972-e089-4595-b032-a43263ab81b7 --># 📘 ERD 테이블 정의서
+<!-- notionvc: b1139972-e089-4595-b032-a43263ab81b7 -->
 
 ---
 
