@@ -452,6 +452,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | id | BIGINT | ❌ | PK | 식별키 |
 | userId | BIGINT | ❌ | IDX, FK | 참여자 |
 | chatRoomId | BIGINT | ❌ | IDX, FK | 채팅방 |
+| lastSeenMessageId | BIGINT | ⭕ |  | 마지막으로 확인한 메시지 |
 | leftAt | DATETIME(6) | ⭕ |  | 퇴장 시각 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
@@ -531,33 +532,6 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 
 ---
 
-## MessageRead — 메시지 읽음
-
-> 사용자별 메시지 읽음 상태 관리
-> 
-
-### PK / FK
-
-- PK: id
-- FK: messageId → Message.id
-- FK: userId → Users.id
-
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| messageId | BIGINT | ❌ | IDX, FK | 메시지 |
-| userId | BIGINT | ❌ | FK | 유저 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
-
-### 인덱스 설정(IDX)
-
-1. IDX(messageId)<br />
-특정 메시지에 대해 메시지 읽음 개수를 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
-
----
-
 # 📄 Terms Domain
 
 ## Terms — 약관
@@ -571,6 +545,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | name | VARCHAR(50) | ❌ |  | 약관명 |
 | termsType | VARCHAR(20) | ❌ |  | MANDATORY / OPTIONAL |
 | isActive | TINYINT(1) | ❌ | IDX | 활성 여부 |
+| version | INTEGER | ❌ |  | 약관 버전 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -579,29 +554,6 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 
 1. IDX(isActive)<br />
 활성화된 약관 전체를 확인하는 일이 많다고 생각해 인덱스를 설정했습니다.
-
----
-
-## Document — 약관 문서
-
-> 약관 실제 본문 링크 및 버전 관리
-> 
-- FK: termsId → Terms.id
-
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| termsId | BIGINT | ❌ | IDX, FK | 약관 |
-| link | VARCHAR(2083) | ❌ |  | 문서 URL |
-| version | INTEGER | ❌ |  | 버전 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
-
-### 인덱스 설정(IDX)
-
-1. IDX(termsId)<br />
-특정 약관에 대한 문서를 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
 
