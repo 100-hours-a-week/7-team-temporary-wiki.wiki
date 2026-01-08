@@ -1,3 +1,20 @@
+# 작업 현황
+Done
+- Entity 설계
+- Entity 내부 Column 설계
+- Column 데이터 타입 및 길이 결정
+- 각 테이블 인덱스 설정
+- 테이블 정의서 초안 작성(각 컬럼 내용,타입,역할, PK/Fk, index여부)
+
+Doing
+- 테이블 정의서 컬럼 설계 근거 Wiki update
+
+Todo
+- 주요 테이블 관게 설계 근거 Wiki update
+- 모델이 향후 요구 변화나 데이터 증가에 어떻게 대비할지에 대한 방안(향후 확장성 방안) Wiki update
+
+***
+
 # ERD
 
 <img alt="7-team-erd (2)" src="https://github.com/user-attachments/assets/0a9ea3ed-7d3b-4b46-ab50-b41aaca4e34b" />
@@ -558,5 +575,3 @@ deletedAt | DATETIME(6) | ⭕ |   | 소프트 삭제
 ***
 
 ## 설계 근거 및 향후 확장성
-
-***
