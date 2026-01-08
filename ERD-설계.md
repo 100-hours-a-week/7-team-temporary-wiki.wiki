@@ -396,7 +396,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 
 ### 인덱스 설정(IDX)
 
-1. IDX(dayReflectionId, userId)<br/ >
+1. IDX(dayReflectionId, userId)<br />
 특정 회고에 대해 특정 유저가 좋아요를 눌렀는지에 대한 여부를 판단하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
