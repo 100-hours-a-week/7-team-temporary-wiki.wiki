@@ -143,7 +143,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 
 ### 인덱스 설정(IDX)
 
-1. IDX(toUserId, createdAt)<br />
+1. IDX(toUserId, status, createdAt, deletedAt)<br />
 받은 친구 요청에 대해 시간순으로 조회,정렬에 활용해야하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
