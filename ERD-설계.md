@@ -7,8 +7,8 @@
 ***
 
 
-## 테이블 정의서
-<hr>
+# 📘 ERD 테이블 정의서
+---
 <h1>👤 User Domain</h1>
 <h2>Users — 유저</h2>
 <blockquote>
