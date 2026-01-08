@@ -108,18 +108,20 @@ Todo
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| uploadKey | CHAR(36) | ❌ | IDX | S3 upload key(UUID) |
+| uploadKey | CHAR(36) | ❌ | IDX* | S3 upload key(UUID) |
 | uploadStatus | VARCHAR(20) | ❌ | IDX* | PENDING/SUCCESS/FAILED |
 | expiresAt | DATETIME(6) | ❌ | IDX* | 만료 시각 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(uploadStatus, expiresAt) <br />
-PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다. <br /><br />
-2. IDX(uploadKey)<br />
+1. IDX(uploadStatus, expiresAt, deletedAt) <br />
+uploadStatus의 카디널리티는 낮지만 SUCCEESS 혹은 FAILED에 비해 PENDING인 칼럼의 수가
+현저히 적기 때문에 전체 row수에 비해 걸러지는 row수가 작아 인덱스가 효과적으로 작용한다고 생각해
+uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도록 인덱스를 설정했습니다. <br /><br />
+2. IDX(uploadKey, deletedAt)<br />
 업로드키를 활용해 이미지를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
 
 ---
