@@ -597,12 +597,13 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | endDate | DATE | ❌ |  | 종료일 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId, startDate)<br />
-특정 유저의 특정 시간대 리포트를 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+1. IDX(userId, startDate, deletedAt)<br />
+특정 유저의 특정 시간대 리포트를 조회하는 일이 많다고 생각해 유저 아이디를 활용해
+동등 조건 비교를 통해 효과적으로 범위를 줄일 수 있도록 인덱스를 설정했습니다.
 
 ---
 
@@ -615,18 +616,16 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| reportId | BIGINT | ❌ | IDX, FK | 리포트 |
+| reportId | BIGINT | ❌ | IDX*, FK | 리포트 |
 | date | DATE | ❌ |  | 일자 |
 | achievementRate | INTEGER | ❌ |  | 성취율(0~100) |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(reportId) <br />
-리포트에 대한 일자별 성취율을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+1. IDX(reportId, deletedAt) <br />
+리포트에 대한 일자별 성취율을 조회하는 일이 많다고 생각해 유저 아이디를 활용해
+동등 조건 비교를 통해 효과적으로 범위를 줄일 수 있도록인덱스를 설정했습니다.
 
-***
-
-## 설계 근거 및 향후 확장성
