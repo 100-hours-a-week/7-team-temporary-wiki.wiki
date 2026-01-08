@@ -248,12 +248,13 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 | planDate | DATE | ❌ | IDX* | 날짜 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId, planDate) <br />
-특정 사용자의 특정 일자 일정을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+1. IDX(userId, planDate, deletedAt) <br />
+특정 사용자의 특정 일자 일정을 조회하는 일이 많다고 생각해 유저 아이디를 활용해 동등 비교를 통해
+효과적으로 인덱싱을 할 수 있도록 인덱스를 설정했습니다.
 
 
 ---
@@ -280,7 +281,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 | completed | TINYINT(1) | ❌ |  | 완료 여부 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
@@ -301,7 +302,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| scheduleId | BIGINT | ❌ | IDX, FK | 일정 |
+| scheduleId | BIGINT | ❌ | IDX*, FK | 일정 |
 | eventType | VARCHAR(20) | ❌ |  | MOVE_TIME/CHANGE_DURATION/ASSIGN_TIME |
 | prevStartAt | DATETIME(6) | ⭕ |  | 이전 시작 시간 |
 | prevEndAt | DATETIME(6) | ⭕ |  | 이전 종료 시간 |
@@ -309,11 +310,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | nextEndAt | DATETIME(6) | ⭕ |  | 변경 종료 시간 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(scheduleId) <br />
+1. IDX(scheduleId, deletedAt) <br />
 특정 일정에 대한 일정 변경이력을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
@@ -408,6 +409,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러낼 수 있다고 판단해 userId를 최상단에 배치했습니다.
 생성과 삭제가 빈번히 이루어지는 작업이지만, 삭제 이전에 SELECT 쿼리를 통해 실제 있는 Entity인지 확인을 해야하며,
 생성, 삭제에 비해 게시글에 대해 좋아요가 눌러졌는지 게시글별로 확인하는 작업이 훨씬 많다고 생각해 설정하게 되었습니다.
+또한 존재여부를 확인할 때 커버링 인덱스가 효과적으로 작용한다고 생각해 설정하게 되었습니다.
 
 
 ---
