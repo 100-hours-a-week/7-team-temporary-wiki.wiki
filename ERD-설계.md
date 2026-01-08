@@ -4,9 +4,10 @@ Done
 - Entity 내부 Column 설계
 - Column 데이터 타입 및 길이 결정
 - 각 테이블 인덱스 설정
-- 테이블 정의서 초안 작성(각 컬럼 내용,타입,역할, PK/Fk, index여부)
+- 테이블 정의서 초안 작성(각 컬럼 내용, 타입, PK/Fk, 역할)
 
 Doing
+- ERD Cloud 인덱스 근거 작성 내용 Wiki update
 - 테이블 정의서 컬럼 설계 근거 Wiki update
 
 Todo
@@ -60,9 +61,9 @@ Todo
 
 ### 인덱스 설정(IDX)
 
-1. IDX(email)
-이메일 중복 여부 판단을 위해 이메일을 활용해 유저를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
-2. IDX(nickname)
+1. IDX(email) <br />
+이메일 중복 여부 판단을 위해 이메일을 활용해 유저를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.<br />
+2. IDX(nickname) <br />
 닉네임 중복 여부 판단을 위해 이메일을 활용해 유저를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
 
 ---
@@ -71,8 +72,8 @@ Todo
 
 > 유저와 이미지 연결 테이블
 > 
-- FK: userId → [Users.id](http://users.id/)
-- FK: imageId → [[I](http://image.id/)](http://i[mage.id](http://mage.id/)/)mage.id
+- FK: userId → Users.id
+- FK: imageId → Image.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -108,8 +109,8 @@ Todo
 
 ## FriendRequest — 친구 신청
 
-- FK: toUserId → [Users.id](http://users.id/)
-- FK: fromUserId → [Users.id](http://users.id/)
+- FK: toUserId → Users.id
+- FK: fromUserId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -126,7 +127,7 @@ Todo
 
 ## Friend — 친구 관계
 
-- FK: userId → [Users.id](http://users.id/)
+- FK: userId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -143,7 +144,7 @@ Todo
 
 ## Notification — 알림
 
-- FK: userId → [Users.id](http://users.id/)
+- FK: userId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -169,7 +170,7 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: userId → [Users.id](http://users.id/)
+- FK: userId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -189,7 +190,7 @@ Todo
 
 ## DayPlan — 일자 일정 루트
 
-- FK: userId → [Users.id](http://users.id/)
+- FK: userId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -204,8 +205,8 @@ Todo
 
 ## Schedule — 일정
 
-- FK: dayPlanId → [DayPlan.id](http://dayplan.id/)
-- FK: parentScheduleId → [Schedule.id](http://schedule.id/)
+- FK: dayPlanId → DayPlan.id
+- FK: parentScheduleId → Schedule.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -230,7 +231,7 @@ Todo
 
 ## ScheduleHistory — 일정 변경 이력
 
-- FK: scheduleId → [Schedule.id](http://schedule.id/)
+- FK: scheduleId → Schedule.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -255,8 +256,8 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: userId → [Users.id](http://users.id/)
-- FK: dayPlanId → [DayPlan.id](http://dayplan.id/)
+- FK: userId → Users.id
+- FK: dayPlanId → DayPlan.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -280,16 +281,15 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: dayReflectionId → [DayReflection.id](http://dayreflection.id/)
-- FK: imageId → [[I](http://image.id/)](http://i[mage.id](http://mage.id/)/)mage.id
-- FK: scheduleId → [Schedule.id](http://schedule.id/) (nullable)
+- FK: dayReflectionId → DayReflection.id
+- FK: imageId → Image.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | dayReflectionId | BIGINT | ❌ | IDX, FK | 회고 |
 | imageId | BIGINT | ❌ | FK | 이미지 |
-| scheduleId | BIGINT | ⭕ | FK | 관련 일정 |
+| scheduleId | BIGINT | ❌ | FK | 관련 일정 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -304,8 +304,8 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: userId → [Users.id](http://users.id/)
-- FK: dayReflectionId → [DayReflection.id](http://dayreflection.id/)
+- FK: userId → Users.id
+- FK: dayReflectionId → DayReflection.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -333,7 +333,7 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: ownerId → [Users.id](http://users.id/)
+- FK: ownerId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -356,8 +356,8 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: userId → [Users.id](http://users.id/)
-- FK: chatRoomId → [ChatRoom.id](http://chatroom.id/)
+- FK: userId → Users.id
+- FK: chatRoomId → ChatRoom.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -384,7 +384,7 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: chatRoomId → [ChatRoom.id](http://chatroom.id/)
+- FK: chatRoomId → ChatRoom.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -410,8 +410,8 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: messageId → [Message.id](http://message.id/)
-- FK: imageId → [Image.id](http://image.id/)
+- FK: messageId → Message.id
+- FK: imageId → Image.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -433,8 +433,8 @@ Todo
 ### PK / FK
 
 - PK: id
-- FK: messageId → [Message.id](http://message.id/)
-- FK: userId → [Users.id](http://users.id/)
+- FK: messageId → Message.id
+- FK: userId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -470,7 +470,7 @@ Todo
 
 > 약관 실제 본문 링크 및 버전 관리
 > 
-- FK: termsId → [Terms.id](http://terms.id/)
+- FK: termsId → Terms.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -488,8 +488,8 @@ Todo
 
 > 사용자 약관 동의 이력 저장
 > 
-- FK: userId → [Users.id](http://users.id/)
-- FK: termsId → [Terms.id](http://terms.id/)
+- FK: userId → Users.id
+- FK: termsId → Terms.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -509,7 +509,7 @@ Todo
 
 > 주간/월간 등 기간 단위 성취 리포트
 > 
-- FK: userId → [Users.id](http://users.id/)
+- FK: userId → Users.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
@@ -527,7 +527,7 @@ Todo
 
 > 리포트 기간 내 일자별 성취율
 > 
-- FK: reportId → [Report.id](http://report.id/)
+- FK: reportId → Report.id
 
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
