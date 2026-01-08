@@ -357,8 +357,8 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | ownerId | BIGINT | ❌ | FK | 방 생성자 |
-| title | VARCHAR(50) | ❌ | IDX | 채팅방 이름 |
-| description | VARCHAR(200) | ⭕ |  | 설명 |
+| title | VARCHAR(25) | ❌ | IDX | 채팅방 이름 |
+| description | VARCHAR(125) | ⭕ |  | 설명 |
 | maxParticipants | INTEGER | ❌ |  | 최대 인원 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
