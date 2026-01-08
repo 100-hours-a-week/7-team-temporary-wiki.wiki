@@ -108,7 +108,7 @@ Todo
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | uploadKey | CHAR(36) | ❌ | IDX | S3 경로 |
-| uploadStatus | VARCHAR(20) | ❌ | IDX* | 업로드 상태 |
+| uploadStatus | VARCHAR(20) | ❌ | IDX* | PENDING/SUCCESS/FAILED |
 | expiresAt | DATETIME(6) | ❌ | IDX* | 만료 시각 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
