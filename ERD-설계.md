@@ -306,6 +306,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(scheduleId) <br />
+특정 일정에 대한 일정 변경이력을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## DayReflection — 일자 회고
@@ -331,6 +336,14 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(userId, creatdAt) <br />
+특정 유저의 회고를 시간순으로 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+
+2. IDX(userId, isOpen, createdAt)<br />
+특정 유저의 회고중 공개된 내용만 시간순으로 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## DayReflectionImage — 회고 이미지
@@ -354,6 +367,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(dayReflectionId)<br />
+특정 회고에 대한 이미지를 검색하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## ReflectionLike — 회고 좋아요
@@ -375,6 +393,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+
+### 인덱스 설정(IDX)
+
+1. IDX(dayReflectionId, userId)<br/ >
+특정 회고에 대해 특정 유저가 좋아요를 눌렀는지에 대한 여부를 판단하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
 
