@@ -245,6 +245,12 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(userId, planDate) <br />
+특정 사용자의 특정 일자 일정을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
+
 ---
 
 ## Schedule — 일정
@@ -271,6 +277,16 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(dayPlanId, startAt) <br />
+특정 일자에 대해 일정들을 일정 시작 시간순으로 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+
+2. IDX(dayPlanId, status)<br />
+특정 일자에 대한 일정들에서 완료된 일정 개수를 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+
+3. IDX(dayPlanId, type)<br />
+AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
 ---
 
 ## ScheduleHistory — 일정 변경 이력
