@@ -339,15 +339,17 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | isOpen | TINYINT(1) | ❌ | IDX* | 공개 여부 |
 | createdAt | DATETIME(6) | ❌ | IDX* | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId, creatdAt) <br />
-특정 유저의 회고를 시간순으로 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+1. IDX(userId, creatdAt, deletedAt) <br />
+특정 유저의 회고를 시간순으로 조회하는 일이 많다고 생각해 유저 아이디를 통한
+동등 비교를 통해 효과적으로 인덱싱을 할 수 있도록 인덱스를 설정했습니다.<br /><br />
 
-2. IDX(userId, isOpen, createdAt)<br />
-특정 유저의 회고중 공개된 내용만 시간순으로 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+2. IDX(userId, isOpen, createdAt, deletedAt)<br />
+특정 유저의 회고중 공개된 내용만 시간순으로 조회하는 일이 많다고 생각해 유저 아이디를 통한
+동등 비교를 통해 효과적으로 인덱싱을 할 수 있도록인덱스를 설정했습니다.
 
 ---
 
@@ -365,16 +367,16 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| dayReflectionId | BIGINT | ❌ | IDX, FK | 회고 |
+| dayReflectionId | BIGINT | ❌ | IDX*, FK | 회고 |
 | imageId | BIGINT | ❌ | FK | 이미지 |
 | scheduleId | BIGINT | ❌ | FK | 관련 일정 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(dayReflectionId)<br />
+1. IDX(dayReflectionId, deletedAt)<br />
 특정 회고에 대한 이미지를 검색하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
@@ -397,12 +399,16 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | dayReflectionId | BIGINT | ❌ | IDX*, FK | 회고 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
-1. IDX(dayReflectionId, userId)<br />
+1. IDX(dayReflectionId, userId, deletedAt)<br />
 특정 회고에 대해 특정 유저가 좋아요를 눌렀는지에 대한 여부를 판단하는 일이 많다고 생각해 인덱스를 설정했습니다.
+dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러낼 수 있다고 판단해 userId를 최상단에 배치했습니다.
+생성과 삭제가 빈번히 이루어지는 작업이지만, 삭제 이전에 SELECT 쿼리를 통해 실제 있는 Entity인지 확인을 해야하며,
+생성, 삭제에 비해 게시글에 대해 좋아요가 눌러졌는지 게시글별로 확인하는 작업이 훨씬 많다고 생각해 설정하게 되었습니다.
+
 
 ---
 
