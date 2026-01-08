@@ -135,7 +135,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | id | BIGINT | ❌ | PK | 식별키 |
 | toUserId | BIGINT | ❌ | IDX*, FK | 받는 유저 |
 | fromUserId | BIGINT | ❌ |  | 보낸 유저 |
-| status | VARCHAR(20) | ❌ |  | PENDING/ACCEPT/REJECT |
+| status | VARCHAR(20) | ❌ |  | PENDING/ACCEPTED/REJECTED/CANCELED |
 | respondedAt | DATETIME(6) | ⭕ |  | 응답 시각 |
 | createdAt | DATETIME(6) | ❌ | IDX* | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
@@ -195,7 +195,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | id | BIGINT | ❌ | PK | 식별키 |
 | userId | BIGINT | ❌ | IDX*, FK | 유저 |
 | fcmToken | VARCHAR(255) | ❌ |  | FCM 토큰 |
-| platform | VARCHAR(20) | ❌ |  | iOS/Android/Web |
+| platform | VARCHAR(20) | ❌ |  | WEB/ANDROID/IOS |
 | isActive | TINYINT(1) | ❌ | IDX* | 활성 여부 |
 | lastSeenAt | DATETIME(6) | ❌ |  | 마지막 접속 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
@@ -232,7 +232,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | dayPlanId | BIGINT | ❌ | IDX*, FK | 일자 |
 | parentScheduleId | BIGINT | ⭕ |  | 분할 부모 |
 | title | VARCHAR(25) | ❌ |  | 제목 |
-| status | VARCHAR(20) | ❌ | IDX* | TODO/DONE |
+| status | VARCHAR(20) | ❌ | IDX* | TODO/DONE/SPLIT_PARENT |
 | type | VARCHAR(20) | ❌ | IDX* | FIXED/FLEX |
 | assignedBy | VARCHAR(20) | ❌ |  | USER/AI |
 | startAt | DATETIME(6) | ❌ | IDX* | 시작 |
@@ -255,7 +255,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | scheduleId | BIGINT | ❌ | IDX, FK | 일정 |
-| eventType | VARCHAR(20) | ❌ |  | MOVE/CHANGE |
+| eventType | VARCHAR(20) | ❌ |  | MOVE_TIME/CHANGE_DURATION/ASSIGN_TIME |
 | prevStartAt | DATETIME(6) | ⭕ |  | 이전 시작 |
 | prevEndAt | DATETIME(6) | ⭕ |  | 이전 종료 |
 | nextStartAt | DATETIME(6) | ⭕ |  | 변경 시작 |
