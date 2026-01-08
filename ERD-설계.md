@@ -429,6 +429,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(title)<br />
+채팅방 이름으로 채팅방 검색을 하는 경우가 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## ChatRoomParticipant — 채팅방 참여자
@@ -451,6 +456,14 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+
+### 인덱스 설정(IDX)
+
+1. IDX(userId)<br />
+내가 참여중인 채팅방을 확인하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+
+2. IDX(chatRoomId)<br />
+특정 채팅방에 참여중인 참여자를 확인하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
 
@@ -483,6 +496,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(chatRoomId, sentAt) <br />
+특정 채팅방에서 발송된 메시지를 시간순으로 정렬하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## MessageImage — 메시지 이미지
@@ -506,6 +524,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(messageId) <br />
+특정 메시지에 대한 이미지를 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## MessageRead — 메시지 읽음
@@ -527,6 +550,11 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+
+### 인덱스 설정(IDX)
+
+1. IDX(messageId)<br />
+특정 메시지에 대해 메시지 읽음 개수를 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
 
