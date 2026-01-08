@@ -32,6 +32,36 @@
 ## 2.2. CI 서버 선정
 ### 2.2.1. 필요성
 ### 2.2.2. 후보 비교
+Git 레포에 붙는 CI
+
+- GitHub Actions
+- GitLab CI/CD
+- Bitbucket Pipelines
+- Azure DevOps Pipelines
+- CircleCI
+- Travis CI
+
+자체 호스팅 중심
+
+- Jenkins
+- TeamCity
+- Bamboo
+- Drone CI / Woodpecker
+
+하이브리드 
+
+- Buildkite
+
+클라우드 벤더 네이티브 CI 
+
+- AWS CodeBuild/CodePipeline
+- Google Cloud Build
+- Azure Pipelines
+
+Kubernetes 네이티브/DevOps 플랫폼형
+
+- Tekton
+- Argo Workflows
 ### 2.2.3. 선정 결과 및 근거
 ## 2.3. Test Framework
 ### 2.2.1. 필요성
