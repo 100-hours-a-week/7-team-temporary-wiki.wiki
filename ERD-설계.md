@@ -476,7 +476,7 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | name | VARCHAR(50) | ❌ |  | 약관명 |
-| termsType | VARCHAR(30) | ❌ |  | SERVICE / PRIVACY |
+| termsType | VARCHAR(20) | ❌ |  | MANDATORY / OPTIONAL |
 | isActive | TINYINT(1) | ❌ | IDX | 사용 여부 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
@@ -494,8 +494,8 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | termsId | BIGINT | ❌ | IDX, FK | 약관 |
-| link | VARCHAR(255) | ❌ |  | 문서 URL |
-| version | VARCHAR(20) | ❌ |  | 버전 |
+| link | VARCHAR(2083) | ❌ |  | 문서 URL |
+| version | INTEGER | ❌ |  | 버전 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
