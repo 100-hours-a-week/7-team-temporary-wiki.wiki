@@ -49,9 +49,10 @@
 ### 2.1.4. git branch 전략
 - git flow 방식 채택
 - main ( 운영서버 배포)
-- develop (스테이징 서버 배포 )
-- release ( 버젼관리 분기용)
-- feature ( 기능 개발용)
+- develop (기능 통합용) -> 가장 최신상태
+- release ( 스테이징 배포 및 qa용) 
+- feature ( 기능 개발용 - 대)
+- feature ( 기능 개발용 - 소)
 - hotfix ( 운영서버에 예상치못한 오류 해결용)
 - feature → develop → 스테이징 검수 → release → main (운영서버 배포)
 ## 2.2. CI 서버 선정
