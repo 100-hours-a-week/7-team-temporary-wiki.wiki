@@ -48,12 +48,12 @@
   - Git 기반 PR 협업 (리뷰, 브랜치 보호, 체크 통과 강제)과 CI 연동성이 좋다
 ### 2.1.4. git branch 전략
 - git flow 방식 채택
-- 구성 브랜치
-  - main
-  - dev
-  - feature
-  - hotfix
-  - release
+- main ( 운영서버 배포)
+- develop (스테이징 서버 배포 )
+- release ( 버젼관리 분기용)
+- feature ( 기능 개발용)
+- hotfix ( 운영서버에 예상치못한 오류 해결용)
+- feature → develop → 스테이징 검수 → release → main (운영서버 배포)
 ## 2.2. CI 서버 선정
 ### 2.2.1. 필요성
 ### 2.2.2. 후보 비교
