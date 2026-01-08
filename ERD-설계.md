@@ -24,39 +24,6 @@ Todo
 ***
 
 <h1>📘 ERD 테이블 정의서</h1>
-<hr>
-<h1>👤 User Domain</h1>
-<h2>Users — 유저</h2>
-<blockquote>
-<p>회원의 인증, 프로필, 개인 설정 정보를 관리하는 루트 엔티티</p>
-</blockquote>
-<h3>기능적 역할</h3>
-<ul>
-<li>인증 주체</li>
-<li>개인 설정(집중 시간대, 하루 종료 시각)</li>
-<li>모든 도메인의 소유자 기준</li>
-</ul>
-<h3>PK / FK</h3>
-<ul>
-<li>PK: id</li>
-</ul>
-
-컬럼 | 타입 | NULL | KEY | 역할
--- | -- | -- | -- | --
-id | BIGINT | ❌ | PK | 식별키
-email | VARCHAR(50) | ❌ | IDX | 로그인 / 중복검사
-password | VARCHAR(60) | ❌ |   | BCrypt 해시
-nickname | VARCHAR(10) | ❌ | IDX | 닉네임
-gender | VARCHAR(20) | ❌ |   | 성별(ENUM 문자열)
-birth | DATETIME(6) | ❌ |   | 생년월일
-focusTimeZone | VARCHAR(20) | ❌ |   | 집중 시간대
-dayEndTime | DATETIME(6) | ❌ |   | 하루 종료 기준
-createdAt | DATETIME(6) | ❌ |   | 생성 시간
-updatedAt | DATETIME(6) | ❌ |   | 수정 시간
-deletedAt | DATETIME(6) | ⭕ |   | 소프트 삭제
-
-
-<!-- notionvc: 0a414a20-e28f-41a2-bd92-46b5af14f647 -->
 
 ---
 
