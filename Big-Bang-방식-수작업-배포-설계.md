@@ -562,6 +562,130 @@ $1.55GB + 0.3GB =  1.85GB$
         
         OOM/스왑/지연으로 UX가 저하될수 있다
 
+# 클라우드 프로바이더 조사
+
+## 국내 점유율
+
+1. aws (60%)
+2. ms azure (24%)
+3. naver (20.5%)
+4. gcp ( 19.9%)
+5. kt(8.2%)
+6. oracle(8.2%)
+7. nhn(7.0%)
+8. 삼성sds(1.2%)
+9. ibm(0.6%)
+10. 기타 14%
+
+## CSP별 금액대
+
+| 사양 (CPU/메모리/스토리지) | AWS | Azure | GCP |
+| --- | --- | --- | --- |
+| 2vCore / 8GB / 100GB | 131092원 | 125725 | 107214원 |
+| 4vCore / 16GB / 100GB | 249633원 | 238239 | 201240원 |
+| 8vCore / 32GB / 100GB | 486716원 | 462262 | 390897원 |
+| 프리티어 제공 | 200$ | 200$ | $300 |
+
+| 사양 (CPU/메모리/스토리지) | Naver | KT Cloud | Oracle OCI | NHN Cloud |
+| --- | --- | --- | --- | --- |
+| 2vCore / 8GB / 100GB | 97620 | 112800 | 74297 | 103680 |
+| 4vCore / 16GB / 100GB | 181740 | 211700 | 48594 | 201600 |
+| 8vCore / 32GB / 100GB | 357740 | 409500 | 297188 | 396000 |
+| 프리티어 제공 | 10만원 | 50만원 | 300$ | 20만원 |
+  
+
+## 각 CSP 분석 및 지원기능 조사
+
+|  | **AWS** | Azure | GCP | **NaverCloud** | **KT Cloud** | **NHN** | **OCI** |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **VM OS 패치 책임** | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 |
+| **커널 관리 책임** | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 |
+| **런타임 관리 책임** | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 | 사용자 |
+| **관리형 런타임 지원여부** | Lambda, App Runner | App Service, Azure Functions | Cloud Run, Cloud Functions | Cloud Functions | Code Run | Cloud Functions | Functions |
+|  |  |  |  |  |  |  |  |
+| **vm제공** | EC2 | Azure VM | Compute Engine | Server | Virtual Machine | Instance | Compute VM |
+| **Manged container 제공** | ECS / EKS | AKS | Cloud Run / GKE | Container Service | Kubernetes Service | NKS | OCI Container Engine |
+| **vm → 컨테이너전환** | 단계적 | 점프형 | 점프형| 단계적 | 점프형 | 점프형 | 단계적 |
+|   |  |  |  |  |  |  |  |
+| **vpc기본생성** | O | O | O | O | O | O | O |
+| **네트워크 격리 지원** | 기본 | 기본 | 기본 | 기본 | 기본 | 기본 | 기본 |
+| **L7 L4 지원** | ALB | App Gateway | Cloud LB | Load Balancer | Load Balancer | Load Balancer | OCI Load Balancer |
+| **관리형  여부** | 관리형 | 관리형 | 관리형 | 관리형 | 관리형 | 관리형 | 관리형 |
+|  |  |  |  |  |  |  |  |
+| **CDN 제공여부** | CloudFront | Azure CDN | Cloud CDN | Global CDN / CDN+ | CDN Standard | CDN | OCI CDN |
+|  |  |  |  |  |  |  |  |
+| **VM자동확장** | ASG | VMSS | MIG | Auto Scaling | Auto Scaling Group | Auto Scaling | OCI Auto Scaling |
+| **컨테이너 자동확장** | ECS/EKS | AKS | GKE | Container Auto Scale | HPA | HPA | HPA |
+|  |  |  |  |  |  |  |  |
+| **Object 지원여부** | S3 | Blob | GCS | Object Storage | Object Storage | Object Storage | OCI Object Storage |
+| **BLock 지원여부** | EBS | Disk | Persistent Disk | Block | Block Disk | Block Storage | **Block Volume** |
+| **File 지원여부** | EFS | File | Filestore | NAS | NAS | File Storage | File Storage |
+|  |  |  |  |  |  |  |  |
+| **저장량 기반 비용구조** | O | O | O | O | O | O | O |
+| **요청기반 비용구조** | O | O | O | O | O | O | O |
+| **네트워크 비용** | 높음 | 중 | 중 | 중 | 중 | 중 | 낮음 |
+| **과금단위** | 초/시간 | 분 | 초 | 시간 | 시간 | 시간 | 시간 |
+| **꺼놔도 비용** | EBS/IP | Disk | Dist/IP | Disk/IP | Disk/IP | Disk/IP | Disk/IP |
+| 무료크레딧 | O | O | O | O | O | O | O |
+- 전체적으로 지원해주는 기능은 모두 유사하다
+- 일부 확장성 차이는 있으나 v1단계를 구현함에 있어서 각각의 CSP에서 단점은 볼수없다.
+
+## CSP 별 특징조사(국내 제외)
+
+| CSP | 특징 요약 | 장단점 |
+| --- | --- | --- |
+| **AWS** | - 포괄적인 온디맨드 컴퓨팅 리소스 제공<br>- 웹, API, DB, 분석, AI 등 거의 모든 워크로드 지원<br>- 퍼블릭 클라우드 중심<br>- 사용자 수 많고 레퍼런스 풍부<br>| **[장점]**<br>- 범용성 최고, 확장 시 선택지 많음<br><br>**[단점]**<br>- 하이브리드 클라우드는 Azure 대비 약점 |
+| **Azure** | - IaaS, PaaS, SaaS 솔루션 제공<br>- 퍼블릭,프라이빗,하이브리드 클라우드 지원<br>- AD, Office365, Windows 등과 깊은 통합<br>- 엔터프라이즈,공공기관 중심 설계 | **[장점]**<br>- 하이브리드 클라우드 지원 매우 강력<br>- MS 기반 인프라 기업에 최적<br><br>**[단점]**<br>- Linux/Spring 중심 서비스에는 과한 구조<br>- 설정 복잡 |
+| **GCP** | - IaaS, PaaS, SaaS를 포함한 풀스택 클라우드 제공<br>- BigQuery, Vertex AI 등 데이터,AI 서비스에 강점<br>- Google 머신러닝,데이터 처리 기술 활용 가능 | **[장점]**<br>- AI/데이터 분석에 매우 강함<br><br>**[단점]**<br>- 범용 웹 서비스 레퍼런스는 AWS보다 적음<br> |
+| **Oracle** | - 고성능 컴퓨팅 및 DB 중심 클라우드<br>- Always Free 및 대규모 무료 크레딧 제공<br>- Oracle DB 및 엔터프라이즈 워크로드 최적화<br>- 네트워크 비용이 상대적으로 저렴 | **[장점]**<br>- 비용 대비 성능 우수<br>- 무료 리소스 활용 폭 큼<br><br>**[단점]**<br>- 서비스 생태계 및 레퍼런스 제한<br>- 범용 웹 서비스 사례는 적음 |
+
+
+## 단계별 서비스 확장 고려
+
+| 버젼 | 특징 | 중요 요소 |
+| --- | --- | --- |
+| V1 | 개인일정 자동배치/일정관리 | 빠른 배포  |
+| V2 | 다자간채팅, 트래픽 스파이크, 상태관리 | 비용 효율성 / 확장성 |
+| V3 | 웹 캠 기반 독서실 실시간 소통 | 확장성 / 안정성 |
+
+## 최종결정
+
+### 버젼별 CSP
+- V1 : GCP
+- V2 : AWS
+- V3 : AWS
+
+### 근거
+
+**V1 단계 (초기 MVP)**
+
+- V1 단계에서는 최대한 비용을 절약하면서 빠르게 배포하는 것이 핵심 목표이다.
+- GCP는 큰 무료 크레딧을 제공하고, 이를 서버 비용과 AI 관련 비용에 직접 활용할 수 있다.
+- 경험이 없는 플랫폼이라도 초기 버젼 배포는 추가적인 학습 비용과 리스크가 낮다.
+- 이에 따라 V1 단계에서는 GCP를 초기 CSP로 선정하여,
+- 최소 비용 / 최소 구조로 빠른 MVP 배포와 기능 검증을 수행하는 것이 가장 합리적이라고 판단하였다.
+
+**V2 / V3 단계 (확장 단계)**
+
+- V2 및 V3 단계에서는 서비스의 성격이 실시간 처리 및 미디어 중심으로 변화한다.
+- 다자간 채팅과 웹캠 기반 기능이 추가되면서 지속 연결, 트래픽 스파이크, 상태 관리가 필요해지고,
+- 이 시점부터는 운영 안정성과 확장성이 전체 비용의 대부분을 차지하게 된다.
+- AWS는 다양한 운영 레퍼런스를 보유하고 있으며, 이미 사용 경험이 있는 플랫폼이므로, 확장 단계에서 발생할 수 있는 운영 리스크와 장애 대응 비용을 최소화할 수 있다.
+- 따라서 V2/V3 단계에서는 AWS를 확장 단계의 CSP로 선택하여,
+- 실시간/미디어 서비스에 요구되는 안정성, 확장성, 운영 효율성을 확보하는 것이 타당하다고 판단하였다.
+
+### 결론
+
+MOLIP 은 서비스 성장 단계에 따라 요구되는 기술과 비용 구조가 명확히 다르므로,
+
+단일 CSP에 모든 단계를 포함하기보다 각 단계에서 가장 적합한 CSP를 선택하는 멀티클라우드 전략을 채택
+
+초기 단계에서는 GCP를 활용하여 빠른 구현과 비용 통제를 달성하고,
+
+확장 단계에서는 AWS로 전환하여 실시간 처리 및 대규모 확장에 대응함으로써
+
+비용, 확장성, 운영 리스크를 균형 있게 관리하고자 함
+
 <h2>5.7. 클라우드 서비스 선정</h2>
 
 
