@@ -108,6 +108,13 @@ Todo
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(uploadStatus, expiresAt) <br />
+PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다. <br /><br />
+2. IDX(uploadKey)<br />
+업로드키를 활용해 이미지를 조회하는 경우가 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 # 👥 Friend Domain
