@@ -178,12 +178,12 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | userId | BIGINT | ❌ | IDX, IDX*, FK | 대상 유저 |
-| type | VARCHAR(20) | ❌ |  | 알림 타입 |
+| type | VARCHAR(20) | ❌ |  | FRIEND_REQUEST/LIKED/SCHEDULE_REMINDER |
 | title | VARCHAR(30) | ❌ |  | 제목 |
 | content | VARCHAR(100) | ❌ |  | 내용 |
-| status | VARCHAR(20) | ❌ | IDX | 전송 상태 |
-| scheduledAt | DATETIME(6) | ❌ |  | 예약 |
-| sentAt | DATETIME(6) | ⭕ | IDX* | 발송 |
+| status | VARCHAR(20) | ❌ | IDX | PENDING/SENT/FAILED |
+| scheduledAt | DATETIME(6) | ❌ |  | 예약 시간 |
+| sentAt | DATETIME(6) | ⭕ | IDX* | 발송 시간 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -267,12 +267,12 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | status | VARCHAR(20) | ❌ | IDX* | TODO/DONE/SPLIT_PARENT |
 | type | VARCHAR(20) | ❌ | IDX* | FIXED/FLEX |
 | assignedBy | VARCHAR(20) | ❌ |  | USER/AI |
-| startAt | DATETIME(6) | ❌ | IDX* | 시작 |
-| endAt | DATETIME(6) | ⭕ |  | 종료 |
-| estimatedTimeRange | VARCHAR(20) | ⭕ |  | 소요시간 |
+| startAt | DATETIME(6) | ❌ | IDX* | 시작 시간 |
+| endAt | DATETIME(6) | ⭕ |  | 종료 시간 |
+| estimatedTimeRange | VARCHAR(20) | ⭕ |  | MINUTE_UNDER_30/HOUR_1_TO_2/HOUR_2_TO_4/HOUR_OVER_4 |
 | focusLevel | INTEGER | ❌ |  | 1~10 |
-| isUrgent | TINYINT(1) | ⭕ |  | 긴급 |
-| completed | TINYINT(1) | ❌ |  | 완료 |
+| isUrgent | TINYINT(1) | ⭕ |  | 긴급 여부 |
+| completed | TINYINT(1) | ❌ |  | 완료 여부 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -298,10 +298,10 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | id | BIGINT | ❌ | PK | 식별키 |
 | scheduleId | BIGINT | ❌ | IDX, FK | 일정 |
 | eventType | VARCHAR(20) | ❌ |  | MOVE_TIME/CHANGE_DURATION/ASSIGN_TIME |
-| prevStartAt | DATETIME(6) | ⭕ |  | 이전 시작 |
-| prevEndAt | DATETIME(6) | ⭕ |  | 이전 종료 |
-| nextStartAt | DATETIME(6) | ⭕ |  | 변경 시작 |
-| nextEndAt | DATETIME(6) | ⭕ |  | 변경 종료 |
+| prevStartAt | DATETIME(6) | ⭕ |  | 이전 시작 시간 |
+| prevEndAt | DATETIME(6) | ⭕ |  | 이전 종료 시간 |
+| nextStartAt | DATETIME(6) | ⭕ |  | 변경 시작 시간 |
+| nextEndAt | DATETIME(6) | ⭕ |  | 변경 종료 시간 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -421,7 +421,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | 컬럼 | 타입 | NULL | KEY | 역할 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
-| ownerId | BIGINT | ❌ | FK | 방 생성자 |
+| ownerId | BIGINT | ❌ | FK | 방장 |
 | title | VARCHAR(25) | ❌ | IDX | 채팅방 이름 |
 | description | VARCHAR(125) | ⭕ |  | 설명 |
 | maxParticipants | INTEGER | ❌ |  | 최대 인원 |
@@ -489,7 +489,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | messageType | VARCHAR(20) | ❌ |  | TEXT / FILE |
 | content | VARCHAR(3000) | ⭕ |  | 메시지 내용 |
 | isDeleted | TINYINT(1) | ❌ |  | 삭제 여부 |
-| sentAt | DATETIME(6) | ❌ | IDX* | 전송 시각 |
+| sentAt | DATETIME(6) | ❌ | IDX* | 전송 시간 |
 | senderType | VARCHAR(20) | ❌ |  | USER / AI |
 | senderId | BIGINT | ⭕ |  | 발신자 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
@@ -570,7 +570,7 @@ AI 일정 자동 배치를 위해 타입별로 일정을 조회하는 일이 많
 | id | BIGINT | ❌ | PK | 식별키 |
 | name | VARCHAR(50) | ❌ |  | 약관명 |
 | termsType | VARCHAR(20) | ❌ |  | MANDATORY / OPTIONAL |
-| isActive | TINYINT(1) | ❌ | IDX | 사용 여부 |
+| isActive | TINYINT(1) | ❌ | IDX | 활성 여부 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
