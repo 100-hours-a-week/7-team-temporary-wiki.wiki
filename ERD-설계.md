@@ -141,6 +141,11 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
 
+### 인덱스 설정(IDX)
+
+1. IDX(toUserId, createdAt)<br />
+받은 친구 요청에 대해 시간순으로 조회,정렬에 활용해야하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
 ---
 
 ## Friend — 친구 관계
@@ -155,6 +160,11 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+
+### 인덱스 설정(IDX)
+
+1. IDX(userId)
+내 친구 조회를 해야하는 일이 많다고 생각해 유저 아이디를 인덱스로 설정하였습니다.
 
 ---
 
@@ -177,6 +187,17 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+
+### 인덱스 설정(IDX)
+
+1. IDX(userId) <br />
+특정 유저의 알림을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+2. IDX(status) <br />
+알림 전송 상태여부를 서버에서 확인하는 일이 많다고 생각해 인덱스를 설정했습니다.<br /><br />
+3. IDX(userID, sentAt) <br />
+알림 발송 시간별로 정렬을 진행하는 일이 많다고 생각해 인덱스를 설정했습니다.
+
+
 
 ---
 
@@ -201,6 +222,11 @@ PENDING 상태 중 업로드 만료시간이 지난 이미지들을 조회하는
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+
+### 인덱스 설정(IDX)
+
+1. IDX(userId, isActive) <br />
+특정 유저의 활성화된 토큰을 조회하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
 
