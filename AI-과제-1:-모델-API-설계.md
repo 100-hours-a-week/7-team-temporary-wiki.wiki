@@ -1,14 +1,35 @@
 최종 수정일 : 2026년 1월 9일
 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
+
 # 목차
-> 1. [서비스 관점의 필요성](#서비스-관점의-필요성)
-> 2. [설계 과제](#설계-과정)
-> 3. [제출 항목](#제출-항목)
 
-# I. 모델 API 설계
+> I. [API 엔드포인트 목록]  
+> II. [API 입출력 명세]  
+> III. [API 역할 및 연동 관계]  
+> IV. [API 호출 및 응답 예시]  
+> V. [제출 항목](#V.-제출-항목)  
+> VI. [서비스 관점의 필요성](#VI.-서비스-관점의-필요성)
 
-## 서비스 관점의 필요성
+---
+
+
+
+# API 엔드포인트 목록
+# API 입출력 명세
+# API 역할 및 연동 관계
+# API 호출 및 응답 예시
+
+
+
+
+# V. 제출 항목
+
+api 명세서  
+- https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
+
+
+# VI. 서비스 관점의 필요성
 
 ### 1. AI 모델과 백엔드 서버의 분리를 통한 독립성 확보
 - 입출력 규격(API Spec)이 고정되어 있다면, AI 파트에서 모델 구조를 변경하거나 고도화하더라도 백엔드 시스템은 수정 없이 운용 가능하다.
@@ -27,12 +48,3 @@ API 요청 본문(Request Body)은 LabgGraph의 State 클래스 필드와 동기
 ### 4. 비즈니스 로직
 - '하루 1회 제공'과 같은 비즈니스 규칙은 API 단계에서 상태코드를 통해 명확히 제공되어야 한다.
 - 명세서에 명시된 추론 속도 임계치는 부하 테스트 및 모니터링 시 서비스의 정상 동작 여부를 판단하는 핵심 지표가 된다.
-
-## 설계 과정
-
-
-
-## 제출 항목
-
-api 명세서  
-- https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
