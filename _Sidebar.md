@@ -48,7 +48,7 @@
 ## 🤖 인공지능
 - [[AI Service Architecture Design — Approval Proposal]]
 - [[PL 미팅 ‐ 인공지능]]
-- [[\[AI\] 과제 1: 모델 API 설계]]
+- [[AI 과제 1: 모델 API 설계]]
 
 ---
 ## 📌 팀 규칙
