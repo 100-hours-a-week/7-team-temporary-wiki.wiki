@@ -314,7 +314,167 @@ class PlannerGenerationResponse(BaseModel):
     process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", example=1.42)
     results: List[PlannerTaskOutput] = Field(..., description="작업 단위 배치 결과 목록")
 ```
-### 4) Request 예시 JSON (POST /ai/v1/planners)
+
+# III. API 역할 및 연동 관계
+
+## III-1. 시스템 아키텍처
+```bash
+USER
+  ↕
+Frontend
+  ↕
+Backend
+  ├─→ MySQL (Users, Schedule)
+  │     ├─→ Users (userId, focusTimeZone, dayEndTime 조회)
+  │     └─→ Schedule (dayPlanId 기준 작업 목록 조회 / 배치 결과 업데이트)
+  └─→ AI API Server (FastAPI)
+        ├─→ AI Planner Engine (배치/제외 결정 로직)
+        └─→ POST /ai/v1/planners (플래너 자동 배치 생성)
+```
+
+## III-2. API별 역할 및 책임
+### 1) Planner Auto-Scheduling API (POST /ai/v1/planners)
+
+#### 주요 기능
+사용자의 설정(몰입 시간대, 하루 마무리 시간)과 해당 dayPlanId의 전체 작업 목록을 입력받아,   
+FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반환한다.  
+(결과는 Backend가 Schedule 테이블에 업데이트)
+
+#### 핵심 역할
+
+- 고정 일정(FIXED) 유지
+  - type=FIXED 작업은 입력된 startAt/endAt(HH:MM)을 유지(원칙적으로 변경하지 않음)
+
+- 유동 일정(FLEX) 자동 배치
+    - estimatedTimeRange, focusLevel, isUrgent, focusTimeZone, startArrange, dayEndTime을 고려해 startAt/endAt(HH:MM) 산출
+
+- 제외 작업 판정
+    - 남은 시간/제약 조건으로 배치가 불가능한 FLEX 작업은 isExcludedTask=true로 반환(시간은 null 가능)
+
+- 출력 규칙 강제
+    - whoChange: FIXED → USER, FLEX → AI
+    - isTodolist: 응답은 전부 false
+    - 시간 입출력은 항상 HH:MM 문자열
+
+#### 입력 데이터 (Backend → AI API)
+
+- 사용자 설정(Users 기반)
+  - userId
+  - focusTimeZone
+  - dayEndTime (HH:MM)
+
+- 배치 트리거 정보
+  - startArrange (HH:MM) : “배치하기” 버튼을 누른 시각
+
+- 작업 목록(Schedule 기반: 해당 dayPlanId의 전체 작업)
+  - taskId, dayPlanId, title, type
+  - startAt, endAt (HH:MM, FIXED는 필수 / FLEX는 null)
+  - estimatedTimeRange, focusLevel, isUrgent (주로 FLEX 배치에 사용)
+>참고: AI API는 DB에 직접 접근하지 않는 구조를 전제로 한다(필요 데이터는 Backend가 모두 제공).
+
+#### 출력 데이터 (AI API → Backend)
+
+- 공통
+  - success: 작업 성공 여부
+  - processTime: 서버 처리 시간
+
+- 작업별 결과(results[])
+- userId, taskId, dayPlanId
+- title, type
+- whoChange (FIXED=USER / FLEX=AI)
+- startAt, endAt (HH:MM, 제외 시 null 가능)
+- isExcludedTask (true/false)
+- isTodolist (전부 false)
+
+#### 데이터 흐름
+
+1. Frontend → Backend: 사용자가 특정 날짜 플래너에서 “배치하기” 클릭(→ startArrange 생성)
+
+2. Backend → MySQL
+    - Users에서 userId, focusTimeZone, dayEndTime 조회
+    - Schedule에서 해당 dayPlanId의 전체 작업 목록 조회(FIXED+FLEX)
+    - 시간 관련 값은 Backend가 HH:MM으로 변환/정규화
+
+3. Backend → AI API Server: POST /ai/v1/planners로 배치 요청 전송(사용자 설정 + 전체 작업)
+
+4. AI API 내부 처리
+   - FIXED 유지
+   - FLEX 배치(시간 산출) 또는 제외 판정
+   - 출력 규칙 적용(whoChange, isTodolist=false, HH:MM 포맷)
+
+5. AI API → Backend: 배치 결과(results) 반환
+
+6. Backend → MySQL(Schedule): 반환된 결과를 기준으로 startAt/endAt, isExcludedTask, who_change 등 업데이트/저장
+
+7. Backend → Frontend: 최종 플래너(배치된 작업 + 제외 목록) 응답/표시
+
+### III-3 데이터베이스 역할 분리
+
+#### MySQL (관계형 데이터)
+- 저장 데이터: 사용자 설정 및 일정/작업(Schedule)과 같은 정규화된 핵심 트랜잭션 데이터
+
+- 특징
+  - ACID 보장으로 일정 배치 결과 저장/수정 같은 트랜잭션에 적합
+  - PK/IDX 기반 조회가 명확하고, userId, dayPlanId 중심으로 빠르게 조회 가능
+  - 플래너는 “사용자 경험상 즉시 반영”이 중요하므로 일관성 있는 저장소가 필요
+
+- 사용 테이블 및 역할
+  - Users
+  - 저장/관리: userId, focusTimeZone, dayEndTime 등 사용자 플래너 설정
+  - 활용: 플래너 배치 요청 시, Backend가 사용자 설정을 조회해 AI API 입력에 포함
+
+- Schedule
+  - 저장/관리: dayPlanId 단위의 작업 목록(FIXED/FLEX), 상태(DONE/TODO), 시간(startAt/endAt) 등
+  - 활용:
+    - 배치 요청 전: dayPlanId로 해당 날짜 작업 목록 전체 조회 → AI API로 전달
+    - 배치 응답 후: AI 결과를 기반으로 startAt/endAt, isExcludedTask, who_change 등을 업데이트
+
+#### 사용 API
+
+- Planner Auto-Scheduling API (POST /ai/v1/planners)
+  - Backend가 MySQL에서 조회 → AI API 호출 → 결과를 다시 MySQL(Schedule)에 반영하는 흐름의 중심 저장소
+
+#### AI API Server (FastAPI) 측 DB 사용 여부
+
+- 원칙: AI API Server는 DB에 직접 접근하지 않고, Backend가 제공한 입력만으로 계산한다.
+  - 장점: 권한/보안 경계가 명확하고, AI 서버는 stateless하게 확장 가능
+  - 결과 저장 책임: Backend(MySQL 트랜잭션)에서 수행
+>즉, 이 구조에서는 MongoDB 같은 비정형 DB가 필수는 아니고, MySQL이 단일 소스 오브 트루스(SSOT) 역할을 한다.
+
+# IV. API 호출 및 응답 예시
+## IV-1. 엔드포인트 : POST /ai/v1/planners
+### 1) Request Body:
+```json
+{
+  "userId": "integer",            // Users.User_id
+  "focusTimeZone": "string",      // "MORNING" | "AFTERNOON" | "EVENING" | "NIGHT"
+  "dayEndTime": "string",         // "HH:MM" (예: "23:00")
+  "startArrange": "string",       // "HH:MM" (배치하기 버튼 누른 시간, 예: "18:30")
+
+  "tasks": [
+    {
+      "taskId": "integer",        // Schedule.Task_id (필수)
+      "dayPlanId": "integer",     // Schedule.dayPlanId (해당 날짜 플래너 묶음 ID)
+
+      "title": "string",          // 작업 제목
+      "type": "string",           // "FIXED" | "FLEX"
+
+      "startAt": "string",        // "HH:MM" | null
+                                // FIXED면 필수, FLEX면 null
+      "endAt": "string",          // "HH:MM" | null
+                                // FIXED면 필수, FLEX면 null
+
+      "estimatedTimeRange": "string", // (주로 FLEX에서 사용) 아래 Enum 중 1개 or null
+                                      // "MINUTE_UNDER_30" | "MINUTE_30_TO_60" |
+                                      // "HOUR_1_TO_2" | "HOUR_2_TO_4" | "HOUR_OVER_4"
+      "focusLevel": "integer",        // (주로 FLEX에서 사용) 1~10 or null
+      "isUrgent": "boolean"           // (주로 FLEX에서 사용) true/false or null
+    }
+  ]
+}
+```
+
+### 2) Request 예시: 
 ```json
 {
   "userId": 123456789,
@@ -370,7 +530,39 @@ class PlannerGenerationResponse(BaseModel):
 }
 ```
 
-### 5) Response 예시 JSON (배치 성공) (POST /ai/v1/planners)
+### 3) Response Body (200 OK):
+```json
+{
+  "success": "boolean",       // 작업 성공 여부
+  "processTime": "number",    // 서버 처리 시간(초)
+
+  "results": [
+    {
+      "userId": "integer",        // Users.User_id
+      "taskId": "integer",        // Schedule.Task_id
+      "dayPlanId": "integer",     // Schedule.dayPlanId
+
+      "title": "string",          // 작업 제목
+      "type": "string",           // "FIXED" | "FLEX"
+
+      "whoChange": "string",      // FIXED면 "USER", FLEX면 "AI"
+
+      "startAt": "string",        // "HH:MM" | null
+                                // isExcludedTask=false면 필수
+                                // isExcludedTask=true면 null 가능
+      "endAt": "string",          // "HH:MM" | null
+                                // isExcludedTask=false면 필수
+                                // isExcludedTask=true면 null 가능
+
+      "isExcludedTask": "boolean", // true=제외 목록, false=플래너 배치
+      "isTodolist": "boolean"      // 항상 false
+    }
+  ]
+}
+
+```
+
+### 4) Response (200 OK) 예시: 
 - type=FIXED → whoChange=USER (고정 일정은 유지)
 - type=FLEX → whoChange=AI (AI가 배치 결과 생성)
 - isTodolist는 전부 false
@@ -432,62 +624,113 @@ class PlannerGenerationResponse(BaseModel):
 }
 ```
 
-USER
-  ↕
-Frontend 
-  ↕
-Backend 
-  ├─→ ML API Server (FastAPI)
-  │   ├─→ POST /api/v1/recommendations (식당 추천)
-  │   ├─→ POST /api/v2/classify (특성 분석)
-  │   └─→ POST /api/v1/validation-receipt (영수증 검증)
-  ├─→ MySQL (사용자, 그룹, 회식 데이터)
-  └─→ MongoDB (리뷰, 식당, 특성 데이터)
-# III. API 역할 및 연동 관계
-
-## III-1. 시스템 아키텍처
-```bash
-USER
-  ↕
-Frontend
-  ↕
-Backend
-  ├─→ MySQL (Users, Schedule)
-  │     ├─→ Users (userId, focusTimeZone, dayEndTime 조회)
-  │     └─→ Schedule (dayPlanId 기준 작업 목록 조회 / 배치 결과 업데이트)
-  └─→ AI API Server (FastAPI)
-        ├─→ AI Planner Engine (배치/제외 결정 로직)
-        └─→ POST /ai/v1/planners (플래너 자동 배치 생성)
+### 5) Response (400 Bad Request): 
+- 요청 형식 오류, 필수값 누락 등
+```json
+{
+  "success": false,
+  "processTime": 0.02,
+  "errorCode": "PLANNER_BAD_REQUEST",
+  "message": "요청 형식이 올바르지 않습니다.",
+  "details": [
+    {
+      "field": "tasks",
+      "reason": "작업 목록이 비어있습니다."
+    }
+  ],
+  "traceId": "3f2a9c8d-7a8d-4b6a-9c3e-2e6a8a0d9c10"
+}
+```
+### 6) Response (422 Unprocessable Entity)
+- 스키마 검증 실패: HH:MM 포맷 등
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "PLANNER_VALIDATION_ERROR",
+  "message": "입력 값 검증에 실패했습니다.",
+  "details": [
+    {
+      "field": "dayEndTime",
+      "reason": "시간 형식은 HH:MM 이어야 합니다.",
+      "received": "23-00"
+    },
+    {
+      "field": "tasks[0].type",
+      "reason": "허용 값은 FIXED 또는 FLEX 입니다.",
+      "received": "FLOAT"
+    }
+  ],
+  "traceId": "c1b6d2d0-9b0f-4d0f-8a2d-8b99e56c0a2e"
+}
 ```
 
-## III-2. API별 역할 및 책임
-### 1) Planner Auto-Scheduling API (POST /ai/v1/planners)
+### 7) Response (409 Conflict) 
+- 요청 자체는 맞지만 상태가 충돌: dayPlanId 혼합 등
+```json
+{
+  "success": false,
+  "processTime": 0.02,
+  "errorCode": "PLANNER_CONFLICT",
+  "message": "요청 데이터가 서로 충돌합니다.",
+  "details": [
+    {
+      "field": "tasks[].dayPlanId",
+      "reason": "요청 내 dayPlanId는 모두 동일해야 합니다.",
+      "received": [101, 102]
+    }
+  ],
+  "traceId": "f9b0b2e1-0c6c-47c5-9f7a-35f1f9b0a94b"
+}
+```
 
-> 주요 기능: 사용자의 설정(몰입 시간대, 하루 마무리 시간)과 해당 dayPlanId의 전체 작업 목록을 입력받아, FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반환한다. (결과는 Backend가 Schedule 테이블에 업데이트)
+### 8) Response (500 Internal Server Error) 
+- 서버 내부 오류
+```json
+{
+  "success": false,
+  "processTime": 0.15,
+  "errorCode": "PLANNER_INTERNAL_SERVER_ERROR",
+  "message": "서버 처리 중 오류가 발생했습니다.",
+  "details": [],
+  "traceId": "b0c0b7a0-22a3-4f01-9f86-2ef35c2f6f0a"
+}
+```
 
-#### 핵심 역할
+### 9) Response (503 Service Unavailable) 
+- AI 엔진 장애/타임아웃
+```json
+{
+  "success": false,
+  "processTime": 3.00,
+  "errorCode": "PLANNER_SERVICE_UNAVAILABLE",
+  "message": "현재 배치 서비스를 사용할 수 없습니다. 잠시 후 다시 시도해주세요.",
+  "details": [
+    {
+      "reason": "AI engine timeout"
+    }
+  ],
+  "traceId": "7c62b0c6-6f4d-4b1e-b5b8-1c3f2d6e7a10"
+}
+```
 
-- 고정 일정(FIXED) 유지
-  - type=FIXED 작업은 입력된 startAt/endAt(HH:MM)을 유지(원칙적으로 변경하지 않음)
+## IV-5. API별 Status Code 리스트
 
-- 유동 일정(FLEX) 자동 배치
-    - estimatedTimeRange, focusLevel, isUrgent, focusTimeZone, startArrange, dayEndTime을 고려해 startAt/endAt(HH:MM) 산출
+### 1) FUNCTION_NAME 리스트
+| Request Method | URL             | FUNCTION_NAME    |
+| -------------- | --------------- | ---------------- |
+| POST           | /ai/v1/planners | PLANNER_GENERATE |
 
-- 제외 작업 판정
-    - 남은 시간/제약 조건으로 배치가 불가능한 FLEX 작업은 isExcludedTask=true로 반환(시간은 null 가능)
+### 2) PLANNER_GENERATE의 Status Code
 
-- 출력 규칙 강제
-    - whoChange: FIXED → USER, FLEX → AI
-    - isTodolist: 응답은 전부 false
-    - 시간 입출력은 항상 HH:MM 문자열
-
-
-
-# IV. API 호출 및 응답 예시
-
-
-
-
+| Status Code | Message                                | Description                                         |
+| ----------- | -------------------------------------- | --------------------------------------------------- |
+| 200         | PLANNER_GENERATE_SUCCESS               | 요청 성공 (배치 결과 생성 및 응답 반환)                            |
+| 400         | PLANNER_GENERATE_BAD_REQUEST           | 잘못된 요청 형식(필수 필드 누락, JSON 구조 오류 등)                   |
+| 422         | PLANNER_GENERATE_VALIDATION_ERROR      | 입력 값 검증 실패(HH:MM 형식 오류, enum 값 오류, 타입별 필드 조건 불일치 등) |
+| 409         | PLANNER_GENERATE_CONFLICT              | 요청 데이터 충돌(예: tasks 내 dayPlanId 혼합 등, 정책 위반)         |
+| 500         | PLANNER_GENERATE_INTERNAL_SERVER_ERROR | 서버 처리 중 오류 발생                                       |
+| 503         | PLANNER_GENERATE_SERVICE_UNAVAILABLE   | AI 엔진 장애/타임아웃 등으로 서비스 이용 불가                         |
 
 
 # 부록. 서비스 관점의 필요성
