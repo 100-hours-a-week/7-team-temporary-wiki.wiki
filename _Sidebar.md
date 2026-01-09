@@ -48,7 +48,7 @@
 ## 🤖 인공지능
 - [[AI Service Architecture Design — Approval Proposal]]
 - [[PL 미팅 ‐ 인공지능]]
-- [[AI 과제 1: 모델 API 설계]]
+- [[&#91;AI&#93; 과제 1: 모델 API 설계]]
 - [[AI 과제 2: 모델 추론 성능 최적화]]
 - [[AI 과제 3: 서비스 아키텍처 모듈화]]
 
