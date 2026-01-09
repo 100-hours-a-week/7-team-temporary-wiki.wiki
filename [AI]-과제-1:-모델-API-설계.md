@@ -7,21 +7,47 @@
 > 제출. [API 명세서 문서](#제출-API-명세서)  
 >
 > I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
-> II. [API 입출력 명세(Pydantic Model)](#II-API-입출력-명세Pydantic-Model)  
-> III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
-> IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
 >
-> 부록. [서비스 관점의 필요성](#부록-서비스-관점의-필요성)
+> II. [API 입출력 명세(Pydantic Model)](#II-API-입출력-명세Pydantic-Model)  
+> &nbsp;&nbsp;&nbsp;&nbsp;II-1. [AI 플래너 생성 (POST /ai/v1/planners)](#II-1-AI-플래너-생성-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum (POST /ai/v1/planners)](#1-Enum-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models (POST /ai/v1/planners)](#2-Request-Models-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Models (POST /ai/v1/planners)](#3-Response-Models-POST-aiv1planners)  
+>
+> III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
+> &nbsp;&nbsp;&nbsp;&nbsp;III-1. [시스템 아키텍처](#III-1-시스템-아키텍처)  
+> &nbsp;&nbsp;&nbsp;&nbsp;III-2. [API별 역할 및 책임](#III-2-API별-역할-및-책임)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Planner Auto-Scheduling API (POST /ai/v1/planners)](#1-Planner-Auto-Scheduling-API-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;III-3. [데이터베이스 역할 분리](#III-3-데이터베이스-역할-분리)  
+>
+> IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-1. [엔드포인트 : POST /ai/v1/planners](#IV-1-엔드포인트--POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Body:](#1-Request-Body)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request 예시:](#2-Request-예시)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Body (200 OK):](#3-Response-Body-200-OK)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [Response (200 OK) 예시:](#4-Response-200-OK-예시)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5) [Response (400 Bad Request):](#5-Response-400-Bad-Request)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6) [Response (422 Unprocessable Entity)](#6-Response-422-Unprocessable-Entity)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7) [Response (409 Conflict)](#7-Response-409-Conflict)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8) [Response (500 Internal Server Error)](#8-Response-500-Internal-Server-Error)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;9) [Response (503 Service Unavailable)](#9-Response-503-Service-Unavailable)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-5. [API별 Status Code 리스트](#IV-5-API별-Status-Code-리스트)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
+>
+> 부록. [서비스 관점의 필요성](#부록-서비스-관점의-필요성)  
 
 ---
 
 # 제출. API 명세서
+### **↑**[목차로 돌아가기](#목차)
 
 - https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?gid=1878554884#gid=1878554884
 
 ---
 
 # I. API 엔드포인트 목록
+### **↑**[목차로 돌아가기](#목차)
 
 번호 | HTTP Method | 엔드포인트 | 기능 설명
 -- | -- | -- | --
@@ -34,6 +60,8 @@
 # II. API 입출력 명세(Pydantic Model)
 
 ## II-1. AI 플래너 생성 (POST /ai/v1/planners)
+### **↑**[목차로 돌아가기](#목차)
+
 >공통 타입: API에서 시간은 항상 "HH:MM" 문자열로 주고받는다  
 >(DB 저장 포맷(DATETIME 등)은 백엔드가 알아서 처리)
 
@@ -110,6 +138,8 @@ class WhoChange(str, Enum):
 ```
 
 ### 2) Request Models (POST /ai/v1/planners)
+### **↑**[목차로 돌아가기](#목차)
+
 ```python
 class PlannerTaskInput(BaseModel):
     """
@@ -223,6 +253,8 @@ class PlannerGenerationRequest(BaseModel):
 ```
 
 ### 3) Response Models (POST /ai/v1/planners)
+### **↑**[목차로 돌아가기](#목차)
+
 ```python
 class PlannerTaskOutput(BaseModel):
     """
@@ -318,6 +350,8 @@ class PlannerGenerationResponse(BaseModel):
 # III. API 역할 및 연동 관계
 
 ## III-1. 시스템 아키텍처
+### **↑**[목차로 돌아가기](#목차)
+
 ```bash
 USER
   ↕
@@ -333,7 +367,9 @@ Backend
 ```
 
 ## III-2. API별 역할 및 책임
+
 ### 1) Planner Auto-Scheduling API (POST /ai/v1/planners)
+### **↑**[목차로 돌아가기](#목차)
 
 #### 주요 기능
 사용자의 설정(몰입 시간대, 하루 마무리 시간)과 해당 dayPlanId의 전체 작업 목록을 입력받아,   
@@ -409,6 +445,7 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 7. Backend → Frontend: 최종 플래너(배치된 작업 + 제외 목록) 응답/표시
 
 ### III-3 데이터베이스 역할 분리
+### **↑**[목차로 돌아가기](#목차)
 
 #### MySQL (관계형 데이터)
 - 저장 데이터: 사용자 설정 및 일정/작업(Schedule)과 같은 정규화된 핵심 트랜잭션 데이터
@@ -442,8 +479,12 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 >즉, 이 구조에서는 MongoDB 같은 비정형 DB가 필수는 아니고, MySQL이 단일 소스 오브 트루스(SSOT) 역할을 한다.
 
 # IV. API 호출 및 응답 예시
+
 ## IV-1. 엔드포인트 : POST /ai/v1/planners
+
 ### 1) Request Body:
+### **↑**[목차로 돌아가기](#목차)
+
 ```json
 {
   "userId": "integer",            // Users.User_id
@@ -475,6 +516,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 2) Request 예시: 
+### **↑**[목차로 돌아가기](#목차)
+
 ```json
 {
   "userId": 123456789,
@@ -531,6 +574,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 3) Response Body (200 OK):
+### **↑**[목차로 돌아가기](#목차)
+
 ```json
 {
   "success": "boolean",       // 작업 성공 여부
@@ -563,6 +608,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 4) Response (200 OK) 예시: 
+### **↑**[목차로 돌아가기](#목차)
+
 - type=FIXED → whoChange=USER (고정 일정은 유지)
 - type=FLEX → whoChange=AI (AI가 배치 결과 생성)
 - isTodolist는 전부 false
@@ -625,6 +672,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 5) Response (400 Bad Request): 
+### **↑**[목차로 돌아가기](#목차)
+
 - 요청 형식 오류, 필수값 누락 등
 ```json
 {
@@ -642,6 +691,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 }
 ```
 ### 6) Response (422 Unprocessable Entity)
+### **↑**[목차로 돌아가기](#목차)
+
 - 스키마 검증 실패: HH:MM 포맷 등
 ```json
 {
@@ -666,6 +717,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 7) Response (409 Conflict) 
+### **↑**[목차로 돌아가기](#목차)
+
 - 요청 자체는 맞지만 상태가 충돌: dayPlanId 혼합 등
 ```json
 {
@@ -685,6 +738,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 8) Response (500 Internal Server Error) 
+### **↑**[목차로 돌아가기](#목차)
+
 - 서버 내부 오류
 ```json
 {
@@ -698,6 +753,8 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ```
 
 ### 9) Response (503 Service Unavailable) 
+### **↑**[목차로 돌아가기](#목차)
+
 - AI 엔진 장애/타임아웃
 ```json
 {
@@ -717,11 +774,14 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ## IV-5. API별 Status Code 리스트
 
 ### 1) FUNCTION_NAME 리스트
+### **↑**[목차로 돌아가기](#목차)
+
 | Request Method | URL             | FUNCTION_NAME    |
 | -------------- | --------------- | ---------------- |
 | POST           | /ai/v1/planners | PLANNER_GENERATE |
 
 ### 2) PLANNER_GENERATE의 Status Code
+### **↑**[목차로 돌아가기](#목차)
 
 | Status Code | Message                                | Description                                         |
 | ----------- | -------------------------------------- | --------------------------------------------------- |
@@ -734,6 +794,7 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 
 
 # 부록. 서비스 관점의 필요성
+### **↑**[목차로 돌아가기](#목차)
 
 ### 1. AI 모델과 백엔드 서버의 분리를 통한 독립성 확보
 - 입출력 규격(API Spec)이 고정되어 있다면, AI 파트에서 모델 구조를 변경하거나 고도화하더라도 백엔드 시스템은 수정 없이 운용 가능하다.
