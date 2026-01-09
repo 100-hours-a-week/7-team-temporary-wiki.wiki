@@ -62,7 +62,9 @@
 
 - 빅뱅 배포 설계서를 보면 다음과 같은 정보로 확인해봤다
 
-<img width="636" height="734" alt="image" src="https://github.com/user-attachments/assets/6e1e5e3d-8315-400c-9e7d-a9173260412a" />
+<img width="489" height="564.6
+***
+" alt="image" src="https://github.com/user-attachments/assets/6e1e5e3d-8315-400c-9e7d-a9173260412a" />
 
 - Spring, Next.js, FastAPI를 하나씩 더 띄우면 대략 메모리 0.7GB 더 사용함
 - 현제 사용 예정인 인스턴스 모델로 버틸 수 있다고 생각
@@ -121,3 +123,4 @@
 ### 6.1.1. 빌드 실패
 ### 6.1.2. 지표 악화
 # 7. 모니터링 전략
+> > 1. * 
