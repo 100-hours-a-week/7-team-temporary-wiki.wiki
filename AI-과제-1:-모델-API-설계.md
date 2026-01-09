@@ -4,7 +4,7 @@
 
 # 목차
 
-> I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)
+> I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
 > II. [API 입출력 명세](#II-API-입출력-명세)  
 > III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
 > IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
@@ -15,21 +15,21 @@
 
 
 
-# I API 엔드포인트 목록
-# II API 입출력 명세
-# III API 역할 및 연동 관계
-# IV API 호출 및 응답 예시
+# I. API 엔드포인트 목록
+# II. API 입출력 명세
+# III. API 역할 및 연동 관계
+# IV. API 호출 및 응답 예시
 
 
 
 
-# V 제출 항목
+# V. 제출 항목
 
 api 명세서  
 - https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
 
 
-# VI 서비스 관점의 필요성
+# VI. 서비스 관점의 필요성
 
 ### 1. AI 모델과 백엔드 서버의 분리를 통한 독립성 확보
 - 입출력 규격(API Spec)이 고정되어 있다면, AI 파트에서 모델 구조를 변경하거나 고도화하더라도 백엔드 시스템은 수정 없이 운용 가능하다.
