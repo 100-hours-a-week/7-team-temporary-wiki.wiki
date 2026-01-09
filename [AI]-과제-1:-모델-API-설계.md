@@ -4,12 +4,18 @@
 
 # 목차
 
+> 제출. [API 명세서 문서](#제출-API-명세서)  
 > I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
 > II. [API 입출력 명세(Pydantic Model)](#II-API-입출력-명세Pydantic-Model)  
 > III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
 > IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
-> V. [제출 항목](#V-제출-항목)  
 > 부록. [서비스 관점의 필요성](#부록-서비스-관점의-필요성)
+
+---
+
+# 제출. API 명세서
+
+- https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
 
 ---
 
@@ -35,11 +41,6 @@ POST | /api/v2/recommend |
 
 
 
-
-# V. 제출 항목
-
-api 명세서  
-- https://docs.google.com/spreadsheets/d/1A5t_iNQ0oLMcExzv5E8xVIkFPS9RHNo-5nr7BGNHFfA/edit?usp=sharing
 
 
 # 부록. 서비스 관점의 필요성
