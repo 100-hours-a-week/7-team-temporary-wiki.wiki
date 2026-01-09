@@ -13,9 +13,18 @@
 
 ---
 
-
-
 # I. API 엔드포인트 목록
+
+
+HTTP Method | 엔드포인트 | 기능 설명
+-- | -- | --
+POST | /api/v1/planners | 
+POST | /api/v2/report | 
+POST | /api/v2/chat |
+POST | /api/v2/recommend | 
+
+
+
 
 # II. API 입출력 명세
 
