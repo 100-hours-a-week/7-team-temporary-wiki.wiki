@@ -23,18 +23,59 @@
 
 # I. API 엔드포인트 목록
 
-
-HTTP Method | 엔드포인트 | 기능 설명
--- | -- | --
-POST | /api/v1/planners | 사용자 기본 정보(id, focusTimeZone, dayEndTime)와 배치 기준 시간(배치하기 버튼 클릭 시각), 그리고 해당 dayPlanId의 일정 목록(Schedule: TODO/DONE 포함)을 입력받아 AI가 startAt/endAt을 포함한 배치 결과를 생성해 반환 (반환 결과는 Schedule에 저장/업데이트 용도)
-POST | /api/v2/report | 
-POST | /api/v2/chat |
-POST | /api/v2/recommend | 
-
-
+번호 | HTTP Method | 엔드포인트 | 기능 설명
+-- | -- | -- | --
+1 | POST | /ai/v1/planners | AI 플래너 생성
+2 | POST | /ai/v2/report | 
+3 | POST | /ai/v2/chat |
+4 | POST | /ai/v2/recommend | 
 
 
 # II. API 입출력 명세(Pydantic Model)
+
+## II-1. AI 플래너 생성 (/ai/v1/planners)
+
+### 1) Enum
+```python
+from __future__ import annotations
+from datetime import date, datetime
+from enum import Enum
+from typing import List, Optional, Literal
+from pydantic import BaseModel, Field, ConfigDict, model_validator
+
+class FocusTimeZone(str, Enum):
+    MORNING = "MORNING"       # 08:00~12:00
+    AFTERNOON = "AFTERNOON"   # 12:00~18:00
+    EVENING = "EVENING"       # 18:00~21:00
+    NIGHT = "NIGHT"           # 21:00~08:00
+
+
+class TaskType(str, Enum):
+    FIXED = "FIXED"  # 고정 시간(사용자 입력)
+    FLEX = "FLEX"    # AI 배치 대상(고정시간 미입력)
+
+
+class EstimatedTimeRange(str, Enum):
+    MINUTE_UNDER_30 = "MINUTE_UNDER_30"
+    MINUTE_30_TO_60 = "MINUTE_30_TO_60"
+    HOUR_1_TO_2 = "HOUR_1_TO_2"
+    HOUR_2_TO_4 = "HOUR_2_TO_4"
+    HOUR_OVER_4 = "HOUR_OVER_4"
+
+
+class WhoChange(str, Enum):
+    USER = "USER"
+    AI = "AI"
+
+
+class AssignedBy(str, Enum):
+    USER = "USER"
+    AI = "AI"
+```
+### 2) Request Models
+
+
+
 
 # III. API 역할 및 연동 관계
 
