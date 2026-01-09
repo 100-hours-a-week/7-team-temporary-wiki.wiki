@@ -5,7 +5,7 @@
 # 목차
 
 > I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
-> II. [API 입출력 명세](#II-API-입출력-명세(Pydantic Model))  
+> II. [API 입출력 명세(Pydantic Model)](#II-API-입출력-명세Pydantic-Model)  
 > III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
 > IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
 > V. [제출 항목](#V-제출-항목)  
