@@ -99,7 +99,7 @@
 
 ### 인덱스 설정(IDX)
 
-1. IDX(uploadStatus, expiresAt, deletedAt) <br />
+1. IDX(uploadStatus, deletedAt, expiresAt) <br />
 uploadStatus의 카디널리티는 낮지만 SUCCEESS 혹은 FAILED에 비해 PENDING인 칼럼의 수가
 현저히 적기 때문에 전체 row수에 비해 걸러지는 row수가 작아 인덱스가 효과적으로 작용한다고 생각해
 uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도록 인덱스를 설정했습니다. <br /><br />
@@ -128,7 +128,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(toUserId, status, createdAt, deletedAt)<br />
+1. IDX(toUserId, status, deletedAt, createdAt)<br />
 특정 유저가 받은 요청 중 아직 수락하지 않은 요청들을 시간순으로 조회하는 일이 많다고 생각했고,
 해당 요청 중 userId 동등 조건을 통해서 범위를 줄인 뒤 상태를 확인하는것이 효과적인 인덱스를
 구현할 수 있다고 생각해 다음과 같이 순서를 배치했습니다.
@@ -179,7 +179,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userID, sentAt, deletedAt) <br />
+1. IDX(userID, deletedAt, sentAt) <br />
 알림 발송 시간별로 정렬을 진행하는 일이 많다고 생각해 userId를 통해 동등 조건 비교로
 범위를 먼저 줄인뒤에 시간별로 정렬 할 수 있도록 인덱스를 설정했습니다.
 
@@ -316,11 +316,11 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId, creatdAt, deletedAt) <br />
+1. IDX(userId, deletedAt, creatdAt) <br />
 특정 유저의 회고를 시간순으로 조회하는 일이 많다고 생각해 유저 아이디를 통한
 동등 비교를 통해 효과적으로 인덱싱을 할 수 있도록 인덱스를 설정했습니다.<br /><br />
 
-2. IDX(userId, isOpen, createdAt, deletedAt)<br />
+2. IDX(userId, isOpen, deletedAt, createdAt)<br />
 특정 유저의 회고중 공개된 내용만 시간순으로 조회하는 일이 많다고 생각해 유저 아이디를 통한
 동등 비교를 통해 효과적으로 인덱싱을 할 수 있도록인덱스를 설정했습니다.
 
@@ -376,7 +376,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(dayReflectionId, userId, deletedAt)<br />
+1. IDX(userId, dayReflectionId, deletedAt)<br />
 특정 회고에 대해 특정 유저가 좋아요를 눌렀는지에 대한 여부를 판단하는 일이 많다고 생각해 인덱스를 설정했습니다.
 dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러낼 수 있다고 판단해 userId를 최상단에 배치했습니다.
 생성과 삭제가 빈번히 이루어지는 작업이지만, 삭제 이전에 SELECT 쿼리를 통해 실제 있는 Entity인지 확인을 해야하며,
@@ -484,7 +484,7 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(chatRoomId, sentAt, deletedAt) <br />
+1. IDX(chatRoomId, deletedAt, sentAt) <br />
 특정 채팅방에서 발송된 메시지를 시간순으로 정렬하는 일이 많다고 생각해 인덱스를 설정했습니다.
 
 ---
