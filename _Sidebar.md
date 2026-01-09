@@ -47,7 +47,7 @@
 
 ## 🤖 인공지능
 - [[PL 미팅 ‐ 인공지능]]
-- [[AI 과제 1: 모델 API 설계]]
+- [[AI] 과제 1: 모델 API 설계](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/%5BAI%5D-%EA%B3%BC%EC%A0%9C-1:-%EB%AA%A8%EB%8D%B8-API-%EC%84%A4%EA%B3%84)
 - [[AI 과제 2: 모델 추론 성능 최적화]]
 - [[AI 과제 3: 서비스 아키텍처 모듈화]]
 
