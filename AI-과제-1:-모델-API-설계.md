@@ -5,7 +5,7 @@
 # 목차
 
 > I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
-> II. [API 입출력 명세](#II-API-입출력-명세)  
+> II. [API 입출력 명세](#II-API-입출력-명세(Pydantic Model))  
 > III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
 > IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
 > V. [제출 항목](#V-제출-항목)  
@@ -18,7 +18,7 @@
 
 HTTP Method | 엔드포인트 | 기능 설명
 -- | -- | --
-POST | /api/v1/planners | 
+POST | /api/v1/planners | 사용자 기본 정보(id, focusTimeZone, dayEndTime)와 배치 기준 시간(배치하기 버튼 클릭 시각), 그리고 해당 dayPlanId의 일정 목록(Schedule: TODO/DONE 포함)을 입력받아 AI가 startAt/endAt을 포함한 배치 결과를 생성해 반환 (반환 결과는 Schedule에 저장/업데이트 용도)
 POST | /api/v2/report | 
 POST | /api/v2/chat |
 POST | /api/v2/recommend | 
@@ -26,7 +26,7 @@ POST | /api/v2/recommend |
 
 
 
-# II. API 입출력 명세
+# II. API 입출력 명세(Pydantic Model)
 
 # III. API 역할 및 연동 관계
 
