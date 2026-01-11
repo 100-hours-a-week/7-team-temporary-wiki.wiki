@@ -345,9 +345,7 @@ flowchart TD
         direction TB
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
-        V[["작업 추천안 검증
-***
- MCP"]]:::opt
+        V[["작업 추천안 검증 MCP"]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
