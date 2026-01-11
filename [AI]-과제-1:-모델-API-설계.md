@@ -4,7 +4,7 @@
 
 # 목차
 
-> 제출. [API 명세서 문서](#제출-API-명세서)  
+> 제출. [API 명세서 문서](#제출-API-명세서) ※중요  
 >
 > I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
 >
@@ -16,22 +16,22 @@
 >
 > III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-1. [시스템 아키텍처](#III-1-시스템-아키텍처)  
-> &nbsp;&nbsp;&nbsp;&nbsp;III-2. [API별 역할 및 책임](#III-2-API별-역할-및-책임)  
+> &nbsp;&nbsp;&nbsp;&nbsp;III-2. [API별 역할 및 책임](#III-2-API별-역할-및-책임) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Planner Auto-Scheduling API (POST /ai/v1/planners)](#1-Planner-Auto-Scheduling-API-POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-3. [데이터베이스 역할 분리](#III-3-데이터베이스-역할-분리)  
 >
 > IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-1. [엔드포인트 : POST /ai/v1/planners](#IV-1-엔드포인트--POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Body:](#1-Request-Body)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request 예시:](#2-Request-예시)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request 예시:](#2-Request-예시) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Body (200 OK):](#3-Response-Body-200-OK)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [Response (200 OK) 예시:](#4-Response-200-OK-예시)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [Response (200 OK) 예시:](#4-Response-200-OK-예시) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5) [Response (400 Bad Request):](#5-Response-400-Bad-Request)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6) [Response (422 Unprocessable Entity)](#6-Response-422-Unprocessable-Entity)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7) [Response (409 Conflict)](#7-Response-409-Conflict)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8) [Response (500 Internal Server Error)](#8-Response-500-Internal-Server-Error)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;9) [Response (503 Service Unavailable)](#9-Response-503-Service-Unavailable)  
-> &nbsp;&nbsp;&nbsp;&nbsp;IV-5. [API별 Status Code 리스트](#IV-5-API별-Status-Code-리스트)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-5. [API별 Status Code 리스트](#IV-5-API별-Status-Code-리스트) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
 >
