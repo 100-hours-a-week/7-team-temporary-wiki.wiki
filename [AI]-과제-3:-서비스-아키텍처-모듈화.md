@@ -5,7 +5,7 @@
 
 # 목차
 > I. [서버 아키텍처 플로우 다이어그램](#I-서버-아키텍처-플로우-다이어그램)
-
+> I-1. <&nbsp>[AI 플래서 생성 서버 다이어그램](#I-1-AI-플래서-생성-서버-다이어그램)
 
 # I. 서버 아키텍처 플로우 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
@@ -17,6 +17,7 @@ flowchart TD
     classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
     classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
     classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+
     BE["백엔드 서버"]:::backend
 
     subgraph AI_SERVICES ["AI 서버"]
@@ -58,9 +59,9 @@ flowchart TD
     R <==> STORAGE_ENGINE
 
     %% ===== 스타일 적용 (linkStyle) =====
-
-
 ```
+
+## I-1. AI 플래서 생성 서버 다이어그램
 
 |도메인 구분 | 핵심 기술 스택 | 담당 범위 및 책임 (Responsibility) | 분리 사유|
 |-- | -- | -- | --|
