@@ -13,9 +13,9 @@
 >
 > II. [API 입출력 명세(Pydantic Model)](#II-API-입출력-명세Pydantic-Model)  
 > &nbsp;&nbsp;&nbsp;&nbsp;II-1. [AI 플래너 생성 (POST /ai/v1/planners)](#II-1-AI-플래너-생성-POST-aiv1planners)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum (POST /ai/v1/planners)](#1-Enum-POST-aiv1planners)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models (POST /ai/v1/planners)](#2-Request-Models-POST-aiv1planners)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Models (POST /ai/v1/planners)](#3-Response-Models-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum](#1-Enum-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models](#2-Request-Models-POST-aiv1planners)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Models](#3-Response-Models-POST-aiv1planners)  
 >
 > III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-1. [시스템 아키텍처](#III-1-시스템-아키텍처)  
@@ -25,15 +25,9 @@
 >
 > IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-1. [엔드포인트 : POST /ai/v1/planners](#IV-1-엔드포인트--POST-aiv1planners)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Body:](#1-Request-Body)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request 예시:](#2-Request-예시) ※중요  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Body (200 OK):](#3-Response-Body-200-OK)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [Response (200 OK) 예시:](#4-Response-200-OK-예시) ※중요  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5) [Response (400 Bad Request):](#5-Response-400-Bad-Request)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6) [Response (422 Unprocessable Entity)](#6-Response-422-Unprocessable-Entity)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7) [Response (409 Conflict)](#7-Response-409-Conflict)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8) [Response (500 Internal Server Error)](#8-Response-500-Internal-Server-Error)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;9) [Response (503 Service Unavailable)](#9-Response-503-Service-Unavailable)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Request Body 구조와 예시](#1-Request-Body) ※중요  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Response Body (200 OK) 구조와 예시](#3-Response-Body-200-OK) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Response Body (Error 모음):](#5-Response-400-Bad-Request)  
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-5. [API별 Status Code 리스트](#IV-5-API별-Status-Code-리스트) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
