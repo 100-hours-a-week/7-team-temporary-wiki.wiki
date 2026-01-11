@@ -3,10 +3,12 @@
 > - 26.01.10 서버 아키텍처 플로우 다이어그램 생성
 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 
+# 목차
 > I. [서버 아키텍처 플로우 다이어그램](#I-서버-아키텍처-플로우-다이어그램)
 
 
 # I. 서버 아키텍처 플로우 다이어그램
+
 ```mermaid
 flowchart TD
     classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
