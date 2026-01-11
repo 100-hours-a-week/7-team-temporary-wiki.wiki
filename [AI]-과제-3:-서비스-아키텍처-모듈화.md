@@ -1,32 +1,63 @@
-인공지능 서비스 아키텍처 설계 — 승인 제안서
+최종 수정일 : 2026년 1월 9일   
+작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 
-> - [III. 서비스 아키텍처 모듈화](#III-서비스-아키텍처-모듈화)
+> I. [서버 아키텍처 플로우 차트](#I-서버-아키텍처-플로우-차트)
 > - - [서비스 관점의 모듈화 필요성 및 도메인 경계 설정](#서비스-관점의-모듈화-필요성-및-도메인-경계-설정)
 > - - [모듈 설계 및 인터페이스 규격](#모듈-설계-및-인터페이스-규격)
 > - - [모듈화 기반의 유지보수 시나리오 및 기대 효과](#모듈화-기반의-유지보수-시나리오-및-기대-효과)
 
-# III. 서비스 아키텍처 모듈화
+# I. 서버 아키텍처 플로우 차트
+```mermaid
+flowchart TD
+    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
+    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
+    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
+    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+    BE["백엔드 서버"]:::backend
 
-## 서비스 관점의 모듈화 필요성 및 도메인 경계 설정
-각 모듈의 책임과 분리 사유를 설명한다.
+    subgraph AI_SERVICES ["AI 서버"]
+        direction TB
+        A["AI 플래너 생성 서버"]:::server
+        B["개인화 AI 서버"]:::server
+        C["주간 레포트 생성 서버"]:::server
+        D["챗봇 서버"]:::server
+        Q[["쿼리 판단 모듈"]]:::opt
+        LLM[[LLM 엔진]]:::opt
+        R[["추천/배치 엔진"]]:::opt
+    end
 
-### 1. 서비스 관점의 모듈화 필요성
-- 비정형 추론(LangGraph)과 정형 분석(Chatbot)의 기술적 분리:  
-AI 플래너는 LangGraph를 통해 사용자의 작업 간 우선순위와 제약 조건을 반복적으로 검토하며 상태(State)를 업데이트하는 추론 중심 로직이다.  
-반면, 리포트 챗봇은 과거 데이터를 검색하여 요약하는 RAG(Retrieval-Augmented Generation) 중심 로직이다.  
-이 두 기능은 사용하는 프롬프트 전략과 토큰 소모 패턴이 완전히 다르므로, 이를 단일 모듈로 구성할 경우 프롬프트 간섭으로 인한 성능 저하가 발생할 수 있다.
+    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
+        SQL[(AI SQL 저장소<br/>PostgreSQL)]:::sql
+    end
+    
+    %% AI 플래너
+    BE <--> A
+    A <==> STORAGE_ENGINE
 
-- 모델 최적화 및 인프라 유연성 확보:  
-플래너 엔진은 복잡한 논리 구조를 처리해야 하므로 추론 능력이 뛰어난 모델(예: Gemini 3 Pro)이 적합하고, 일상적인 대화 및 리포트 생성을 담당하는 챗봇은 응답 속도가 빠른 모델(예: Gemini 2.5 Flash 또는 Llama 3)이 경제적이다.  
-모듈화를 통해 각 기능에 최적화된 모델을 독립적으로 배치하여 운영 비용을 절감하고 응답 지연 시간을 최소화할 수 있다.
+    %% 개인화 AI
+    BE --> B
+    B <==> STORAGE_ENGINE
 
-- 팀 협업 및 개발 효율성 증대:  
-AI 파트에서 LangGraph의 노드 구조를 수정하거나 챗봇의 검색 알고리즘(RAG)을 고도화할 때,  
-백엔드 및 클라우드 담당자는 미리 약속된 인터페이스(API)만 유지된다면 시스템 전체의 중단 없이 개발을 지속할 수 있다.  
-이는 AI 파트의 전문성을 독립적으로 발휘할 수 있는 환경을 제공한다.
+    %% 주간 레포트 생성
+    C <--> BE
+    LLM <==> STORAGE_ENGINE
+    C <--> LLM
 
-### 2. 도메인 경계 설정 (Domain Boundary Definition)
-기능적 목적과 데이터 처리 방식에 따라 다음과 같이 도메인 경계를 나눈다.  
+    %% 챗봇
+    BE <--> D
+    D <-.-> Q
+    Q <==> STORAGE_ENGINE
+
+    %% 작업 추천
+    D <-.-> R
+    R <==> STORAGE_ENGINE
+
+    %% ===== 스타일 적용 (linkStyle) =====
+
+
+```
 
 |도메인 구분 | 핵심 기술 스택 | 담당 범위 및 책임 (Responsibility) | 분리 사유|
 |-- | -- | -- | --|
@@ -34,18 +65,6 @@ AI 파트에서 LangGraph의 노드 구조를 수정하거나 챗봇의 검색 �
 |AI Analyst Chatbot | RAG / LLM | 과거 데이터 기반 리포트 작성, 사용자 질의응답, 행동 패턴 분석 추천 | 대량의 컨텍스트 검색 및 요약 중심 로직 특화|
 |Core Service (BE) | FastAPI / DB | 사용자 계정 관리, 확정된 일정 저장, AI 모듈 간 워크플로우 오케스트레이션 | 안정적인 비즈니스 로직 및 정형 데이터 무결성 유지|
 
-### 3. 설계 근거 및 서비스 시나리오 부합성
-- 상태 기반 에이전트와 무상태형 챗봇의 분리:  
-LangGraph 모듈은 사용자의 피드백에 따라 일정표를 실시간으로 수정하는 '에이전트' 역할을 수행하며 지속적인 상태 저장이 필요하다.  
-반면 챗봇은 특정 질문에 응답하거나 보고서를 출력하는 '일회성/세션성' 요청이 주를 이룬다.  
-이 두 로직을 분리함으로써 시스템 복잡도를 낮추고 각 모듈의 장애가 서로 전파되지 않도록 설계할 수 있다.
-
-- 개인화 데이터 분석의 효율성:  
-챗봇 모듈에 RAG 아키텍처를 독립적으로 구성함으로써, 백엔드 팀이 관리하는 방대한 사용자 로그 중 필요한 부분만 벡터 DB에서 빠르게 추출하여 분석할 수 있다.  
-이는 전체 시스템 부하를 줄이면서도 사용자에게 정교한 개인화 리포트를 제공할 수 있는 기반이 된다.
-
-## 모듈 설계 및 인터페이스 규격
-아키텍처 다이어그램과 인터페이스 설계를 다룬다.
 
 ### 1. 서비스 아키텍처 다이어그램 (System Level)
 전체 시스템은 클라이언트(FE)와 비즈니스 로직(BE)이 직접 AI 모델에 접근하지 않고, 독립된 AI Inference Service를 거치는 구조로 설계한다.
@@ -53,9 +72,4 @@ LangGraph 모듈은 사용자의 피드백에 따라 일정표를 실시간으�
 - Core API (BE): DB 연동, 인증, AI 모듈 호출 및 결과 수신 오케스트레이션
 - AI Module (Planner): LangGraph 기반의 추론 서버 (FastAPI/Docker 기반 독립 배포)
 - AI Module (Chatbot): RAG 기반의 분석 및 응답 서버 (Vector DB 연동)
-
-
-
-## 모듈화 기반의 유지보수 시나리오 및 기대 효과
-기대 효과와 서비스 시나리오 부합 근거를 구체적으로 기술
 
