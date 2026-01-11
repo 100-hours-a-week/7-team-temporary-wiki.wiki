@@ -22,7 +22,7 @@
 # I. 서버별 책임 및 기능
 ### **↑** [목차로 돌아가기](#목차)
 
-서버 | 모듈 경로 | 상세 기능 | 분리 근거
+서버 | API 경로 | 상세 기능 | 분리 근거
 -- | -- | -- | -- | --
 AI 플래너 생성 서버 | /ai/v1/planners | | 
 개인화 AI 서버 | | | | 
@@ -113,7 +113,7 @@ flowchart TD
     %% ===== 1. AI 플래너 생성 =====
     BE ==>|"1) 사용자 프로필 & <span style='color:#51ff2e'>Todo list</span> 전달"| A
     SQL -.->|"2) 개인화 AI 파라미터 조회"| A
-    A -->|"3) <span style='color:#ff0000'>생성된 Task</span> 플래너에 전달"| BE
+    A ==>|"3) <span style='color:#ff0000'>생성된 Task</span> 플래너에 전달"| BE
     A -->|"4) 개인화용 Task 데이터 저장"| SQL  
 
     linkStyle 1,3 stroke:#00d4ff,stroke-width:2px;
