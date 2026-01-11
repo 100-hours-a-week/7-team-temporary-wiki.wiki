@@ -30,7 +30,7 @@ flowchart TD
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
         LLM[[레포트 LLM 엔진]]:::opt
-        R[["추천/배치 엔진"]]:::opt
+        R[["작업 배치 MCP"]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
