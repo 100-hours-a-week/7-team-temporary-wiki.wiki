@@ -1,5 +1,8 @@
-최종 수정일 : 2026년 1월 9일   
-작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
+## 최종 수정일 : 2026년 1월 9일   
+> 수정 이력
+> - 26.01.09 AI 플래너 생성 API 명세서 초안 작성  
+
+## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
 
 # 목차
