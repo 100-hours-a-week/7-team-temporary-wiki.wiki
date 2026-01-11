@@ -29,7 +29,7 @@ flowchart TD
         C["주간 레포트 생성 서버"]:::server
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
-        LLM[[LLM 엔진]]:::opt
+        LLM[[레포트 LLM 엔진]]:::opt
         R[["추천/배치 엔진"]]:::opt
     end
 
@@ -39,26 +39,26 @@ flowchart TD
     end
     
     %% AI 플래너
-    BE <--> A
-    A <==> STORAGE_ENGINE
+    BE <==> A
+    A <--> STORAGE_ENGINE
 
     %% 개인화 AI
-    BE --> B
-    B <==> STORAGE_ENGINE
+    BE ==> B
+    B <--> STORAGE_ENGINE
 
     %% 주간 레포트 생성
-    C <--> BE
-    LLM <==> STORAGE_ENGINE
+    C <==> BE
+    LLM <--> STORAGE_ENGINE
     C <--> LLM
 
     %% 챗봇
-    BE <--> D
+    BE <==> D
     D <-.-> Q
-    Q <==> STORAGE_ENGINE
+    Q <--> STORAGE_ENGINE
 
     %% 작업 추천
     D <-.-> R
-    R <==> STORAGE_ENGINE
+    R <--> STORAGE_ENGINE
 
     %% ===== 스타일 적용 (linkStyle) =====
 ```
@@ -146,7 +146,7 @@ flowchart TD
     subgraph AI_SERVICES ["AI 서버"]
         direction TB
         C["주간 레포트 생성 서버"]:::server
-        LLM[[LLM 엔진]]:::opt
+        LLM[[레포트 LLM 엔진]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
