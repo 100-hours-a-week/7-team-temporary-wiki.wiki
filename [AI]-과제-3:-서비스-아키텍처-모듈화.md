@@ -87,7 +87,7 @@ flowchart TD
     BE -->|"1) 사용자 프로필 & Todo list 전달"| A
     A -->|"4) 개인화용 Task 데이터 저장"| SQL  
     SQL -.->|"2) 개인화 AI 파라미터 전달"| A
-    A -->|"3) 배치된 Task 전달"| BE
+    A -->|"3) 생성된 Task 플래너에 전달"| BE
 
     linkStyle 1,2 stroke:#00d4ff,stroke-width:2px;
 ```
