@@ -124,11 +124,25 @@ class EstimatedTimeRange(str, Enum):
     HOUR_2_TO_4 = "HOUR_2_TO_4"
     HOUR_OVER_4 = "HOUR_OVER_4"
 
-class WhoChange(str, Enum):
+class AssignmentStatus(str, Enum):
     """
-    '마지막으로 수정한 주체'를 나타내는 값.
+    작업의 배치 상태(기존 is_excluded_Task / is_Todolist를 대체하는 단일 상태값).
 
-    이 API의 출력 규칙:
+    - NOT_ASSIGNED: 배치되지 않음 + Todo list에 존재함
+      (즉, 아직 플래너에 배치도/제외도 되지 않은 상태)
+    - ASSIGNED: 플래너에 배치됨
+    - EXCLUDED: 제외된 리스트에 배치됨
+    """
+    NOT_ASSIGNED = "NOT_ASSIGNED"
+    ASSIGNED = "ASSIGNED"
+    EXCLUDED = "EXCLUDED"
+
+
+class AssignedBy(str, Enum):
+    """
+    배치/할당/수정 주체.
+
+    이 API의 출력 규칙(요구사항):
     - type=FIXED -> USER
     - type=FLEX  -> AI
     """
@@ -142,24 +156,26 @@ class WhoChange(str, Enum):
 ```python
 class PlannerTaskInput(BaseModel):
     """
-    [요청] AI가 배치할 '단일 작업(Task)' 입력 모델.
+    [요청] AI에게 전달되는 단일 작업(Task) 입력 모델.
 
-    왜 이 구조인가?
-    - 백엔드는 dayPlanId에 속한 작업들을 "한 번에" AI로 보낸다.
-    - AI는 FIXED는 그대로 유지하고, FLEX는 시간 배치 또는 제외 처리한다.
-    - 결과를 Schedule에 되돌려 저장하려면, 각 작업을 식별할 taskId가 필수다.
+    목적
+    - 백엔드는 특정 dayPlanId에 속한 '모든 작업(FIXED+FLEX)'을 AI로 전달한다.
+    - AI는 FIXED는 시간 유지, FLEX는 시간 배치(또는 제외/미배치) 결정을 한다.
 
-    시간 규칙
-    - startAt/endAt은 무조건 HH:MM 문자열만 허용한다.
-    - FIXED는 startAt/endAt이 필수, FLEX는 보통 null(미배치 상태)이다.
+    포함 필드 설명
+    - taskId/dayPlanId: 결과를 Schedule에 정확히 업데이트하기 위한 식별자
+    - title: AI가 작업 의미를 파악(우선순위/배치 판단)하는 데 사용 가능(응답에는 반환하지 않음)
+    - type: FIXED/FLEX 구분
+    - startAt/endAt: FIXED는 반드시 HH:MM 제공, FLEX는 null (미정)
+    - estimatedTimeRange/focusLevel/isUrgent: 주로 FLEX 배치 우선순위/길이 결정에 사용
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    task_id: int = Field(..., alias="taskId", description="Schedule.Task_id (필수)", example=1)
-    day_plan_id: int = Field(..., alias="dayPlanId", description="일자 플래너 구분 ID", example=101)
+    task_id: int = Field(..., alias="taskId", description="Schedule.Task_id", example=1)
+    day_plan_id: int = Field(..., alias="dayPlanId", description="일자 플래너 묶음 ID", example=101)
 
-    title: str = Field(..., max_length=60, description="일정 제목", example="통계학 실습 과제")
-    type: TaskType = Field(..., description="일정 타입(FIXED/FLEX)")
+    title: str = Field(..., max_length=60, description="작업 제목(응답에는 반환하지 않음)", example="통계학 실습 과제")
+    type: TaskType = Field(..., description="작업 타입(FIXED/FLEX)")
 
     start_at: Optional[TimeHHMM] = Field(
         None,
@@ -177,7 +193,7 @@ class PlannerTaskInput(BaseModel):
     estimated_time_range: Optional[EstimatedTimeRange] = Field(
         None,
         alias="estimatedTimeRange",
-        description="예상 소요 시간 범위(주로 FLEX 배치에 사용)",
+        description="예상 소요 시간 범위(주로 FLEX에 사용)",
         example="HOUR_1_TO_2",
     )
     focus_level: Optional[int] = Field(
@@ -185,36 +201,30 @@ class PlannerTaskInput(BaseModel):
         alias="focusLevel",
         ge=1,
         le=10,
-        description="몰입도(1~10). 주로 FLEX 배치 우선순위에 사용",
+        description="몰입도(1~10, 주로 FLEX에 사용)",
         example=8,
     )
     is_urgent: Optional[bool] = Field(
         None,
         alias="isUrgent",
-        description="급해요 여부. 주로 FLEX 배치 우선순위에 사용",
+        description="급해요 여부(주로 FLEX에 사용)",
         example=True,
     )
 
     @model_validator(mode="after")
-    def _validate_input(self) -> "PlannerTaskInput":
-        """
-        입력 무결성 검증(요구사항 기반)
-
-        - FIXED:
-          - startAt/endAt 필수
-          - endAt > startAt
-        - FLEX:
-          - startAt/endAt은 null이어야 함(고정시간 미입력이라는 정의)
-        """
+    def _validate_by_type(self) -> "PlannerTaskInput":
+        # FIXED: start/end 필수 + end > start
         if self.type == TaskType.FIXED:
             if self.start_at is None or self.end_at is None:
                 raise ValueError("type=FIXED 인 경우 startAt/endAt(HH:MM)은 필수입니다.")
             if _hhmm_to_minutes(self.end_at) <= _hhmm_to_minutes(self.start_at):
                 raise ValueError("type=FIXED 인 경우 endAt은 startAt보다 뒤여야 합니다.")
-        else:  # FLEX
+        # FLEX: start/end는 null
+        else:
             if self.start_at is not None or self.end_at is not None:
                 raise ValueError("type=FLEX 인 경우 startAt/endAt은 null이어야 합니다.")
         return self
+
 ```
 
 ```python
@@ -222,128 +232,106 @@ class PlannerGenerationRequest(BaseModel):
     """
     [요청] POST /ai/v1/planners Request Body.
 
-    한 번에 받는 입력:
-    - userId, focusTimeZone, dayEndTime (사용자 설정)
-    - startArrange (배치하기 버튼을 누른 시각, HH:MM)
-    - tasks (해당 dayPlanId의 모든 작업: FIXED + FLEX)
+    목적
+    - 사용자 설정 + 작업 목록을 한 번에 전달하고,
+      AI가 배치 결과를 한 번에 반환하도록 하는 배치형 계약.
 
-    이 요청 1번으로 AI가 배치 결과를 생성하고, 결과를 1번에 반환한다.
+    포함 데이터
+    - userId: 사용자 식별자
+    - focusTimeZone: 몰입 시간대
+    - dayEndTime: 하루 마무리 시간(HH:MM)
+    - startArrange: 배치 버튼 클릭 시각(HH:MM)
+    - tasks: 해당 dayPlanId의 모든 작업(FIXED+FLEX)
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    user_id: int = Field(..., alias="userId", description="사용자 ID", example=123456789)
-    focus_time_zone: FocusTimeZone = Field(..., alias="focusTimeZone", description="몰입 시간대")
+    user_id: int = Field(..., alias="userId", description="Users.User_id", example=123456789)
+    focus_time_zone: FocusTimeZone = Field(..., alias="focusTimeZone", description="사용자 몰입 시간대")
     day_end_time: TimeHHMM = Field(..., alias="dayEndTime", description="하루 마무리 시간(HH:MM)", example="23:00")
-    start_arrange: TimeHHMM = Field(..., alias="startArrange", description="배치하기 버튼 누른 시간(HH:MM)", example="18:30")
+    start_arrange: TimeHHMM = Field(..., alias="startArrange", description="배치 버튼 클릭 시각(HH:MM)", example="18:30")
 
     tasks: List[PlannerTaskInput] = Field(..., min_length=1, description="입력된 모든 작업 목록")
-
-    @model_validator(mode="after")
-    def _validate_single_dayplan(self) -> "PlannerGenerationRequest":
-        """
-        안전장치:
-        - 한 요청은 '하나의 dayPlanId'에 대한 배치라는 전제가 자연스러워서,
-          tasks 내 dayPlanId가 모두 동일한지 검증한다.
-        """
-        ids = {t.day_plan_id for t in self.tasks}
-        if len(ids) != 1:
-            raise ValueError(f"tasks 내 dayPlanId는 모두 동일해야 합니다. 현재: {sorted(ids)}")
-        return self
 ```
 
 ### 3) Response Models (POST /ai/v1/planners)
 ### **↑** [목차로 돌아가기](#목차)
 
 ```python
-class PlannerTaskOutput(BaseModel):
+class PlannerTaskResult(BaseModel):
     """
-    [응답] AI가 생성한 '단일 작업 배치 결과'.
+    [응답] AI가 결정한 단일 작업 결과.
 
-    백엔드가 Schedule 테이블에 업데이트할 수 있도록,
-    요구한 결과 필드만 포함한다.
+    변경사항 반영
+    - title: 응답에서 제거됨
+    - isExcludedTask / isTodolist: 제거됨 -> assignmentStatus로 통합
+    - whoChange: 변수명 변경 -> assignedBy
 
-    요구사항 기반 규칙
-    - whoChange:
-        type=FIXED -> USER
-        type=FLEX  -> AI
-    - isTodolist:
-        전부 false
-    - startAt/endAt:
-        - isExcludedTask=false(배치됨)면 HH:MM 필수
-        - isExcludedTask=true(제외됨)면 null 가능
+    필드 의미
+    - assignedBy: FIXED는 USER, FLEX는 AI (요구사항 규칙)
+    - assignmentStatus:
+        * ASSIGNED  -> 플래너에 배치됨(startAt/endAt 필수)
+        * EXCLUDED  -> 제외 리스트로 보냄(startAt/endAt null 가능)
+        * NOT_ASSIGNED -> 배치되지 않음 + Todo list에 존재(startAt/endAt null)
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    user_id: int = Field(..., alias="userId", description="사용자 ID", example=123456789)
+    user_id: int = Field(..., alias="userId", description="Users.User_id", example=123456789)
     task_id: int = Field(..., alias="taskId", description="Schedule.Task_id", example=1)
-    day_plan_id: int = Field(..., alias="dayPlanId", description="일자 플래너 구분 ID", example=101)
+    day_plan_id: int = Field(..., alias="dayPlanId", description="일자 플래너 묶음 ID", example=101)
 
-    title: str = Field(..., max_length=60, description="일정 제목", example="통계학 실습 과제")
-    type: TaskType = Field(..., description="일정 타입(FIXED/FLEX)")
-
-    who_change: WhoChange = Field(..., alias="whoChange", description="수정 주체 규칙: FIXED=USER, FLEX=AI")
+    type: TaskType = Field(..., description="작업 타입(FIXED/FLEX)")
+    assigned_by: AssignedBy = Field(..., alias="assignedBy", description="FIXED=USER, FLEX=AI")
+    assignment_status: AssignmentStatus = Field(..., alias="assignmentStatus", description="배치 상태(통합 상태값)")
 
     start_at: Optional[TimeHHMM] = Field(
         None,
         alias="startAt",
-        description="배치된 시작 시간(HH:MM). 제외된 작업이면 null",
-        example="19:00",
+        description="배치된 시작 시간(HH:MM). ASSIGNED면 필수, 그 외는 null",
+        example="21:15",
     )
     end_at: Optional[TimeHHMM] = Field(
         None,
         alias="endAt",
-        description="배치된 종료 시간(HH:MM). 제외된 작업이면 null",
-        example="20:00",
-    )
-
-    is_excluded_task: bool = Field(
-        ...,
-        alias="isExcludedTask",
-        description="true=제외 목록, false=플래너 배치",
-        example=False,
-    )
-    is_todolist: Literal[False] = Field(
-        False,
-        alias="isTodolist",
-        description="요구사항: 응답에서는 모든 작업이 false",
-        example=False,
+        description="배치된 종료 시간(HH:MM). ASSIGNED면 필수, 그 외는 null",
+        example="22:45",
     )
 
     @model_validator(mode="after")
-    def _validate_output(self) -> "PlannerTaskOutput":
-        """
-        응답 무결성 검증
+    def _validate_output_rules(self) -> "PlannerTaskResult":
+        # 1) type에 따른 assignedBy 강제
+        if self.type == TaskType.FIXED and self.assigned_by != AssignedBy.USER:
+            raise ValueError("type=FIXED 인 경우 assignedBy는 USER여야 합니다.")
+        if self.type == TaskType.FLEX and self.assigned_by != AssignedBy.AI:
+            raise ValueError("type=FLEX 인 경우 assignedBy는 AI여야 합니다.")
 
-        1) type에 따른 whoChange 강제
-        2) 배치된 작업(isExcludedTask=false)은 start/end 필수 + end > start
-        """
-        if self.type == TaskType.FIXED and self.who_change != WhoChange.USER:
-            raise ValueError("type=FIXED 인 경우 whoChange는 USER여야 합니다.")
-        if self.type == TaskType.FLEX and self.who_change != WhoChange.AI:
-            raise ValueError("type=FLEX 인 경우 whoChange는 AI여야 합니다.")
-
-        if not self.is_excluded_task:
+        # 2) assignmentStatus에 따른 시간 필드 규칙
+        if self.assignment_status == AssignmentStatus.ASSIGNED:
             if self.start_at is None or self.end_at is None:
-                raise ValueError("isExcludedTask=false(배치됨) 인 경우 startAt/endAt은 필수입니다.")
+                raise ValueError("assignmentStatus=ASSIGNED 인 경우 startAt/endAt은 필수입니다.")
             if _hhmm_to_minutes(self.end_at) <= _hhmm_to_minutes(self.start_at):
-                raise ValueError("배치된 작업은 endAt이 startAt보다 뒤여야 합니다.")
+                raise ValueError("assignmentStatus=ASSIGNED 인 경우 endAt은 startAt보다 뒤여야 합니다.")
+        else:
+            # NOT_ASSIGNED / EXCLUDED는 배치 시간이 없으므로 null 권장(강제)
+            if self.start_at is not None or self.end_at is not None:
+                raise ValueError("assignmentStatus가 ASSIGNED가 아닌 경우 startAt/endAt은 null이어야 합니다.")
 
         return self
+
 ```
 ```python
 class PlannerGenerationResponse(BaseModel):
     """
     [응답] POST /ai/v1/planners Response Body.
 
-    - success: 배치 결과 생성 성공 여부
+    - success: 결과 생성 성공 여부
     - processTime: 처리 시간(초)
-    - results: 작업별 배치 결과 리스트 (Schedule 업데이트에 사용)
+    - results: 작업별 결과 리스트 (백엔드가 Schedule 업데이트에 사용)
     """
     model_config = ConfigDict(populate_by_name=True)
 
     success: bool = Field(..., description="요청 처리 성공 여부", example=True)
     process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", example=1.42)
-    results: List[PlannerTaskOutput] = Field(..., description="작업 단위 배치 결과 목록")
+    results: List[PlannerTaskResult] = Field(..., description="작업 단위 배치 결과 목록")
 ```
 
 # III. API 역할 및 연동 관계
@@ -493,22 +481,22 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 
   "tasks": [
     {
-      "taskId": "integer",        // Schedule.Task_id (필수)
-      "dayPlanId": "integer",     // Schedule.dayPlanId (해당 날짜 플래너 묶음 ID)
+      "taskId": "integer",        // Schedule.Task_id
+      "dayPlanId": "integer",     // Schedule.dayPlanId
 
-      "title": "string",          // 작업 제목
+      "title": "string",          // 작업 제목 (응답에는 반환하지 않음)
       "type": "string",           // "FIXED" | "FLEX"
 
       "startAt": "string",        // "HH:MM" | null
-                                // FIXED면 필수, FLEX면 null
+                                  // FIXED면 필수, FLEX면 null
       "endAt": "string",          // "HH:MM" | null
-                                // FIXED면 필수, FLEX면 null
+                                  // FIXED면 필수, FLEX면 null
 
-      "estimatedTimeRange": "string", // (주로 FLEX에서 사용) 아래 Enum 중 1개 or null
+      "estimatedTimeRange": "string", // (주로 FLEX에서 사용) 아래 Enum 중 1개 또는 null
                                       // "MINUTE_UNDER_30" | "MINUTE_30_TO_60" |
                                       // "HOUR_1_TO_2" | "HOUR_2_TO_4" | "HOUR_OVER_4"
-      "focusLevel": "integer",        // (주로 FLEX에서 사용) 1~10 or null
-      "isUrgent": "boolean"           // (주로 FLEX에서 사용) true/false or null
+      "focusLevel": "integer",        // (주로 FLEX에서 사용) 1~10 또는 null
+      "isUrgent": "boolean"           // (주로 FLEX에서 사용) true/false 또는 null
     }
   ]
 }
@@ -577,29 +565,24 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 
 ```json
 {
-  "success": "boolean",       // 작업 성공 여부
-  "processTime": "number",    // 서버 처리 시간(초)
+  "success": "boolean",        // 작업 성공 여부
+  "processTime": "number",     // 서버 처리 시간(초)
 
   "results": [
     {
-      "userId": "integer",        // Users.User_id
-      "taskId": "integer",        // Schedule.Task_id
-      "dayPlanId": "integer",     // Schedule.dayPlanId
+      "userId": "integer",           // Users.User_id
+      "taskId": "integer",           // Schedule.Task_id
+      "dayPlanId": "integer",        // Schedule.dayPlanId
 
-      "title": "string",          // 작업 제목
-      "type": "string",           // "FIXED" | "FLEX"
+      "type": "string",              // "FIXED" | "FLEX"
+      "assignedBy": "string",        // FIXED면 "USER", FLEX면 "AI"
 
-      "whoChange": "string",      // FIXED면 "USER", FLEX면 "AI"
+      "assignmentStatus": "string",  // "NOT_ASSIGNED" | "ASSIGNED" | "EXCLUDED"
 
-      "startAt": "string",        // "HH:MM" | null
-                                // isExcludedTask=false면 필수
-                                // isExcludedTask=true면 null 가능
-      "endAt": "string",          // "HH:MM" | null
-                                // isExcludedTask=false면 필수
-                                // isExcludedTask=true면 null 가능
-
-      "isExcludedTask": "boolean", // true=제외 목록, false=플래너 배치
-      "isTodolist": "boolean"      // 항상 false
+      "startAt": "string",           // "HH:MM" | null
+                                     // assignmentStatus=ASSIGNED면 필수
+      "endAt": "string"              // "HH:MM" | null
+                                     // assignmentStatus=ASSIGNED면 필수
     }
   ]
 }
@@ -609,10 +592,9 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ### 4) Response (200 OK) 예시: 
 ### **↑** [목차로 돌아가기](#목차)
 
-- type=FIXED → whoChange=USER (고정 일정은 유지)
-- type=FLEX → whoChange=AI (AI가 배치 결과 생성)
-- isTodolist는 전부 false
-- 제외된 작업은 isExcludedTask=true, startAt/endAt은 null 가능
+- type=FIXED → assignedBy=USER + assignmentStatus=ASSIGNED(고정시간 유지)
+- type=FLEX → AI가 시간 배치 → ASSIGNED
+- type=FLEX → 남은 시간/제약으로 제외 → EXCLUDED (시간 null)
 ```json
 {
   "success": true,
@@ -622,52 +604,45 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
       "userId": 123456789,
       "taskId": 1,
       "dayPlanId": 101,
-      "title": "팀 주간회의",
       "type": "FIXED",
-      "whoChange": "USER",
+      "assignedBy": "USER",
+      "assignmentStatus": "ASSIGNED",
       "startAt": "19:00",
-      "endAt": "20:00",
-      "isExcludedTask": false,
-      "isTodolist": false
+      "endAt": "20:00"
     },
     {
       "userId": 123456789,
       "taskId": 2,
       "dayPlanId": 101,
-      "title": "통계학 실습 과제",
       "type": "FLEX",
-      "whoChange": "AI",
+      "assignedBy": "AI",
+      "assignmentStatus": "ASSIGNED",
       "startAt": "21:15",
-      "endAt": "22:45",
-      "isExcludedTask": false,
-      "isTodolist": false
+      "endAt": "22:45"
     },
     {
       "userId": 123456789,
       "taskId": 3,
       "dayPlanId": 101,
-      "title": "운동",
       "type": "FLEX",
-      "whoChange": "AI",
+      "assignedBy": "AI",
+      "assignmentStatus": "EXCLUDED",
       "startAt": null,
-      "endAt": null,
-      "isExcludedTask": true,
-      "isTodolist": false
+      "endAt": null
     },
     {
       "userId": 123456789,
       "taskId": 4,
       "dayPlanId": 101,
-      "title": "저녁 식사",
       "type": "FIXED",
-      "whoChange": "USER",
+      "assignedBy": "USER",
+      "assignmentStatus": "ASSIGNED",
       "startAt": "20:30",
-      "endAt": "21:10",
-      "isExcludedTask": false,
-      "isTodolist": false
+      "endAt": "21:10"
     }
   ]
 }
+
 ```
 
 ### 5) Response (400 Bad Request): 
