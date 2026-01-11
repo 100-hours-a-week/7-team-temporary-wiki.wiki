@@ -5,11 +5,12 @@
 
 # 목차
 > I. [서버 아키텍처 플로우 다이어그램](#I-서버-아키텍처-플로우-다이어그램)  
-> &nbsp;&nbsp;&nbsp;&nbsp;I-1. [AI 플래서 생성 서버 다이어그램](#I-1-AI-플래서-생성-서버-다이어그램)
-> &nbsp;&nbsp;&nbsp;&nbsp;I-2. [개인화 AI 서버 다이어그램](#I-2-개인화-AI-서버-다이어그램)
+> &nbsp;&nbsp;&nbsp;&nbsp;I-1. [AI 플래서 생성 서버 다이어그램](#I-1-AI-플래서-생성-서버-다이어그램)  
+> &nbsp;&nbsp;&nbsp;&nbsp;I-2. [개인화 AI 서버 다이어그램](#I-2-개인화-AI-서버-다이어그램)  
+> &nbsp;&nbsp;&nbsp;&nbsp;I-3. [주간 레포트 작성 서버 다이어그램](#I-3-주간-레포트-작성-서버-다이어그램)  
+> &nbsp;&nbsp;&nbsp;&nbsp;I-4. [챗봇 서버 다이어그램](#I-4-챗봇-서버-다이어그램)  
+> &nbsp;&nbsp;&nbsp;&nbsp;I-5. [작업 추천 엔진 다이어그램](#I-5-작업-추천-엔진-다이어그램)  
 
-# I. 서버 아키텍처 플로우 다이어그램
-### **↑** [목차로 돌아가기](#목차)
 
 ```mermaid
 flowchart TD
@@ -86,17 +87,49 @@ flowchart TD
 
     %% ===== 1. AI 플래너 생성 =====
     BE -->|"1) 사용자 프로필 & <span style='color:#51ff2e'>Todo list</span> 전달"| A
-    A -->|"4) 개인화용 Task 데이터 저장"| SQL  
     SQL -.->|"2) 개인화 AI 파라미터 전달"| A
     A -->|"3) <span style='color:#ff0000'>생성된 Task</span> 플래너에 전달"| BE
+    A -->|"4) 개인화용 Task 데이터 저장"| SQL  
 
     linkStyle 1,2 stroke:#00d4ff,stroke-width:2px;
 ```
 
-## II-2. 개인화 AI 서버 다이어그램
+## I-2. 개인화 AI 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
+```mermaid
+flowchart TD
+    %% ===== 테마 및 스타일 설정 =====
+    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
+    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
+    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
+    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
 
+    BE["백엔드 서버"]:::backend
 
+    subgraph AI_SERVICES ["AI 서버"]
+        direction TB
+        B["개인화 AI 서버"]:::server
+    end
+
+    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
+    end
+
+    %% ===== 2. 개인화 AI (Index 3, 4, 5) =====
+    BE -->|"5) 완료된 플래너 데이터 조회"| B
+    SQL -->|"6) 플래너 스냅샷 및
+파라미터 조회"| B
+    B -->|"7) 사용자 패턴 추출"| B
+    B -->|"8) 개인화 AI 파라미터 업데이트</span>"| SQL
+    linkStyle 1,3 stroke:#00d4ff,stroke-width:2px;
+```
+## I-3. 주간 레포트 작성 서버 다이어그램
+### **↑** [목차로 돌아가기](#목차)
+## I-4. 챗봇 서버 다이어그램
+### **↑** [목차로 돌아가기](#목차)
+## I-5. 작업 추천 엔진 다이어그램
+### **↑** [목차로 돌아가기](#목차)
 
 
 
