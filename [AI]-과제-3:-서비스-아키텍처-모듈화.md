@@ -4,8 +4,8 @@
 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 
 # 목차
-> I. [서버 아키텍처 플로우 다이어그램](#I-서버-아키텍처-플로우-다이어그램)
-> I-1. <&nbsp>[AI 플래서 생성 서버 다이어그램](#I-1-AI-플래서-생성-서버-다이어그램)
+> I. [서버 아키텍처 플로우 다이어그램](#I-서버-아키텍처-플로우-다이어그램)  
+> &nbsp;I-1. [AI 플래서 생성 서버 다이어그램](#I-1-AI-플래서-생성-서버-다이어그램)
 
 # I. 서버 아키텍처 플로우 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
