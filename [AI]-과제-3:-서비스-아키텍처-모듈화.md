@@ -1,9 +1,12 @@
-최종 수정일 : 2026년 1월 11일   
+최종 수정일 : 2026년 1월 11일  
+ 
 > 수정 사항
 > - 26.01.10 다이어그램 생성
 > - 26.01.11 각 다이어그램 설명 작성  
 
 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
+
+---
 
 # 목차
 > I. [서버 아키텍처 플로우 다이어그램](#I-서버-아키텍처-플로우-다이어그램)  
@@ -13,7 +16,8 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;I-4. [챗봇 서버 다이어그램](#I-4-챗봇-서버-다이어그램)  
 > &nbsp;&nbsp;&nbsp;&nbsp;I-5. [작업 추천 엔진 다이어그램](#I-5-작업-추천-엔진-다이어그램)  
 
-
+# I. 서버 아키텍처 플로우 다이어그램
+### **↑** [목차로 돌아가기](#목차)
 ```mermaid
 flowchart TD
     classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
