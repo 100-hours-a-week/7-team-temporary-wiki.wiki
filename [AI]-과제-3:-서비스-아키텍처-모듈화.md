@@ -62,6 +62,53 @@ flowchart TD
 ```
 
 ## I-1. AI 플래서 생성 서버 다이어그램
+### **↑** [목차로 돌아가기](#목차)
+```mermaid
+flowchart TD
+    %% ===== 테마 및 스타일 설정 =====
+    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
+    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
+    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
+    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+
+    BE["백엔드 서버"]:::backend
+
+    subgraph AI_SERVICES ["AI 서버"]
+        direction TB
+        A["AI 플래너 생성 서버"]:::server
+    end
+
+    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
+    end
+
+    %% ===== 1. AI 플래너 생성 =====
+    BE -->|"1) 사용자 프로필 & Todo list 전달"| A
+    A -->|"4) 개인화용 Task 데이터 저장"| SQL  
+    SQL -.->|"2) 개인화 AI 파라미터 전달"| A
+    A -->|"3) 배치된 Task 전달"| BE
+
+    linkStyle 1,2 stroke:#00d4ff,stroke-width:2px;
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 |도메인 구분 | 핵심 기술 스택 | 담당 범위 및 책임 (Responsibility) | 분리 사유|
 |-- | -- | -- | --|
