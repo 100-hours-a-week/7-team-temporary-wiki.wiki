@@ -42,8 +42,8 @@ flowchart TD
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
-        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
         SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
+        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
     end
     
     %% AI 플래너
