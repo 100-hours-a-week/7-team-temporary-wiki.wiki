@@ -192,9 +192,9 @@ flowchart TD
     BE <==>|"11) 사용자의 입력
 16) 챗봇의 출력"| D
     D <-.-> |"12) 쿼리 라우터의 판단 
-15) 과거 데이터 전달"| Q
+15) 문맥 검색 결과 데이터 전달"| Q
     Q <-->|"13) 문맥 검색"| VDB
-    SQL <-->|"14) 문맥 검색 결과"| Q
+    SQL <-->|"14) 문맥 검색 결과 조회"| Q
 
     %% ===== 스타일 적용 (linkStyle) =====
 
@@ -203,7 +203,44 @@ flowchart TD
 ```
 ## I-5. 작업 추천 엔진 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
+```mermaid
+flowchart TD
+    %% ===== 테마 및 스타일 설정 =====
+    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
+    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
+    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
+    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
 
+    BE["백엔드 서버"]:::backend
+
+    subgraph AI_SERVICES ["AI 서버"]
+        direction TB
+        D["챗봇 서버"]:::server
+        Q[["쿼리 판단 모듈"]]:::opt
+        R[["작업 배치 MCP"]]:::opt
+    end
+
+    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
+        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
+    end
+
+    %% ===== 5. Task 추천 엔진 =====
+    BE ==>|"17) 사용자의 입력 (작업 추천 요청)
+22) 미래의 Todo list 조회"| D
+
+    D <-.-> |"18) 쿼리 라우터의 판단 
+21) 문맥 검색 결과 데이터 전달"| Q
+    Q <-->|"19) 문맥 검색"| VDB
+    Q <-->|"20) 문맥 검색 결과 조회"| SQL
+    D -->|"23) 작업 배치 추천"| R
+    R ==>|"24) 배치 결과 플래너 반영"| BE
+    %% ===== 스타일 적용 (linkStyle) =====
+
+    linkStyle 2 stroke:#fa1b5b,stroke-width:2px;
+    linkStyle 3 stroke:#00d4ff,stroke-width:2px;
+```
 
 
 
