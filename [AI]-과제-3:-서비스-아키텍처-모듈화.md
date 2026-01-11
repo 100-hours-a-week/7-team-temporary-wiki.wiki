@@ -54,7 +54,7 @@ flowchart TD
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
         LLM[[레포트 LLM 엔진]]:::opt
-        R[["작업 배치 MCP"]]:::opt
+        R[["추천 결과 검증 MCP"]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
@@ -346,7 +346,7 @@ flowchart TD
         direction TB
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
-        R[["작업 배치 MCP"]]:::opt
+        V[["작업 추천 결과 검증 MCP"]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
@@ -356,14 +356,14 @@ flowchart TD
 
     %% ===== 5. Task 추천 엔진 =====
     BE ==>|"19) 사용자의 입력 (작업 추천 요청)
-24) 미래의 Todo list 조회"| D
+24) 미래의 Todo list 조회
+26) 추천 결과 플래너 반영"| D
 
     D <-.-> |"20) 쿼리 라우터의 판단 
 23) 문맥 검색 결과 데이터 전달"| Q
     Q <-->|"21) 문맥 검색"| VDB
     Q <-->|"22) 문맥 검색 결과 조회"| SQL
-    D -->|"25) 작업 배치 추천"| R
-    R ==>|"26) 배치 결과 플래너 반영"| BE
+    D <-->|"25) 작업 추천 결과 검증"| V
     %% ===== 스타일 적용 (linkStyle) =====
 
     linkStyle 2 stroke:#fa1b5b,stroke-width:2px;
