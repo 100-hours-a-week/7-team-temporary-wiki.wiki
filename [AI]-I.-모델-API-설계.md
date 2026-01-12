@@ -1339,7 +1339,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 1) Personalizations Request Body:
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "user": {
     "userId": "integer",           // Users.User_id
@@ -1393,7 +1393,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 2) Personalizations Request 예시: 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "user": {
     "userId": 123456789,
@@ -1495,7 +1495,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 3) Personalizations Response Body (200 OK):
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "success": "boolean",      // 저장 성공 여부
   "processTime": "number",   // 서버 처리 시간(초)
@@ -1506,7 +1506,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 4) Personalizations Response (200 OK) 예시: 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "success": true,
   "processTime": 0.84,
@@ -1518,7 +1518,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### 5) Personalizations Response (400 Bad Request): 
 ### **↑** [목차로 돌아가기](#목차)
 - 필수 필드 누락/구조 오류
-```python
+```json
 {
   "success": false,
   "processTime": 0.02,
@@ -1539,7 +1539,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### 6) Personalizations Response (409 Conflict)
 ### **↑** [목차로 돌아가기](#목차)
 - 데이터 충돌/정책 위반: scheduleId 매핑 불일치 등
-```python
+```json
 {
   "success": false,
   "processTime": 0.03,
@@ -1561,7 +1561,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### 7) Personalizations Response (422 Unprocessable Entity) 
 ### **↑** [목차로 돌아가기](#목차)
 - 값 검증 실패: HH:MM / createdAt 포맷 등
-```python
+```json
 {
   "success": false,
   "processTime": 0.01,
@@ -1587,7 +1587,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### 8) Personalizations Response (500 Internal Server Error) 
 ### **↑** [목차로 돌아가기](#목차)
 - 개인화 파라미터 생성/저장 중 내부 오류
-```python
+```json
 {
   "success": false,
   "processTime": 0.20,
@@ -1602,7 +1602,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### 9) Personalizations Response (503 Service Unavailable) 
 ### **↑** [목차로 돌아가기](#목차)
 - AI DB/개인화 엔진 장애, 타임아웃 등
-```python
+```json
 {
   "success": false,
   "processTime": 3.00,
@@ -1623,7 +1623,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 1) Reports Request Body:
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "reportId": "integer",          // BIGINT
   "userId": "integer",            // BIGINT
@@ -1633,7 +1633,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 2) Reports Request 예시: 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "reportId": 9000000000001234,
   "userId": 123456789,
@@ -1643,7 +1643,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 3) Reports Response Body (200 OK):
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "success": "boolean",
   "processTime": "number",      // 서버 처리 시간(초)
@@ -1657,7 +1657,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 4) Reports Response (200 OK) 예시: 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 {
   "success": true,
   "processTime": 2.41,
@@ -1672,7 +1672,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### **↑** [목차로 돌아가기](#목차)
 - 필수 필드 누락 / JSON 구조 오류
 
-```python
+```json
 {
   "success": false,
   "processTime": 0.01,
@@ -1693,7 +1693,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### **↑** [목차로 돌아가기](#목차)
 - 내부 조회 데이터 없음: 해당 주간/사용자 데이터 미존재
 
-```python
+```json
 {
   "success": false,
   "processTime": 0.08,
@@ -1715,7 +1715,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### **↑** [목차로 돌아가기](#목차)
 - 중복 생성/아이템포턴시 충돌: 동일 reportId가 이미 생성됨
 - 
-```python
+```json
 {
   "success": false,
   "processTime": 0.03,
@@ -1737,7 +1737,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### **↑** [목차로 돌아가기](#목차)
 - 값 검증 실패: baseTime 포맷/월요일 조건, BIGINT 범위 등
 
-```python
+```json
 {
   "success": false,
   "processTime": 0.02,
@@ -1769,7 +1769,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### **↑** [목차로 돌아가기](#목차)
 - LLM/생성 로직 오류
 
-```python
+```json
 {
   "success": false,
   "processTime": 0.25,
@@ -1785,7 +1785,7 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 ### **↑** [목차로 돌아가기](#목차)
 - AI DB/LLM 의존성 장애 또는 타임아웃
 
-```python
+```json
 {
   "success": false,
   "processTime": 3.00,
@@ -1806,46 +1806,46 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ### 1) Request Body:
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 2) Request 예시: 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 3) Response Body (200 OK):
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 4) Response (200 OK) 예시: 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 5) Response (400 Bad Request): 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 ### 6) Response (409 Conflict) 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 7) Response (422 Unprocessable Entity)
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 8) Response (500 Internal Server Error) 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 ### 9) Response (503 Service Unavailable) 
 ### **↑** [목차로 돌아가기](#목차)
-```python
+```json
 ```
 
 
