@@ -49,9 +49,27 @@
 번호 | HTTP Method | 엔드포인트 | 기능 설명
 -- | -- | -- | --
 1 | POST | /ai/v1/planners | AI 플래너 생성
-2 | POST | /ai/v2/report | 
-3 | POST | /ai/v2/chat |
-4 | POST | /ai/v2/recommend | 
+2 | POST | /ai/v1/personalizations/ingest | 개인화 AI
+3 | POST | //ai/v2/reports/weekly | 주간 레포트 작성
+4 | POST | /ai/v2/chat/respond | 챗봇 서버
+
+## I-1. AI 플래너 생성
+- 백엔드가 보낸 Todo list + 사용자 프로필 + 배치 기준 시간을 받아 플래너 배정 결과 생성
+- 결과로 배정된 Task 리스트(시간 포함) 반환
+
+## I-2. 개인화 AI
+- 백엔드가 주기적으로 보내는 완료 플래너 + 수정이력을 수신
+- AI DB에 저장 후 완료 메세지 송출
+
+## I-3. 주간 레포트 작성
+- 백엔드 트리거(매주)로 실행
+- 과거 데이터 기반 레포트 생성(LLM)
+- 결과 레포트 반환(챗봇 대화내역에 삽입해야함)
+
+## I-4. 챗봇 서버
+- 사용자의 응답 수신 후 결과 반환 (대화 내역에 저장해야함
+- 요청에 따라 배치할 작업 리스트도 반환
+
 
 
 # II. API 입출력 명세(Pydantic Model)
