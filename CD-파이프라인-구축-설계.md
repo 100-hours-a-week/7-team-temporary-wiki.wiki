@@ -240,9 +240,9 @@
 1. 승인 (운영 환경만 진행 , 스테이징은 미진행)
 2. 배포 대상 서버 접속(SSH)
 3. preflight 체크 (CPU, 메모리 여유 체크) (운영 환경만 진행 , 스테이징은 미진행)
-4. 리포지토리 업데이트(`git pull`)
-5. 런타임 의존성 설치(`npm ci` or `npm install`)
-6. 빌드(`npm run build`)
+4. 리포지토리 업데이트(git pull)
+5. 런타임 의존성 설치(npm ci or npm install)
+6. 빌드(npm run build)
 7. 기존 프로세스 중지 → 신규 프로세스 기동(PM2)
 8. Health check
 9. 실패 시: 이전 프로세스 재기동 (운영자 가 수동으로 이전 버전 배포)
