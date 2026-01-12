@@ -237,15 +237,17 @@
 
 # 3. CD 파이프라인 흐름 설계
 ## 3.1. FE 파이프라인
+
+<img width="895" height="101" alt="image" src="https://github.com/user-attachments/assets/2b5a3b81-192f-4462-afa0-c4dfa4a8bec2" />
+
 1. 승인 (운영 환경만 진행 , 스테이징은 미진행)
 2. 배포 대상 서버 접속(SSH)
 3. preflight 체크 (CPU, 메모리 여유 체크) (운영 환경만 진행 , 스테이징은 미진행)
-4. 리포지토리 업데이트(`git pull`)
-5. 런타임 의존성 설치(`npm ci` or `npm install`)
-6. 빌드(`npm run build`)
+4. 리포지토리 업데이트(git pull)
+5. 런타임 의존성 설치(npm ci or npm install)
+6. 빌드(npm run build)
 7. 기존 프로세스 중지 → 신규 프로세스 기동(PM2)
-8. Health check
-9. 실패 시: 이전 프로세스 재기동 (운영자 가 수동으로 이전 버전 배포)
+8. 실패 시: 이전 프로세스 재기동 (운영자 가 수동으로 이전 버전 배포)
 
 **preflight 체크**
 - 메모리:
@@ -276,6 +278,9 @@
 - 빌드가 마무리 되면, 기존 프로레스를 중지하고 새 프로세스를 시작해서 다운타임을 최소화한다
 
 ## 3.2. BE 파이프라인
+
+<img width="773" height="244" alt="image" src="https://github.com/user-attachments/assets/c8afd86b-1090-4338-8ed1-205d8e9e79d0" />
+
 1. 승인 (운영 환경만 진행 , 스테이징은 미진행)
 2. 배포 대상 서버 접속 (SSH)
 3. preflight 체크 (운영 환경만 진행 , 스테이징은 미진행)
@@ -339,13 +344,15 @@
 - 전환 직후 지표/로그를 모니터링하고, 이상 징후가 있으면 즉시 Blue로 되돌릴 수 있도록(롤백 비용 최소화) Blue 프로세스를 유지한다
 
 ## 3.3. AI 파이프라인
+
+<img width="778" height="87" alt="image" src="https://github.com/user-attachments/assets/9a9c99d4-7fed-44de-b3f4-5879c7d2aec2" />
+
 1. 승인 (운영만)
 2. 배포 대상 서버 접속 (SSH)
 3. preflight 체크 (CPU, 메모리 여유 체크, 디스크 여유 공간)
 4. 리포지토리 업데이트(git pull)
 5. 의존성 설치 
 6. 기존 프로세스 중지 → 신규 프로세스 기동
-7. 헬스 체크
 
 **preflight 체크**
 - 메모리:
@@ -528,13 +535,8 @@ CI 단계에서 애플리케이션이 정상적으로 빌드 또는 테스트를
 | 오류율 급증     | 에러응답 5회 시상 지속시        | 기능 실패 가능성 |
 | CPU/메모리 경고 | 80% 초과상태 5분 지속시        | 인프라 확장 대비   |
 
-# 7. 결과
+# 7. 결과 스크립트
 ## 7.1. 프론트엔드
-### 7.1.1. 프론트엔드 CD 다이어그램
-
-<img width="899" height="124" alt="image" src="https://github.com/user-attachments/assets/4a5a6c3b-8072-4eb6-8503-199649cac872" />
-
-### 7.1.2. CD-frontend.yml
 ```
 name: FE CD (Staging + Production)
 on: 
@@ -671,11 +673,7 @@ jobs:
 ```
 
 ## 7.2. 백엔드
-### 7.2.1. 백엔드 CD 다이어그램
 
-<img width="781" height="266" alt="image" src="https://github.com/user-attachments/assets/15beae17-94c9-4edc-b1e8-20bfdf0dd9b3" />
-
-### 7.2.2. CD-backend.yml
 ```
 name: BE CD (Staging + Production)
 on: 
@@ -839,11 +837,6 @@ jobs:
 ```
 
 ## 7.3. AI
-### 7.3.1. AI CD 다이어그램
-
-<img width="899" height="124" alt="image" src="https://github.com/user-attachments/assets/47ebe916-8f0b-49e4-8788-1a22bad0cc27" />
-
-### 7.3.2. CD-AI.yml
 ```
 name: AI CD (Staging + Production)
 
