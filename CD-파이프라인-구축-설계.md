@@ -813,9 +813,9 @@ jobs:
             # [2]Preflight LoadAvg check
             # "LoadAvg(1m) <= 1.0 AND LoadAvg(5m) <= 1.0" 조건 만족하는지 확인하기
             LA_ONE=cat /proc/loadavg | awk '{print $1}'
-            LA_FIVE=cat /proc/loadavg | awk '{print $1}' 
+            LA_FIVE=cat /proc/loadavg | awk '{print $2}' 
             if awk -v la1="$LA_ONE" -v la5="$LA_FIVE" -v max="$MAX_LA" 'BEGIN { exit ! (la1 <= max && la5 <= max) }'; then
-              echo "preflight ok: LoadAvg(1m)=${LA_ONE}, (5m)=${LA_FIVE} <= ${MAX_LA}"
+              echo "preflight ok"
             else
               echo "preflight 실패: LoadAvg(1m)=${LA_ONE}, (5m)=${LA_FIVE} > ${MAX_LA}"
               exit 1
