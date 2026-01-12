@@ -788,50 +788,151 @@ jobs:
             HEALTH_GREEN="${{ secrets.BE_HEALTH_GREEN_URL }}"
             WARMUP_URLS="${{ secrets.BE_WARMUP_URLS }}"  # 예: http://127.0.0.1:8081/api/users/me
 
-            UPSTREAM_CONF="${{ secrets.BE_NGINX_UPSTREAM_CONF }}" # 예: server 127.0.0.1:8080/1;
+            UPSTREAM_CONF="${{ secrets.BE_NGINX_UPSTREAM_CONF }}" # conf 파일 위치
 
-          # TODO 3~7 
-          # =========================
+            # PREFLIGHT 상수 (실제로 실행 시켜보고 값 조정 필요)
+            MIN_MEM=1843200   # MemAvailable >= 1.8GB 
+            MAX_LA=1.0        # Load Average <= 1.0
+            MAX_5M_CPU=50     # CPU_5m_avg <= 50%
+            DISK_MIN_REM=3    # 여유 디스크 공간 >= 3GB
 
-          # TODO 3. preflight 체크 (운영만)          
-          #   [3-1] MemAvailable 체크
-          #
-          #   [3-2] CPU 체크
-          #
-          #   [3-3] 디스크 여유 체크
-          #
-          #   [3-4] DB 커넥션 여유 체크
-          # TODO 4. Green 가동 (운영만)
-          #   [4-1] Green 파라미터 보수적으로 설정
-          #     - JVM: -Xmx를 보수적으로 (예: 1024m)
-          #     - DB 풀: Green은 축소 (예: BLUE의 50% 이하 또는 GREEN_POOL)
-          #
-          #   [4-2] Green 포트에 프로세스 기동 (pm2로 실행)
-          #     - pm2 delete green(있으면)
-          #     - pm2 start java ... --server.port=GREEN_PORT --profiles=prod
-          #
-          # TODO 5. Green 검증 및 워밍업 (운영만)
-          #   [5-1] 헬스 체크
-          #     - HEALTH_GREEN endpoint를 일정 횟수/시간 재시도
-          #     - 실패 시: 롤백(7단계) 후 종료
-          #
-          #   [5-2] 주요 API 워밍업
+            # DB 관련 정보
+            DB_HOST="${{ secrets.BE_DB_HOST }}"
+            DB_PORT="${{ secrets.BE_DB_PORT }}"
+            DB_USER="${{ secrets.BE_DB_USER }}"
+            DB_PASS="${{ secrets.BE_DB_PASS }}"
+            DB_MAX_CONN="${{ secrets.BE_DB_MAX_CONNECTIONS }}"  # 예: 200
+            # Green이 잡을 풀 크기(초기 축소)
+            GREEN_POOL="${{ secrets.BE_GREEN_DB_POOL }}"         # 예: 10
 
-          # TODO 6. 트래픽 전환 (운영만)
-          #   [6-1] upstream 파일(server 127.0.0.1:PORT;)을 GREEN_PORT로 변경
-          #   [6-2] nginx -t 로 설정 검증
-          #     - 실패 시: 롤백(7단계) 후 종료
-          #   [6-3] nginx -s reload 로 graceful reload
-          #   [6-4] 전환 후 헬스 체크(또는 실제 대표 API)로 post-verify
-          #     - 실패 시: 롤백(7단계) 후 종료
+            # [1]Preflight MemAvailable check
+            # 현제 사용자 애플리케이션이 사용 가능한 메모리 확인
+            MEM_AVAIL=$(grep -E '^MemAvailable:' /proc/meminfo | awk '{print $2}')
+            # 최소 필요 메모리와 비교
+            if [if [ "${MEM_AVAIL}" -lt "${MIN_MEM}" ]; then
+              echo "preflight 실패: MEM_AVAIL < MIN_MEM"
+              exit 1
+            fi
 
+            # [2]Preflight LoadAvg check
+            # "LoadAvg(1m) <= 1.0 AND LoadAvg(5m) <= 1.0" 조건 만족하는지 확인하기
+            LA_ONE=cat /proc/loadavg | awk '{print $1}'
+            LA_FIVE=cat /proc/loadavg | awk '{print $1}' 
+            if awk -v la1="$LA_ONE" -v la5="$LA_FIVE" -v max="$MAX_LA" 'BEGIN { exit ! (la1 <= max && la5 <= max) }'; then
+              echo "preflight ok: LoadAvg(1m)=${LA_ONE}, (5m)=${LA_FIVE} <= ${MAX_LA}"
+            else
+              echo "preflight 실패: LoadAvg(1m)=${LA_ONE}, (5m)=${LA_FIVE} > ${MAX_LA}"
+              exit 1
+            fi
 
-          # TODO 7. 실패 시 롤백          
-          #   rollback():
-          #     [7-1] upstream을 BLUE_PORT로 되돌림
-          #     [7-2] nginx -t / nginx -s reload
-          #     [7-3] Green 프로세스 종료(pm2 delete green)
-          #     [7-4] DB 변경이 있었다면 DB 롤백 필요 여부 판단(수동 판단 단계로 남김)
+            # [3]Preflight free space check
+            FREE_GB=$(df -BG / | awk 'NR==2 {gsub(/G/,"",$4); print $4}')
+            if [ "${FREE_GB}" -lt "${DISK_MIN_REM}" ]; then 
+              echo "preflight 실패: FREE_GB < DISK_MIN_REM"
+              exit 1
+            fi
+
+            # [4] Preflight DB Connection check
+            # 조건: CUR_CONN <= MAX_CONN*60%  AND  (MAX_CONN - CUR_CONN) >= GREEN_POOL
+
+            CUR_CONN=$(MYSQL_PWD="${DB_PASS}" mysql \
+              -h "${DB_HOST}" -P "${DB_PORT}" -u "${DB_USER}" \
+              -Nse "SHOW STATUS LIKE 'Threads_connected';" 2>/dev/null | awk '{print $2}')    # 뒤에 있는 SQL 실행하고 종료하는 명령어, Threads connected은 지금 현제 DB에 접속한 사용자 수를 뜻함
+              
+              MAX_CONN="${DB_MAX_CONN}"  
+
+              THRESH_CONN=$(( MAX_CONN * 60 / 100 ))
+              REMAIN_CONN=$(( MAX_CONN - CUR_CONN ))
+
+              if [ "${CUR_CONN}" -gt "${THRESH_CONN}" ]; then
+                echo "preflight 실패: CUR_CONN(${CUR_CONN}) > MAX_CONN*60%(${THRESH_CONN}) (MAX_CONN=${MAX_CONN})"
+                exit 1
+              fi
+
+              if [ "${REMAIN_CONN}" -lt "${GREEN_POOL}" ]; then
+                echo "preflight 실패: 남은 커넥션(${REMAIN_CONN}) < GREEN_POOL(${GREEN_POOL}) (MAX_CONN=${MAX_CONN}, CUR_CONN=${CUR_CONN})"
+                exit 1
+              fi
+
+            # preflight 통과, 빌드 시작
+
+            # 백엔드 디레토리로 이동
+            cd "${APP_DIR}"
+
+            # 리포지토리 최신화
+            git fetch origin
+            git checkout "${BRANCH}"
+            git pull origin "${BRANCH}"
+
+            # 빌드
+            ./gradlew clean build -x test
+
+            # 빌드 파일 위치
+            JAR_PATH="${{ secrets.BE_JAR_PATH }}"
+            PROFILE="${{ secrets.BE_PROD_PROFILE }}"
+
+              # conf 파일 예시:
+              # upstream be_upstream {
+              # server 127.0.0.1:8080;
+              # }
+            
+            # 현제 어디 포트가 업스트립인지 판단
+            # UPSTREAM_CONF 에서 conf 파일에 업스트림 어디로 설저 돼있는지 확인
+              ACTIVE_PORT=$(grep -Eo '127\.0\.0\.1:[0-9]+' "${UPSTREAM_CONF}" | head -n 1 | cut -d: -f2)
+              
+            
+              if [ "${ACTIVE_PORT}" = "${BLUE_PORT}" ]; then
+                ACTIVE_COLOR="BLUE"
+                IDLE_COLOR="GREEN"
+                IDLE_PORT="${GREEN_PORT}"
+                ACTIVE_PM2="${PM2_BLUE}"
+                IDLE_PM2="${PM2_GREEN}"
+                ACTIVE_HEALTH="${HEALTH_BLUE}"
+                IDLE_HEALTH="${HEALTH_GREEN}"
+              else [ "${ACTIVE_PORT}" = "${GREEN_PORT}" ]; then
+                ACTIVE_COLOR="GREEN"
+                IDLE_COLOR="BLUE"
+                IDLE_PORT="${BLUE_PORT}"
+                ACTIVE_PM2="${PM2_GREEN}"
+                IDLE_PM2="${PM2_BLUE}"
+                ACTIVE_HEALTH="${HEALTH_GREEN}"
+                IDLE_HEALTH="${HEALTH_BLUE}"
+            fi
+            # [5] IDLE(Green/Blue) 프로세스 기동 (새 빌드 JAR로 실행)
+            if pm2 describe "${IDLE_PM2}" >/dev/null 2>&1; then
+              pm2 delete "${IDLE_PM2}" >/dev/null 2>&1 || true
+            fi
+
+            pm2 start "java" --name "${IDLE_PM2}" -- \
+              -jar "${JAR_PATH}" \
+              --server.port="${IDLE_PORT}" \
+              --spring.profiles.active="${PROFILE}"
+
+            # TODO: [6] IDLE 헬스체크 (최대 60초)
+      
+            # TODO:[7] 워밍업 
+
+            # [8] NGINX upstream 스위치 (conf에 active 서버 1개만 있다는 전제)
+            sudo sed -i -E "0,/127\\.0\\.0\\.1:[0-9]+/s//127.0.0.1:${IDLE_PORT}/" "${UPSTREAM_CONF}"
+            
+            sudo nginx -t
+            sudo systemctl reload nginx || sudo nginx -s reload
+
+            # 스위치 후에도 IDLE(새버전) 헬스가 유지되는지 최종 확인
+            if ! curl -fsS "${IDLE_HEALTH}" >/dev/null; then
+              # 헬스체크 실패하면 롤백 
+              sudo sed -i -E "0,/127\\.0\\.0\\.1:[0-9]+/s//127.0.0.1:${ACTIVE_PORT}/" "${UPSTREAM_CONF}"
+              sudo nginx -t
+              sudo systemctl reload nginx || sudo nginx -s reload
+              exit 1
+            fi
+
+            # [9] 구버전 프로세스 종료
+            echo "== [PROD] stop OLD process: ${ACTIVE_PM2} =="
+            pm2 delete "${ACTIVE_PM2}" >/dev/null 2>&1 || true
+            pm2 save >/dev/null 2>&1 || true
+
+            echo "== [PROD] deploy success: ${IDLE_COLOR} is now active =="
     
 ```
 
