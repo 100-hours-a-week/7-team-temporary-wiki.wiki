@@ -240,9 +240,9 @@
 1. 승인 (운영 환경만 진행 , 스테이징은 미진행)
 2. 배포 대상 서버 접속(SSH)
 3. preflight 체크 (CPU, 메모리 여유 체크) (운영 환경만 진행 , 스테이징은 미진행)
-4. 리포지토리 업데이트(git pull)
-5. 런타임 의존성 설치(npm ci or npm install)
-6. 빌드(npm run build)
+4. 리포지토리 업데이트(`git pull`)
+5. 런타임 의존성 설치(`npm ci` or `npm install`)
+6. 빌드(`npm run build`)
 7. 기존 프로세스 중지 → 신규 프로세스 기동(PM2)
 8. Health check
 9. 실패 시: 이전 프로세스 재기동 (운영자 가 수동으로 이전 버전 배포)
@@ -282,7 +282,7 @@
     - MemAvailable (특정 임계치 이상인지 확인)
     - CPU 사용률 (특정 임계치 이하인지 확인)
     - 디스크 여유 
-    - DB 커넥션 여유
+    - DB 커넥션 여유 
 4. Green 가동 (4~7 단계: 운영 환경만 진행 , 스테이징은 미진행)
     - 커넥션 풀 축소, Xmx 보수적으로 세팅
     - pm2로 실행
@@ -364,6 +364,7 @@
 - 코드 최신화(git pull) 후 의존성을 설치해야, 배포 대상 버전과 정확히 일치하는 런타임을 구성할 수 있다
 - 의존성 설치가 끝난 뒤 프로세스를 교체해야, 종료는 했는데 신규 프로세스가 뜨지 않는 상황을 줄일 수 있다 (의존성 설치 안돼있으면 프로세스 실행 불가능)
 - 신규 프로세스 기동 후 헬스체크를 통과한 것을 확인해야 배포 성공으로 판단할 수 있다
+
 
 # 4. 실패 대응 및 롤백 전략
 
@@ -526,3 +527,457 @@ CI 단계에서 애플리케이션이 정상적으로 빌드 또는 테스트를
 | 헬스체크 실패    | 즉시        | 롤백 트리거    |
 | 오류율 급증     | 에러응답 5회 시상 지속시        | 기능 실패 가능성 |
 | CPU/메모리 경고 | 80% 초과상태 5분 지속시        | 인프라 확장 대비   |
+
+# 7. 결과
+## 7.1. 프론트엔드
+### 7.1.1. 프론트엔드 CD 다이어그램
+
+<img width="899" height="124" alt="image" src="https://github.com/user-attachments/assets/4a5a6c3b-8072-4eb6-8503-199649cac872" />
+
+### 7.1.2. CD-frontend.yml
+```
+name: FE CD (Staging + Production)
+on: 
+  pull_request:
+    types: [closed]
+    branches:
+      - 'release/**'
+      - 'main'
+  
+  push:
+    branches:
+      - 'releases/**'
+
+
+jobs: 
+  deploy-staging:
+    name: Deploy to FE Staging (develop -> release)
+    runs on: ubuntu-latest
+
+    # PR merge 완료 된것들 (base가 release, head가 develop)
+    if : |
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.base.ref, 'release/') &&
+      github.event.pull_request.head.ref == 'develop'
+
+    steps:
+      - name: Deploy via SSH (staging)
+        uses: appleboy/ssh-action@1.2.3
+        with:
+          host: ${{ secrets.FE_STAGING_HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.FE_STAGING_SSH_KEY }}
+          port: ${{ secrets.FE_SSH_PORT }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.FE_APP_DIR }}"
+            BRANCH="${{ github.event.pull_request.base.ref }}"  
+            PM2_NAME="${{ secrets.FE_PM2_NAME }}"
+            PORT="${{ secrets.FE_PORT }}"
+
+            # 프론트 디렉토리로 이동
+            cd "${APP_DIR}"
+
+            # 리포지토리 업데이트
+            git fetch origin
+            git checkout "${BRANCH}"
+            git pull origin "${BRANCH}"
+
+            # 의존성 설치
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+
+            # 애플리케이션 빌드
+            npm run build
+
+            # 기존 프로세스 중지 (존재하면)→ 신규 프로세스 기동(PM2) 
+            if pm2 describe "${PM2_NAME}" >/dev/null 2>&1; then
+              pm2 restart "${PM2_NAME}"
+            else
+              pm2 start "npm" --name "${PM2_NAME}" -- run start -- -p "${PORT}"
+            fi
+
+
+
+  deploy-production:
+    name: Deploy to FE Production 
+    runs on: ubuntu-latest
+
+    # PR merge 완료 된것들 (base가 main, head가 release/* 혹은 hotfix/*)
+    if: |
+      (github.event_name == 'pull_request' &&
+        github.event.pull_request.merged == true &&
+        github.event.pull_request.base.ref == 'main' &&
+        (startsWith(github.event.pull_request.head.ref, 'release/') || startsWith(github.event.pull_request.head.ref, 'hotfix/')))
+      ||
+      (github.event_name == 'workflow_dispatch')
+
+    # github 해당 environment에서 리뷰어의 승인이 필요
+    environment:
+      name: production
+      
+    steps:
+      - name: Deploy via SSH (production with preflight)
+        uses: appleboy/ssh-action@v1.2.3
+        with:
+          host: ${{ secrets.FE_PROD_HOST }}
+          username: ${{ secrets.FE_SSH_USER }}
+          key: ${{ secrets.FE_SSH_KEY }}
+          port: ${{ secrets.FE_SSH_PORT }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.FE_APP_DIR }}"
+            BRANCH="main"
+            PM2_NAME="${{ secrets.FE_PM2_NAME }}"
+            PORT="${{ secrets.FE_PORT }}"
+
+
+            # TODO: Preflight 로직 
+            
+            # 프론트엔드 디렉토리로 이동
+            cd "${APP_DIR}"
+
+            # 리포지토리 업데이트
+            git fetch origin
+            git checkout "${BRANCH}"
+            git pull origin "${BRANCH}"
+
+            # 런타임 의존성 설치
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+
+            # 애플리케이션 빌드
+            npm run build
+
+            # 기존 프로세스 중지 (존재하면)→ 신규 프로세스 기동(PM2) 
+            if pm2 describe "${PM2_NAME}" >/dev/null 2>&1; then
+              pm2 restart "${PM2_NAME}"
+            else
+              pm2 start "npm" --name "${PM2_NAME}" -- run start -- -p "${PORT}"
+            fi
+
+
+```
+
+## 7.2. 백엔드
+### 7.2.1. 백엔드 CD 다이어그램
+
+<img width="781" height="266" alt="image" src="https://github.com/user-attachments/assets/15beae17-94c9-4edc-b1e8-20bfdf0dd9b3" />
+
+### 7.2.2. CD-backend.yml
+```
+name: BE CD (Staging + Production)
+on: 
+  pull_request:
+    types: [closed]
+    branches:
+      - 'release/**'
+      - 'main'
+  
+  push:
+    branches:
+      - 'releases/**'
+
+
+jobs: 
+  deploy-staging:
+    name: Deploy to FE Staging (develop -> release)
+    runs on: ubuntu-latest
+
+    # PR merge 완료 된것들 (base가 release, head가 develop)
+    if : |
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.base.ref, 'release/') &&
+      github.event.pull_request.head.ref == 'develop'
+
+    steps:
+      - name: Deploy via SSH (staging)
+        uses: appleboy/ssh-action@1.2.3
+        with:
+          host: ${{ secrets.BE_STAGING_HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.BE_STAGING_SSH_KEY }}
+          port: ${{ secrets.BE_SSH_PORT }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.BE_APP_DIR }}"
+            BRANCH="${{ github.event.pull_request.base.ref }}"  
+            PM2_NAME="${{ secrets.BE_PM2_NAME }}"
+            PORT="${{ secrets.BE_PORT }}"
+
+            # 백엔드 디렉토리로 이동
+            cd "${APP_DIR}"
+
+            # 리포지토리 업데이트
+            git fetch origin
+            git checkout "${BRANCH}"
+            git pull origin "${BRANCH}"
+
+            # 애플리케이션 빌드
+            ./gradlew clean build -x test
+
+            # 기존 프로세스 제거 (존재 시) -> 새 버전 프로세스 기동
+             echo "== [STAGING] pm2 restart"
+            if pm2 describe "${PM2_NAME}" >/dev/null 2>&1; then
+              pm2 restart "${PM2_NAME}" --update-env
+            else
+              pm2 start "java" --name "${PM2_NAME}" -- \
+                -Xms256m -Xmx1024m \
+                -jar "${JAR_PATH}" \
+                --server.port="${PORT}" \
+                --spring.profiles.active="${{ secrets.BE_STAGING_PROFILE }}"
+            fi
+
+
+
+  deploy-production:
+    name: Deploy BE to Production (Blue-Green + Preflight)
+    runs-on: ubuntu-latest
+
+    # PR이 merge 되었고, base가 main이며 head가 release/* 또는 hotfix/* 인 경우만
+    # 또는 수동 실행
+    if: |
+      (
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.merged == true &&
+        github.event.pull_request.base.ref == 'main' &&
+        (
+          startsWith(github.event.pull_request.head.ref, 'release/') ||
+          startsWith(github.event.pull_request.head.ref, 'hotfix/')
+        )
+      )
+      ||
+      (github.event_name == 'workflow_dispatch')
+
+    # github 해당 environment에서 리뷰어의 승인이 필요
+    environment:
+      name: production
+
+    steps:
+      - name: Deploy via SSH (production)
+        uses: appleboy/ssh-action@v1.2.3
+        with:
+          host: ${{ secrets.BE_PROD_HOST }}
+          username: ${{ secrets.BE_SSH_USER }}
+          key: ${{ secrets.BE_SSH_KEY }}
+          port: ${{ secrets.BE_SSH_PORT }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.BE_APP_DIR }}"
+            BRANCH="main"
+
+            BLUE_PORT="${{ secrets.BE_BLUE_PORT }}"     # 예: 8080
+            GREEN_PORT="${{ secrets.BE_GREEN_PORT }}"   # 예: 8081
+            PM2_BLUE="${{ secrets.BE_PM2_BLUE_NAME }}"
+            PM2_GREEN="${{ secrets.BE_PM2_GREEN_NAME }}"
+
+            HEALTH_BLUE="${{ secrets.BE_HEALTH_BLUE_URL }}"
+            HEALTH_GREEN="${{ secrets.BE_HEALTH_GREEN_URL }}"
+            WARMUP_URLS="${{ secrets.BE_WARMUP_URLS }}"  # 예: http://127.0.0.1:8081/api/users/me
+
+            UPSTREAM_CONF="${{ secrets.BE_NGINX_UPSTREAM_CONF }}" # 예: server 127.0.0.1:8080/1;
+
+          # TODO 3~7 
+          # =========================
+
+          # TODO 3. preflight 체크 (운영만)          
+          #   [3-1] MemAvailable 체크
+          #
+          #   [3-2] CPU 체크
+          #
+          #   [3-3] 디스크 여유 체크
+          #
+          #   [3-4] DB 커넥션 여유 체크
+          # TODO 4. Green 가동 (운영만)
+          #   [4-1] Green 파라미터 보수적으로 설정
+          #     - JVM: -Xmx를 보수적으로 (예: 1024m)
+          #     - DB 풀: Green은 축소 (예: BLUE의 50% 이하 또는 GREEN_POOL)
+          #
+          #   [4-2] Green 포트에 프로세스 기동 (pm2로 실행)
+          #     - pm2 delete green(있으면)
+          #     - pm2 start java ... --server.port=GREEN_PORT --profiles=prod
+          #
+          # TODO 5. Green 검증 및 워밍업 (운영만)
+          #   [5-1] 헬스 체크
+          #     - HEALTH_GREEN endpoint를 일정 횟수/시간 재시도
+          #     - 실패 시: 롤백(7단계) 후 종료
+          #
+          #   [5-2] 주요 API 워밍업
+
+          # TODO 6. 트래픽 전환 (운영만)
+          #   [6-1] upstream 파일(server 127.0.0.1:PORT;)을 GREEN_PORT로 변경
+          #   [6-2] nginx -t 로 설정 검증
+          #     - 실패 시: 롤백(7단계) 후 종료
+          #   [6-3] nginx -s reload 로 graceful reload
+          #   [6-4] 전환 후 헬스 체크(또는 실제 대표 API)로 post-verify
+          #     - 실패 시: 롤백(7단계) 후 종료
+
+
+          # TODO 7. 실패 시 롤백          
+          #   rollback():
+          #     [7-1] upstream을 BLUE_PORT로 되돌림
+          #     [7-2] nginx -t / nginx -s reload
+          #     [7-3] Green 프로세스 종료(pm2 delete green)
+          #     [7-4] DB 변경이 있었다면 DB 롤백 필요 여부 판단(수동 판단 단계로 남김)
+    
+```
+
+## 7.3. AI
+### 7.3.1. AI CD 다이어그램
+
+<img width="899" height="124" alt="image" src="https://github.com/user-attachments/assets/47ebe916-8f0b-49e4-8788-1a22bad0cc27" />
+
+### 7.3.2. CD-AI.yml
+```
+name: AI CD (Staging + Production)
+
+on: 
+  pull_request:
+    types: [closed]
+    branches:
+      - 'release/**'
+      - 'main'
+  
+  push:
+    branches:
+      - 'releases/**'
+
+
+concurrency:
+  # 단일 인스턴스/단일 AI 프로세스면 배포 겹치지 않게 1개만
+  group: ai-cd
+  cancel-in-progress: true
+
+
+jobs: 
+  deploy-staging:
+    name: Deploy to AI Staging (develop -> release)
+    runs on: ubuntu-latest
+
+    # PR merge 완료 된것들 (base가 release, head가 develop)
+    if : |
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.base.ref, 'release/') &&
+      github.event.pull_request.head.ref == 'develop'
+      steps:
+      - name: Deploy via SSH (staging)
+        uses: appleboy/ssh-action@v1.2.3
+        with:
+          host: ${{ secrets.AI_STAGING_HOST }}
+          username: ${{ secrets.AI_SSH_USER }}
+          key: ${{ secrets.AI_SSH_KEY }}
+          port: ${{ secrets.AI_SSH_PORT }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.AI_APP_DIR }}"
+
+            # PR merge면 base.ref(release/*)를 사용, direct push면 ref_name(release/*) 사용
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              BRANCH="${{ github.event.pull_request.base.ref }}"
+            else
+              BRANCH="${{ github.ref_name }}"
+            fi
+
+            PM2_NAME="${{ secrets.AI_STAGING_PM2_NAME }}"
+            PORT="${{ secrets.AI_STAGING_PORT }}"
+            
+            # 실행 커맨드는 아직 안 정해짐 (예시: uvicorn)
+            START_CMD="${{ secrets.AI_START_CMD }}"
+
+            # AI 디렉토리로 이동
+            cd "${APP_DIR}"
+
+            # 리포지토리 최신화
+            git fetch origin
+            git checkout "${BRANCH}"
+            git pull origin "${BRANCH}"
+
+            # 의존성 설치 (pip3 아닐수도 있음)         
+            pip3 install -r requirements.txt
+          
+
+            # 기존 프로세스 중지 (존재하면)→ 신규 프로세스 기동(PM2) 
+            pm2 delete "${PM2_NAME}" >/dev/null 2>&1 || true
+            pm2 start bash --name "${PM2_NAME}" -- -lc "${START_CMD} ${PORT}"
+            
+
+
+  deploy-production:
+    name: Deploy AI to Production (approval + preflight)
+    runs-on: ubuntu-latest
+
+    # PR이 merge 되었고, base가 main이며 head가 release/* 또는 hotfix/* 인 경우만
+    # 또는 수동 실행
+    if: |
+      (
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.merged == true &&
+        github.event.pull_request.base.ref == 'main' &&
+        (
+          startsWith(github.event.pull_request.head.ref, 'release/') ||
+          startsWith(github.event.pull_request.head.ref, 'hotfix/')
+        )
+      )
+      ||
+      (github.event_name == 'workflow_dispatch')
+
+    environment:
+      name: production
+
+    steps:
+      - name: Deploy via SSH (production with preflight)
+        uses: appleboy/ssh-action@v1.2.3
+        with:
+          host: ${{ secrets.AI_PROD_HOST }}
+          username: ${{ secrets.AI_SSH_USER }}
+          key: ${{ secrets.AI_SSH_KEY }}
+          port: ${{ secrets.AI_SSH_PORT }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.AI_APP_DIR }}"
+            BRANCH="main"
+
+            PM2_NAME="${{ secrets.AI_PROD_PM2_NAME }}"
+            PORT="${{ secrets.AI_PROD_PORT }}"
+            START_CMD="${{ secrets.AI_START_CMD }}"
+
+            # TODO: preflight 로직 구현  
+
+            # AI 디렉토리로 이동
+            cd "${APP_DIR}"
+
+            # 리포지토리 최신화
+            git fetch origin
+            git checkout "${BRANCH}"
+            git pull origin "${BRANCH}"
+
+            # 의존성 설치 (pip3 아닐수도 있음)         
+            pip3 install -r requirements.txt
+            
+
+            # 기존 프로세스 중지 (존재하면)→ 신규 프로세스 기동(PM2) 
+            pm2 delete "${PM2_NAME}" >/dev/null 2>&1 || true
+            pm2 start bash --name "${PM2_NAME}" -- -lc "${START_CMD} ${PORT}"
+
+```
