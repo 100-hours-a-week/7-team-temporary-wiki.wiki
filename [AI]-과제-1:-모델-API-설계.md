@@ -13,7 +13,7 @@
 >
 > I. [API 엔드포인트 목록](#I-API-엔드포인트-목록)  
 >
-> II. [API 입출력 명세(Pydantic Model)](#II-API-입출력-명세Pydantic-Model)  
+> II. API 입출력 명세(Pydantic Model)  
 > &nbsp;&nbsp;&nbsp;&nbsp;II-1. [AI 플래너 생성 (POST /ai/v1/planners)](#II-1-AI-플래너-생성-POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum](#1-Enum-POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models](#2-Request-Models-POST-aiv1planners)  
@@ -26,27 +26,27 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Models](#1-Request-Models-POST-aiv2reportsweekly)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Response Models](#2-Response-Models-POST-aiv2reportsweekly)  
 > 
-> III. [API 역할 및 연동 관계](#III-API-역할-및-연동-관계)  
+> III. API 역할 및 연동 관계  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-1. [시스템 아키텍처](#III-1-시스템-아키텍처)  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-2. [API별 역할 및 책임](#III-2-API별-역할-및-책임) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Planner Auto-Scheduling API (POST /ai/v1/planners)](#1-Planner-Auto-Scheduling-API-POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Personalization Ingest API (POST /ai/v1/personalizations/ingest)](#2-Personalization-Ingest-API-POST-aiv1personalizationsingest)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Weekly Report API (POST /ai/v2/reports/weekly)](#3-Weekly-Report-API-POST-aiv2reportsweekly)  
 >
-> IV. [API 호출 및 응답 예시](#IV-API-호출-및-응답-예시)  
-> &nbsp;&nbsp;&nbsp;&nbsp;IV-1. [엔드포인트 : POST /ai/v1/planners](#IV-1-엔드포인트--POST-aiv1planners)  
+> IV. API 호출 및 응답 예시  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-1. 엔드포인트 : POST /ai/v1/planners    
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Planners Request Body 구조와 예시](#1-Planners-Request-Body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Planners Response Body (200 OK) 구조와 예시](#3-Planners-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Planners Response Body (Error 모음):](#5-Planners-Response-400-Bad-Request)  
-> &nbsp;&nbsp;&nbsp;&nbsp;IV-2. [엔드포인트 : POST /ai/v1/planners](#IV-2-엔드포인트--POST-aiv1personalizationsingest)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-2. 엔드포인트 : POST /ai/v1/planners   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Personalizations Request Body 구조와 예시](#1-Personalizations-Request-Body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Personalizations Response Body (200 OK) 구조와 예시](#3-Personalizations-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Personalizations Response Body (Error 모음):](#5-Personalizations-Response-400-Bad-Request)  
-> &nbsp;&nbsp;&nbsp;&nbsp;IV-3. [엔드포인트 : POST /ai/v1/planners](#IV-3-엔드포인트--POST-aiv2reportsweekly)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-3. 엔드포인트 : POST /ai/v1/planners   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Reports Request Body 구조와 예시](#1-Reports-Request-Body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Reports Response Body (200 OK) 구조와 예시](#3-Reports-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 10) [Reports Response Body (Error 모음):](#5-Reports-Response-400-Bad-Request)  
-> &nbsp;&nbsp;&nbsp;&nbsp;IV-5. [API별 Status Code 리스트](#IV-5-API별-Status-Code-리스트) ※중요  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-5. API별 Status Code 리스트 ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [PLANNER_GENERATE의 Status Code](#3-PERSONALIZATION_INGEST의-Status-Code)  
