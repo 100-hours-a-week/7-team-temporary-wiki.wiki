@@ -12,12 +12,12 @@
 > 제출. [측정 평가 비교표](#제출-성능-측정-비교표) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;1. LLM  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-1. [LLM 시스템 구성 개요](#1-1-llm-시스템-구성-개요)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-2. [LLM 정량적 성능 지표 비교](#1-2-llm-정량적-성능-지표-비교)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-3. [LLM 정성적 성능 지표 비교 - Task 체인](#1-3-llm-정성적-성능-지표-비교---task-체인)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-4. [LLM 정성적 성능 지표 비교 - 레포트 생성](#1-4-llm-정성적-성능-지표-비교---레포트-생성)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-2. [LLM 정량적 성능 지표 비교](#1-2-llm-정량적-성능-지표-비교) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-3. [LLM 정성적 성능 지표 비교 - Task 체인](#1-3-llm-정성적-성능-지표-비교---task-체인) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1-4. [LLM 정성적 성능 지표 비교 - 레포트 생성](#1-4-llm-정성적-성능-지표-비교---레포트-생성) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;2. DB  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2-1. [DB 시스템 구성 개요](#2-1-DB-시스템-구성-개요)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2-2. [DB 정량적 성능 지표 비교](#2-2-DB-정량적-성능-지표-비교)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 2-2. [DB 정량적 성능 지표 비교](#2-2-DB-정량적-성능-지표-비교) ※중요   
 
 >   
 > I. LLM의 구제적인 성능 지표 측정 설계  
@@ -32,8 +32,8 @@
 # 제출. 성능 측정 비교표
 ### **↑** [목차로 돌아가기](#목차)
 
-## 1. LLM
-### 1-1. LLM 시스템 구성 개요
+# 1. LLM
+## 1-1. LLM 시스템 구성 개요
 ### **↑** [목차로 돌아가기](#목차)
 |구분 | Gemini API 시스템 (Managed) | RunPod 호스팅 시스템 (Self-hosted)|
 |-- | -- | --|
@@ -41,7 +41,7 @@
 |인프라 | Google Managed Infrastructure | RunPod (NVIDIA L40S 48GB x 1)
 |추론 엔진 | Cloud API Endpoint | vLLM (with PagedAttention & CUDA 12.x)
 
-### 1-2. LLM 정량적 성능 지표 비교
+## 1-2. LLM 정량적 성능 지표 비교
 ### **↑** [목차로 돌아가기](#목차)
 동일한 000 토큰 내외의 '사용자 과거 데이터 기반 리포트 생성' 요청을 50회 반복 측정  
 
@@ -57,7 +57,7 @@
 |Cost per Request| - | - | - |
 |성공률 (Success Rate)| - | - | - |
 
-### 1-3. LLM 정성적 성능 지표 비교 - Task 체인
+## 1-3. LLM 정성적 성능 지표 비교 - Task 체인
 ### **↑** [목차로 돌아가기](#목차)
 
 | 항목 | 모델1 | 모델2 |
@@ -77,7 +77,7 @@
 |평가자 코멘트(핵심 1~2줄): | - | - | 
 
 
-### 1-4. LLM 정성적 성능 지표 비교 - 레포트 생성
+## 1-4. LLM 정성적 성능 지표 비교 - 레포트 생성
 ### **↑** [목차로 돌아가기](#목차)
 | 항목 | 모델1 | 모델2 |
 | -- | -- | -- |
@@ -95,8 +95,8 @@
 |Prevented Fail? | Y/N | Y/N |
 |평가자 코멘트(핵심 1~2줄): | - | - | 
 
-## 2. DB
-### 2-1. DB 시스템 구성 개요
+# 2. DB
+## 2-1. DB 시스템 구성 개요
 ### **↑** [목차로 돌아가기](#목차)
 | 구분 | MySQL + VectorDB (Hybrid, SaaS) | PostgreSQL + pgvector (Single DB, SaaS)    |
 | -- | -- | -- |
@@ -105,7 +105,7 @@
 | 조회 흐름(대표 패턴) | VectorDB에서 Top-k <br> → `task_id` 등 키 반환 <br> → MySQL에서 상세 row 조회/조인 | Postgres에서 벡터 검색 <br> → 동일 DB에서 SQL 필터/조인까지 일괄 처리 |
 | 운영/확장 포인트    | • 장점: 벡터 워크로드를 **별도 스케일링**, 벡터 기능 선택 폭 큼(Pinecone/Chroma 등) <br> • 주의: **이중 저장·동기화(임베딩/메타)**, 장애 지점/비용 증가 | • 장점: **단일 DB 운영**(정합성/트랜잭션/조인 단순) <br> • 주의: 벡터 트래픽이 커지면 **인덱스·리소스 튜닝**이 핵심(벡터도 같은 DB 자원을 씀)
 
-### 2-2. DB 정량적 성능 지표 비교
+## 2-2. DB 정량적 성능 지표 비교
 ### **↑** [목차로 돌아가기](#목차)
 | 성능 지표 | MySQL + VectorDB (Hybrid, SaaS) | PostgreSQL + pgvector (Single-DB, SaaS) | 비고 |
 | -- | -- | -- | -- |
