@@ -47,7 +47,7 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Reports Response Body (200 OK) 구조와 예시](#3-Reports-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 10) [Reports Response Body (Error 모음):](#5-Reports-Response-400-Bad-Request)  
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-5. API별 Status Code 리스트 ※중요  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [PLANNER_GENERATE의 Status Code](#3-PERSONALIZATION_INGEST의-Status-Code)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [PLANNER_GENERATE의 Status Code](#4-WEEKLY_REPORT의-Status-Code)  
