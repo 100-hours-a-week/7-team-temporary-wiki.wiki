@@ -1258,7 +1258,28 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
   "traceId": "3f2a9c8d-7a8d-4b6a-9c3e-2e6a8a0d9c10"
 }
 ```
-### 6) Planners Response (422 Unprocessable Entity)
+
+### 6) Planners Response (409 Conflict) 
+### **↑** [목차로 돌아가기](#목차)
+
+- 요청 자체는 맞지만 상태가 충돌: dayPlanId 혼합 등
+```json
+{
+  "success": false,
+  "processTime": 0.02,
+  "errorCode": "PLANNER_CONFLICT",
+  "message": "요청 데이터가 서로 충돌합니다.",
+  "details": [
+    {
+      "field": "tasks[].dayPlanId",
+      "reason": "요청 내 dayPlanId는 모두 동일해야 합니다.",
+      "received": [101, 102]
+    }
+  ],
+  "traceId": "f9b0b2e1-0c6c-47c5-9f7a-35f1f9b0a94b"
+}
+```
+### 7) Planners Response (422 Unprocessable Entity)
 ### **↑** [목차로 돌아가기](#목차)
 
 - 스키마 검증 실패: HH:MM 포맷 등
@@ -1281,27 +1302,6 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
     }
   ],
   "traceId": "c1b6d2d0-9b0f-4d0f-8a2d-8b99e56c0a2e"
-}
-```
-
-### 7) Planners Response (409 Conflict) 
-### **↑** [목차로 돌아가기](#목차)
-
-- 요청 자체는 맞지만 상태가 충돌: dayPlanId 혼합 등
-```json
-{
-  "success": false,
-  "processTime": 0.02,
-  "errorCode": "PLANNER_CONFLICT",
-  "message": "요청 데이터가 서로 충돌합니다.",
-  "details": [
-    {
-      "field": "tasks[].dayPlanId",
-      "reason": "요청 내 dayPlanId는 모두 동일해야 합니다.",
-      "received": [101, 102]
-    }
-  ],
-  "traceId": "f9b0b2e1-0c6c-47c5-9f7a-35f1f9b0a94b"
 }
 ```
 
