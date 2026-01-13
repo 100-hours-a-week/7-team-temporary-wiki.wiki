@@ -37,55 +37,62 @@ AI 플래너 생성 서버 | POST <br> /ai/v1/planners | • 백엔드가 보낸
 ### **↑** [목차로 돌아가기](#목차)
 ```mermaid
 flowchart TD
+    %% 스타일 정의
     classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
     classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
     classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
     classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
     classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
 
+    %% 1. 최상단: 백엔드 서버
     BE["백엔드 서버"]:::backend
 
+    %% 2. 두 번째 계층: AI 서버 (수평 정렬)
     subgraph AI_SERVICES ["AI 서버"]
-        direction TB
+        direction LR
         A["AI 플래너 생성 서버"]:::server
         B["개인화 AI 서버"]:::server
         C["주간 레포트 생성 서버"]:::server
         D["챗봇 서버"]:::server
-        Q[["쿼리 판단 모듈"]]:::opt
-        LLM[[레포트 LLM 엔진]]:::opt
-        R[["작업 추천안 검증 MCP"]]:::opt
+        
     end
 
+    %% 3. 세 번째 계층: 외부 모듈 (수평 정렬)
+    subgraph EXTRA_MODULE ["외부 모듈"]
+        direction LR
+        Q[["쿼리 판단 모듈"]]:::opt
+        R[["작업 추천안 검증 MCP"]]:::opt
+        LLM[[레포트 LLM 엔진]]:::opt
+        
+    end
+
+    %% 4. 최하단: 데이터베이스
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        direction TB
         SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
         VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
     end
-    
-    %% AI 플래너
-    BE <==> A
-    A <--> STORAGE_ENGINE
 
-    %% 개인화 AI
-    BE ==> B
-    B <--> STORAGE_ENGINE
+    %% --- 계층 간 연결 정의 ---
 
-    %% 주간 레포트 생성
-    C <==> BE
-    LLM <--> STORAGE_ENGINE
-    C <--> LLM
+    %% BE -> AI 서버 (수직 연결)
+    BE --> A
+    BE --> B
+    BE --> C
+    BE --> D
 
-    %% 챗봇
-    BE <==> D
-    D <-.-> Q
-    Q <--> STORAGE_ENGINE
+    %% AI 서버 -> 외부 모듈 (수직 연결)
+    D -.-> Q
+    D -.-> R
+    C --- LLM
 
-    %% 작업 추천
-    D <-.-> R
-    R <--> STORAGE_ENGINE
-
-    %% ===== 스타일 적용 (linkStyle) =====
+    %% AI 서버/외부 모듈 -> 데이터베이스 (수직 연결)
+    A ----> STORAGE_ENGINE
+    B ----> STORAGE_ENGINE
+    Q ----> STORAGE_ENGINE
+    R ----> STORAGE_ENGINE
+    LLM ----> STORAGE_ENGINE
 ```
-
 ---
 
 ## II-1. AI 플래서 생성 서버 다이어그램
@@ -234,12 +241,13 @@ flowchart TD
     BE["백엔드 서버"]:::backend
 
     subgraph AI_SERVICES ["AI 서버"]
-        direction TB
+        direction LR
         C["주간 레포트 생성 서버"]:::server
         LLM[[레포트 LLM 엔진]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        direction TB
         SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
     end
 
@@ -281,12 +289,13 @@ flowchart TD
     BE["백엔드 서버"]:::backend
 
     subgraph AI_SERVICES ["AI 서버"]
-        direction TB
+        direction LR
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        direction TB
         SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
         VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
     end
@@ -342,19 +351,20 @@ flowchart TD
     BE["백엔드 서버"]:::backend
 
     subgraph AI_SERVICES ["AI 서버"]
-        direction TB
+        direction LR
         D["챗봇 서버"]:::server
         Q[["쿼리 판단 모듈"]]:::opt
         V[["작업 추천안 검증 MCP"]]:::opt
     end
 
     subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+        direction TB
         SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
         VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
     end
 
     %% ===== 5. Task 추천 엔진 =====
-    BE ==>|"19) 사용자의 입력 (작업 추천 요청)
+    BE <==>|"19) 사용자의 입력 (작업 추천 요청)
 24) 미래의 Todo list 조회
 26) 추천 결과 Todo list 반영"| D
 
