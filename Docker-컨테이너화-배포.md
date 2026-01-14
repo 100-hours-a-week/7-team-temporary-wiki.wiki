@@ -4,7 +4,7 @@
 
 V2, V3 구현을 위해 redis와 MQ 서버가 추가된 상태이다
 
-![alt text](image.png)
+<img width="927" height="749" alt="image" src="https://github.com/user-attachments/assets/3141a7e8-a4b8-4991-9493-cfd85cba1d83" />
 - 단일 인스턴스 내부는 다음과 같이 구성 돼있다
     - 프론트엔드 프로세스 1 (Next.js)
     - 백엔드 프로세스 1 (Spring Boot)
