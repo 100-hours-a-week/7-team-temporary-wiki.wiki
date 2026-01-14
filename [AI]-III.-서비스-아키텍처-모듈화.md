@@ -79,7 +79,7 @@ flowchart TD
     end
     class INFERENCE_SERVER subgraphStyle
 
-    subgraph MCP_SERVER ["**MCP 서버**"]
+    subgraph MCP_SERVER ["**MCP 서버 (SSE 통신)**"]
         MCP_DB[["**자연어 DB 조회**"]]:::mcp
     end
     class MCP_SERVER subgraphStyle
