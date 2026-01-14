@@ -566,7 +566,9 @@ docker는 위와같은 문제를 해결하면서, 운영자가 직접 관리해�
 
 - 다이어그램
     
-    ![스크린샷 2026-01-13 오후 5.04.29.png](attachment:32295ca1-86e4-4f96-80d1-ec9e5bf389c9:스크린샷_2026-01-13_오후_5.04.29.png)
+<img width="608" height="454" alt="image" src="https://github.com/user-attachments/assets/1ed05393-4286-4830-b8e6-907a34502b50" />
+<img width="1081" height="550" alt="image" src="https://github.com/user-attachments/assets/3a21a969-d657-4897-a8a9-29f5114b7025" />
+
     
 - VPC구성(고가용성을 챙기면서 서버안정성을 생각하는동시에 비용이 너무 들면안딤 서비스 특징에따라 절충안을 찾아서 해내는게 핵심인듯)
     
