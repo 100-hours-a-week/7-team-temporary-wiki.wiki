@@ -92,10 +92,10 @@ flowchart TD
     class STORAGE_ENGINE subgraphStyle
 
     %% ===== 3. 계층 간 양방향 연결 =====
-    BE <--> A
-    BE <--> B
-    BE <--> C
-    BE <--> D
+    BE <==> A
+    BE <==> B
+    BE <==> C
+    BE <==> D
 
     A <--> L1
     A <--> L2
