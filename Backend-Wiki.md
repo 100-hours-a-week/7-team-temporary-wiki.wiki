@@ -4,7 +4,6 @@
 [Backend Repository](https://github.com/100-hours-a-week/7-team-temporary-be)
 
 <br />
-테스트
 
 ## 목차
 > - [개발 일정](#개발-일정)
