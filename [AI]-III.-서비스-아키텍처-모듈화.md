@@ -37,61 +37,78 @@ AI 플래너 생성 서버 | POST <br> /ai/v1/planners | • 백엔드가 보낸
 ### **↑** [목차로 돌아가기](#목차)
 ```mermaid
 flowchart TD
-    %% 스타일 정의
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
-    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
-    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+    %% ===== 1. 클래스 정의 (서브그래프 제목 및 노드 스타일) =====
+    %% ①번 그룹 (Green)
+    classDef style1 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#00FF00,font-weight:bold,font-size:18px;
+    %% ②번 그룹 (Orange)
+    classDef style2 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#FFA500,font-weight:bold,font-size:18px;
+    %% ③번 그룹 (Cyan)
+    classDef style3 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#00FFFF,font-weight:bold,font-size:18px;
+    %% ④번 그룹 (Pink)
+    classDef style4 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#FF69B4,font-weight:bold,font-size:18px;
+    
+    %% 기타 공통 스타일 (제목 강조)
+    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0,font-weight:bold,font-size:22px;
+    classDef mcp fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0,font-weight:bold,font-size:18px;
+    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0,font-weight:bold,font-size:16px;
+    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0,font-weight:bold,font-size:16px;
+    
+    %% 서브그래프(박스) 제목 스타일 설정 (24px, Bold)
+    classDef subgraphStyle fill:#1E1E1E,stroke:#555,stroke-width:1px,color:#FFFFFF,font-weight:bold,font-size:16px;
 
-    %% 1. 최상단: 백엔드 서버
-    BE["백엔드 서버"]:::backend
+    %% ===== 2. 계층 구조 정의 =====
+    BE["**백엔드 서버**"]:::backend
 
-    %% 2. 두 번째 계층: AI 서버 (수평 정렬)
-    subgraph AI_SERVICES ["AI 서버"]
+    subgraph AI_SERVICES ["**AI 서버**"]
         direction LR
-        A["AI 플래너 생성 서버"]:::server
-        B["개인화 AI 서버"]:::server
-        C["주간 레포트 생성 서버"]:::server
-        D["챗봇 서버"]:::server
-        
+        A["**① AI 플래너 생성 서버**"]:::style1
+        B["**② 개인화 AI 서버**"]:::style2
+        C["**③ 주간 레포트 생성 서버**"]:::style3
+        D["**④ 챗봇 서버**"]:::style4
     end
+    class AI_SERVICES subgraphStyle
 
-    %% 3. 세 번째 계층: 외부 모듈 (수평 정렬)
-    subgraph EXTRA_MODULE ["외부 모듈"]
+    subgraph INFERENCE_SERVER ["**추론 서버 (LLM, Runpod)**"]
         direction LR
-        Q[["쿼리 판단 모듈"]]:::opt
-        R[["작업 추천안 검증 MCP"]]:::opt
-        LLM[[레포트 LLM 엔진]]:::opt
-        
+        L1["**① Task Structure Analysis**"]:::style1
+        L2["**① Arrange Chain Generator**"]:::style1
+        L3["**② Personal Pattern Inferencer**"]:::style2
+        L4["**③ Weekly Report Generator**"]:::style3
+        L5["**④ ChatBot of Weekly Report**"]:::style4
     end
+    class INFERENCE_SERVER subgraphStyle
 
-    %% 4. 최하단: 데이터베이스
-    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
+    subgraph MCP_SERVER ["**MCP 서버**"]
+        MCP_DB[["**DB 조회**"]]:::mcp
+    end
+    class MCP_SERVER subgraphStyle
+
+    subgraph STORAGE_ENGINE ["**AI 데이터베이스**"]
         direction TB
-        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
-        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
+        SQL[("**SQL 저장소**<br/>MySQL/PostgreSQL")]:::sql
+        VDB[("**Vector DB**<br/>pgvector/Chroma/Pinecone")]:::vdb
     end
+    class STORAGE_ENGINE subgraphStyle
 
-    %% --- 계층 간 연결 정의 ---
+    %% ===== 3. 계층 간 양방향 연결 =====
+    BE <--> A
+    BE <--> B
+    BE <--> C
+    BE <--> D
 
-    %% BE -> AI 서버 (수직 연결)
-    BE --> A
-    BE --> B
-    BE --> C
-    BE --> D
+    A <--> L1
+    A <--> L2
+    B <--> L3
+    C <--> L4
+    D <--> L5
 
-    %% AI 서버 -> 외부 모듈 (수직 연결)
-    D -.-> Q
-    D -.-> R
-    C --- LLM
-
-    %% AI 서버/외부 모듈 -> 데이터베이스 (수직 연결)
-    A ----> STORAGE_ENGINE
-    B ----> STORAGE_ENGINE
-    Q ----> STORAGE_ENGINE
-    R ----> STORAGE_ENGINE
-    LLM ----> STORAGE_ENGINE
+    L1 <--> STORAGE_ENGINE
+    L2 <--> STORAGE_ENGINE
+    L4 <--> STORAGE_ENGINE
+    
+    L3 <--> MCP_DB
+    L5 <--> MCP_DB
+    MCP_DB <--> STORAGE_ENGINE
 ```
 ---
 
