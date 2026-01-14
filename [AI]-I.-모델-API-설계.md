@@ -1,8 +1,9 @@
-## 최종 수정일 : 2026년 1월 12일   
+## 최종 수정일 : 2026년 1월 14일   
 > 수정 이력
 > - 26.01.09 AI 플래너 생성 API 명세서 초안 작성 (`who_change`, `is_excluded_Task`, `is_Todolist` 변수명 가칭)  
 > - 26.01.11 개인화 AI, 주간 레포트 작성 API 명세서 초안 작성
-> - 26.01.12 AI 플래너 생성 API 변수 변경 수정 ()`who_change`, `is_excluded_Task`, `is_Todolist`)
+> - 26.01.12 AI 플래너 생성 API 변수 변경 수정 (`who_change`, `is_excluded_Task`, `is_Todolist`)
+> - 26.01.14 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 초안 작성
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
@@ -25,6 +26,20 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;II-3. [주간 레포트 작성 (POST /ai/v2/reports/weekly)](#II-3-주간-레포트-작성-POST-aiv2reportsweekly)    
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Models](#1-Request-Models-POST-aiv2reportsweekly)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Response Models](#2-Response-Models-POST-aiv2reportsweekly)  
+> &nbsp;&nbsp;&nbsp;&nbsp;II-4-1. [챗봇 (POST /ai/v2/chat/respond)](#ii-4-1-챗봇-post-aiv2chatrespond)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum](#1-enum-post-aiv2chatrespond)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models](#2-request-models-post-aiv2chatrespond)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Models](#3-response-models-post-aiv2chatrespond)  
+> &nbsp;&nbsp;&nbsp;&nbsp;II-4-2. [실시간 응답 스트림](#ii-4-2-실시간-응답-스트림-get-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0) [HTTP / SSE 규약](#0-http--sse-규약-get-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Path Params](#1-path-params-get-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Enum](#2-enum-get-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [SSE 이벤트 페이로드 모델](#3-sse-이벤트-페이로드-모델-get-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;II-4-3. [응답 생성 취소](#ii-4-3-응답-생성-취소-delete-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;0) [HTTP 규약](#0-http-규약-delete-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Path Params](#1-path-params-delete-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models](#2-request-models-delete-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Models](#3-response-models-delete-aiv2chatrespondmessageidstream)  
 > 
 > III. API 역할 및 연동 관계  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-1. [시스템 아키텍처](#III-1-시스템-아키텍처)  
@@ -32,7 +47,10 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Planner Auto-Scheduling API (POST /ai/v1/planners)](#1-Planner-Auto-Scheduling-API-POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Personalization Ingest API (POST /ai/v1/personalizations/ingest)](#2-Personalization-Ingest-API-POST-aiv1personalizationsingest)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Weekly Report API (POST /ai/v2/reports/weekly)](#3-Weekly-Report-API-POST-aiv2reportsweekly)  
->
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4-1) [Chat Respond API (POST /ai/v2/chat/respond)](#4-1-chat-respond-api-post-aiv2chatrespond)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4-2) [Chat Stream API (GET /ai/v2/chat/respond/{messageId}/stream)](#4-2-chat-stream-api-get-aiv2chatrespondmessageidstream)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4-3) [Chat Stream Cancel API (DELETE /ai/v2/chat/respond/{messageId}/stream)](#4-3-chat-stream-cancel-api-delete-aiv2chatrespondmessageidstream)  
+> 
 > IV. API 호출 및 응답 예시  
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-1. 엔드포인트 : POST /ai/v1/planners    
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Planners Request Body 구조와 예시](#1-Planners-Request-Body) ※중요  
@@ -46,11 +64,29 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Reports Request Body 구조와 예시](#1-Reports-Request-Body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Reports Response Body (200 OK) 구조와 예시](#3-Reports-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 10) [Reports Response Body (Error 모음):](#5-Reports-Response-400-Bad-Request)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-4-1. 엔드포인트 : POST /ai/v2/chat/respond   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Chat Respond Request Body 구조와 예시](#1-chat-respond-request-body) ※중요  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Chat Respond Response Body (200 OK) 구조와 예시](#3-chat-respond-Response-Body-200-OK) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Chat Respond Response Body (Error 모음):](#5-chat-respond-Response-400-Bad-Request)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-4-2. 엔드포인트 : GET /ai/v2/chat/respond/{messageId}/stream  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Chat Stream Request Body 구조와 예시](#1-chat-stream-request-body) ※중요  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Chat Stream Response Body (200 OK) 구조와 예시](#3-chat-stream-response-body-200-ok) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Chat Stream Response Body (Error 모음):](#5-chat-stream-response-401-unauthorized)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-4-3. 엔드포인트 : DELETE /ai/v2/chat/respond/{messageId}/stream  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Chat Stream Cancel Request Body 구조와 예시](#1-chat-stream-cancel-request-body) ※중요  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Chat Stream Cancel Response (204 No Content) — 성공](#3-chat-stream-cancel-response-204-no-content--성공) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4 ~ 8) [Chat Stream Cancel Response (Error 모음):](#4-chat-stream-cancel-response-401-unauthorized)  
+
+
+
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-5. API별 Status Code 리스트 ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [PLANNER_GENERATE의 Status Code](#3-PERSONALIZATION_INGEST의-Status-Code)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [PLANNER_GENERATE의 Status Code](#4-WEEKLY_REPORT의-Status-Code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5) [CHAT_RESPOND의 Status Code](#5-chat_respond의-status-code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6) [CHAT_STREAM의 Status Code](#6-chat_stream의-status-code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7) [CHAT_CANCEL의 Status Code](#7-chat_cancel의-status-code)  
 > 
 >
 > 부록. [서비스 관점의 필요성](#부록-서비스-관점의-필요성)  
@@ -72,7 +108,9 @@
 1 | POST | /ai/v1/planners | AI 플래너 생성
 2 | POST | /ai/v1/personalizations/ingest | 개인화 AI
 3 | POST | /ai/v2/reports/weekly | 주간 레포트 작성
-4 | POST | /ai/v2/chat/respond | 챗봇 서버
+4-1 | POST | /ai/v2/chat/respond | 챗봇
+4-2 | GET  | /ai/v2/chat/respond/{messageId}/stream | 실시간 응답 스트림
+4-3 | DELETE | /ai/v2/chat/respond/{messageId}/stream | 응답 생성 취소
 
 ## I-1. AI 플래너 생성
 - 백엔드가 보낸 Todo list + 사용자 프로필 + 배치 기준 시간을 받아 플래너 배정 결과 생성
@@ -88,10 +126,24 @@
 - 과거 데이터 기반 레포트 생성(LLM)
 - 결과 레포트 반환(챗봇 대화내역에 삽입해야함)
 
-## I-4. 챗봇 서버
-- 사용자의 응답 수신 후 결과 반환 (대화 내역에 저장해야함)
-- 요청에 따라 배치할 작업 리스트도 반환
+## I-4-1. 챗봇
+- 요청(POST) 으로 “응답 생성”을 시작하고, 
+- 실제 답변은 SSE 스트리밍(별도 Stream 엔드포인트) 으로 전송됨
 
+## I-4-2. 실시간 응답 스트림
+- SSE(Server-Sent Events)로 AI 응답을 chunk 단위 스트리밍한다
+- POST /ai/v2/chat/respond에서 발급/지정된 messageId를 구독 키로 사용한다
+- AI가 전송하는 messageType은 TEXT 고정, AI가 생성하는 TEXT는 반드시 MARKDOWN 문자열이어야 한다
+
+## I-4-3. 응답 생성 취소
+- 진행 중인 SSE 응답 생성 세션(messageId) 을 취소한다
+- 취소 이후 서버는 해당 세션에 대해 더 이상 chunk/complete를 생성하지 않으며,
+- 이미 열려있는 SSE 스트림이 있다면 정책에 따라 연결을 종료하거나 event:error로 알림 후 종료한다
+- messageId가 GENERATING 상태일 때만 취소 성공 처리
+- 이미 COMPLETED/FAILED/CANCELED 상태면:
+    - 409 Conflict로 “이미 종료됨”을 명확히 반환(권장)
+    - 또는 204로 멱등 처리(“이미 종료되어도 성공처럼 처리”)를 택할 수도 있음  
+    → 운영/UX 관점에서 너희는 409를 이미 쓰고 있으니 409가 더 일관적
 
 
 # II. API 입출력 명세(Pydantic Model)
@@ -783,27 +835,376 @@ class WeeklyReportGenerateResponse(BaseModel):
     send_at: ISO8601DateTime = Field(..., alias="sendAt", description="발송 시각(ISO 8601)")
 ```
 
-## II-4. 챗봇 (POST /ai/v2/chat/respond)
+## II-4-1. 챗봇 (POST /ai/v2/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
+
 ```python
+from __future__ import annotations
+
+from enum import Enum
+from typing import Annotated, List
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+BigInt64 = Annotated[
+    int,
+    Field(
+        ge=1,
+        le=9_223_372_036_854_775_807,  # signed BIGINT max
+        description="BIGINT(64-bit) 범위 정수",
+        examples=[101],
+    ),
+]
+
+ChatContent = Annotated[
+    str,
+    Field(
+        min_length=1,
+        max_length=8000,
+        description="메시지 본문 텍스트",
+        examples=[
+            "다음주에 뭐부터 하면 좋을까?",
+            "첨부한 파일 내용 요약해줘. 핵심만 bullet로 정리해줘.",
+        ],
+    ),
+]
+
 ```
 
 ### 1) Enum (POST /ai/v2/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
 ```python
+class SenderType(str, Enum):
+    """
+    발신자 타입.
+
+    - USER: 사용자가 입력한 메시지
+    - AI: 챗봇(LLM)이 생성한 메시지
+    """
+    USER = "USER"
+    AI = "AI"
+
+
+class MessageType(str, Enum):
+    """
+    메시지 타입.
+
+    규칙
+    - USER: TEXT 또는 FILE 가능
+    - AI  : TEXT만 가능(출력은 MARKDOWN 문자열)
+    """
+    TEXT = "TEXT"
+    FILE = "FILE"
+
 ```
 
 ### 2) Request Models (POST /ai/v2/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
+
 ```python
+class ChatHistoryMessage(BaseModel):
+    """
+    [요청] 대화 이력 메시지 단위(Backend가 Redis/DB에서 구성).
+
+    - messageId: 메시지 식별자(BIGINT)
+    - senderType: USER/AI
+    - messageType:
+        * senderType=USER -> TEXT/FILE 가능
+        * senderType=AI   -> TEXT만 가능 (content는 MARKDOWN)
+    - content:
+        * TEXT: 메시지 본문
+        * FILE: 파일 자체를 보내지 않는다면, AI가 이해할 수 있도록
+                '파일명/메타데이터/추출 텍스트/요약' 등을 담는 것을 권장
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(..., alias="messageId", description="메시지 ID(BIGINT)")
+    sender_type: SenderType = Field(..., alias="senderType", description="발신자 타입(USER/AI)")
+    message_type: MessageType = Field(..., alias="messageType", description="메시지 타입(TEXT/FILE)")
+    content: ChatContent = Field(..., description="메시지 본문(TEXT 또는 FILE 설명/추출 텍스트)")
+
+    @model_validator(mode="after")
+    def _validate_sender_message_type(self) -> "ChatHistoryMessage":
+        # AI는 TEXT만 허용(= MARKDOWN 출력)
+        if self.sender_type == SenderType.AI and self.message_type != MessageType.TEXT:
+            raise ValueError("senderType=AI 인 경우 messageType은 TEXT만 허용됩니다.")
+        return self
+
+```
+
+```python
+class ChatRespondRequest(BaseModel):
+    """
+    [요청] POST /ai/v2/chat/respond
+
+    목적
+    - Backend가 '이번에 생성될 AI 응답 메시지 ID(messageId)'를 미리 발급하고,
+      최신 USER 발화 + 대화 이력(messages[])을 AI 서버로 전달하여 응답 생성을 시작한다.
+
+    필드
+    - messageId: 이번 요청으로 생성될 'AI 응답 메시지'의 식별자(= stream 구독 키)
+    - messages: 대화 이력 배열(최근 N턴). 마지막 메시지는 반드시 USER.
+
+    주의
+    - 이 엔드포인트는 응답 본문(content)을 즉시 반환하지 않는다.
+      생성된 답변은 GET /ai/v2/chat/respond/{messageId}/stream SSE로 전달된다.
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(
+        ...,
+        alias="messageId",
+        description="이번 요청으로 생성될 AI 응답 메시지 ID(= stream 구독 키)",
+    )
+    messages: List[ChatHistoryMessage] = Field(
+        ...,
+        min_length=1,
+        max_length=50,
+        description="대화 이력(최근 N턴). 마지막은 USER 메시지여야 함",
+    )
+
+    @model_validator(mode="after")
+    def _validate_messages(self) -> "ChatRespondRequest":
+        if not self.messages:
+            raise ValueError("messages는 1개 이상이어야 합니다.")
+        if self.messages[-1].sender_type != SenderType.USER:
+            raise ValueError("messages의 마지막 메시지는 senderType=USER여야 합니다.")
+        return self
+
 ```
 
 ### 3) Response Models (POST /ai/v2/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
+
 ```python
+class ChatRespondAckData(BaseModel):
+    """
+    [응답 data] 생성 세션 식별자.
+
+    - messageId: stream 구독 키(요청의 messageId와 동일)
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(..., alias="messageId", description="AI 응답 메시지 ID(= stream 구독 키)")
+
 ```
 
+```python
+class ChatRespondAckResponse(BaseModel):
+    """
+    [응답] POST /ai/v2/chat/respond (즉시 응답: 접수 ACK)
 
+    - success/processTime: 공통 응답
+    - data.messageId: 구독 키 반환(요청 messageId와 동일)
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    success: bool = Field(..., description="요청 접수 성공 여부", examples=[True])
+    process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", examples=[0.02])
+
+    data: ChatRespondAckData = Field(..., description="생성 세션 정보(messageId)")
+
+```
+
+## II-4-2. 실시간 응답 스트림 (GET /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+### 0) HTTP / SSE 규약 (GET /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+- Method: GET
+- URL: /ai/v2/chat/respond/{messageId}/stream
+- Headers
+    - Accept: text/event-stream (권장)
+    - Authorization: Bearer {accessToken} (서비스 정책에 따름)
+- Response
+    - Content-Type: text/event-stream; charset=utf-8
+    - 이벤트는 아래 순서로 전개(정상 흐름)
+        1. event: start
+        2. event: chunk (1회 이상, sequence 1부터 증가)
+        3. event: complete
+- 오류 흐름
+    - event: error (이후 스트림 종료)
+
+### 1) Path Params (GET /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+- messageId : BIGINT
+    - 스트림 구독 키
+    - POST /ai/v2/chat/respond의 messageId와 동일
+
+### 2) Enum (GET /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+```python
+from __future__ import annotations
+
+from enum import Enum
+from typing import Annotated, Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+BigInt64 = Annotated[
+    int,
+    Field(
+        ge=1,
+        le=9_223_372_036_854_775_807,
+        description="BIGINT(64-bit) 범위 정수",
+        examples=[101],
+    ),
+]
+
+
+class SenderType(str, Enum):
+    """
+    발신자 타입.
+    - USER: 사용자가 입력한 메시지
+    - AI: 챗봇(LLM)이 생성한 메시지 (스트림에서는 AI 고정)
+    """
+    USER = "USER"
+    AI = "AI"
+
+
+class MessageType(str, Enum):
+    """
+    메시지 타입.
+    - TEXT: 텍스트 (AI 출력은 TEXT(MARKDOWN) 고정)
+    - FILE: 파일(사용자 입력에서만 사용)
+    """
+    TEXT = "TEXT"
+    FILE = "FILE"
+
+
+class StreamStatus(str, Enum):
+    """
+    SSE 스트리밍 상태.
+    """
+    GENERATING = "GENERATING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    CANCELED = "CANCELED"
+```
+
+### 3) SSE 이벤트 페이로드 모델 (GET /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+#### 3-1) event: start
+```python
+class ChatStreamStartEvent(BaseModel):
+    """
+    [SSE start] 스트리밍 시작 알림.
+
+    - senderType: AI 고정
+    - messageType: TEXT 고정 (MARKDOWN)
+    - status: GENERATING 고정
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(..., alias="messageId")
+    sender_type: SenderType = Field(SenderType.AI, alias="senderType", description="AI 고정")
+    message_type: MessageType = Field(MessageType.TEXT, alias="messageType", description="TEXT(MARKDOWN) 고정")
+    status: StreamStatus = Field(StreamStatus.GENERATING, description="GENERATING 고정")
+```
+
+#### 3-2) event: chunk
+```python
+class ChatStreamChunkEvent(BaseModel):
+    """
+    [SSE chunk] 응답 텍스트 조각 전송.
+
+    - delta: MARKDOWN 텍스트 조각
+    - sequence: 1부터 증가하는 chunk 순번
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(..., alias="messageId")
+    sender_type: SenderType = Field(SenderType.AI, alias="senderType", description="AI 고정")
+    message_type: MessageType = Field(MessageType.TEXT, alias="messageType", description="TEXT(MARKDOWN) 고정")
+
+    delta: str = Field(..., description="MARKDOWN 텍스트 조각")
+    sequence: int = Field(..., ge=1, description="chunk 순번(1부터 증가)")
+```
+
+#### 3-3) event: complete
+```python
+class ChatStreamCompleteEvent(BaseModel):
+    """
+    [SSE complete] 스트리밍 완료 알림.
+
+    정책 선택(권장: content 생략)
+    - content 포함: 최종본을 서버가 같이 내려줌(Backend 누적 불필요)
+    - content 생략: Backend가 chunk를 누적해 최종 저장(권장)
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(..., alias="messageId")
+    sender_type: SenderType = Field(SenderType.AI, alias="senderType", description="AI 고정")
+    message_type: MessageType = Field(MessageType.TEXT, alias="messageType", description="TEXT(MARKDOWN) 고정")
+
+    status: StreamStatus = Field(StreamStatus.COMPLETED, description="COMPLETED 고정")
+    content: Optional[str] = Field(None, description="최종 MARKDOWN 본문(선택)")
+```
+
+#### 3-4) event: error
+```python
+class ChatStreamErrorEvent(BaseModel):
+    """
+    [SSE error] 스트리밍 실패 알림.
+
+    - status: FAILED 고정
+    - errorCode/message: 에러 상세
+    """
+    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+
+    message_id: BigInt64 = Field(..., alias="messageId")
+    status: StreamStatus = Field(StreamStatus.FAILED, description="FAILED 고정")
+    error_code: str = Field(..., alias="errorCode", description="에러 코드")
+    message: str = Field(..., description="에러 메시지")
+```
+
+## II-4-3. 응답 생성 취소 (DELETE /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+### 0) HTTP 규약 (DELETE /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+- Method: DELETE
+- URL: /ai/v2/chat/respond/{messageId}/stream
+- Headers
+    - Authorization: Bearer {accessToken} (서비스 정책에 따름)
+- Response
+    - 권장: 204 No Content (성공 시 body 없음)
+
+### 1) Path Params (DELETE /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+```python
+from __future__ import annotations
+
+from typing import Annotated
+from pydantic import Field
+
+BigInt64 = Annotated[
+    int,
+    Field(
+        ge=1,
+        le=9_223_372_036_854_775_807,
+        description="BIGINT(64-bit) 범위 정수",
+        examples=[101],
+    ),
+]
+```
+- messageId: BigInt64
+    - 취소할 생성 세션(= stream 구독 키)
+
+### 2) Request Models (DELETE /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+> - Request Body는 없음(권장).  
+>     - 필요 시(예: 사용자 취소 사유 로그) 확장 가능하지만, 현재 스펙은 body 없이 처리한다.  
+
+### 3) Response Models (DELETE /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+> - 204 No Content (권장)
+>     - 성공 시 응답 body 없음
 
 # III. API 역할 및 연동 관계
 
@@ -817,25 +1218,58 @@ Frontend
   ↕
 Backend
   ├─→ MySQL (Users, Schedule, ScheduleHistory)
-  │     ├─→ Users (userId, gender, age(가공), focusTimeZone, dayEndTime 조회)
-  │     ├─→ Schedule (dayPlanId 기준 작업 목록 조회 / 배치 결과 업데이트)
-  │     └─→ ScheduleHistory (scheduleId=taskId 기준 변경 이력 조회)
+  │     ├─→ Users
+  │     │     └─→ userId, gender, age(가공), focusTimeZone, dayEndTime 조회
+  │     ├─→ Schedule
+  │     │     ├─→ dayPlanId 기준 작업 목록 조회(FIXED+FLEX)
+  │     │     └─→ 배치 결과 업데이트(startAt/endAt, assignedBy, assignmentStatus 등)
+  │     └─→ ScheduleHistory
+  │           └─→ scheduleId=taskId 기준 변경 이력 조회(eventType, prev/new time, createdAt)
+  │
+  ├─→ Redis (Chat Session Store)
+  │     ├─→ sessionKey 기준 대화 이력 저장(최근 N턴)
+  │     ├─→ 대화 이력 append / trim(턴/토큰 제한)
+  │     └─→ TTL 기반 세션 만료(유휴 세션 정리)
+  │
+  ├─→ Chat DB / Conversation Store (영구 저장소)
+  │     ├─→ 사용자-챗봇 대화 로그 영구 저장
+  │     ├─→ Weekly Report seed 메시지 저장(챗봇 대화 시작점)
+  │     └─→ 분석/리포트/검색(RAG) 확장 가능(선택)
+  │
   └─→ AI API Server (FastAPI)
         ├─→ AI Planner Engine
-        │     ├─→ POST /ai/v1/planners (플래너 자동 배치 생성)
+        │     ├─→ POST /ai/v1/planners
+        │     │     └─→ (입력) Users + Schedule 전체 작업 + startArrange
+        │     │     └─→ (출력) 작업별 배치 결과(results: assignedBy, assignmentStatus, startAt/endAt)
         │     └─→ AI DB (개인화 파라미터 저장소)
+        │
         ├─→ Personalization Engine
-        │     ├─→ POST /ai/v1/personalizations/ingest (매주 일요일 22:00 트리거,  개인화 파라미터 생성/저장)
+        │     ├─→ POST /ai/v1/personalizations/ingest
+        │     │     └─→ (입력) Users + Schedule + ScheduleHistory(1주치)
+        │     │     └─→ (출력) 저장 결과(success/message)
         │     └─→ AI DB (개인화 파라미터 저장소)
-        └─→ Weekly Report Engine
-              ├─→ (매주 월요일 00:20 트리거) Backend → AI Server
-              │     └─→ POST /ai/v2/reports/weekly (주간 레포트 생성 요청: baseTime, reportId, userId)
-              ├─→ AI DB (개인화/히스토리 기반 레포트 생성에 필요한 누적 데이터 조회)
-              └─→ Backend (레포트 반환: reportId, content(VARCHAR(3000)), sendAt(ISO 8601))
-                    └─→ Chat DB/Conversation Store
-                          └─→ 주간 레포트를 '챗봇 대화 시작점(seed)'으로 저장(사용자 질문 진입점)
-
-
+        │
+        ├─→ Weekly Report Engine
+        │     ├─→ (정기 트리거: 매주 월요일 00:20) Backend → AI Server
+        │     │     └─→ POST /ai/v2/reports/weekly (baseTime, reportId, userId)
+        │     ├─→ AI DB (누적 데이터 조회: 개인화/히스토리/성과)
+        │     └─→ Backend (레포트 반환: reportId, content(VARCHAR(3000)), sendAt(ISO 8601))
+        │           └─→ Chat DB / Conversation Store
+        │                 └─→ 주간 레포트를 seed 메시지로 저장(사용자 질문 진입점)
+        │
+        └─→ Chat Respond Engine (LLM)
+              ├─→ POST /ai/v2/chat/respond (응답 생성 시작/접수)
+              │     ├─→ Backend가 Redis에서 sessionKey 기반 대화 이력(messages[]) 구성
+              │     ├─→ Backend가 이번 응답의 messageId를 발급하여 요청에 포함
+              │     └─→ AI는 messages[]를 바탕으로 MARKDOWN 응답 생성을 시작(Stateless)
+              │
+              ├─→ GET /ai/v2/chat/respond/{messageId}/stream (SSE 스트리밍)
+              │     ├─→ event:start  → 생성 시작 알림(messageId/status)
+              │     ├─→ event:chunk  → MARKDOWN delta를 chunk 단위로 전송(sequence 증가)
+              │     └─→ event:complete/error → 완료/실패 이벤트 전송 후 종료
+              │
+              └─→ DELETE /ai/v2/chat/respond/{messageId}/stream (응답 생성 취소)
+                    └─→ 생성 중 세션 중단(이미 종료된 세션이면 409 또는 멱등 처리)
 ```
 
 ## III-2. API별 역할 및 책임
@@ -1059,9 +1493,214 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
   - 사용자는 챗봇 화면에서 “이번 주 레포트”를 첫 메시지로 확인하고, 후속 대화 진행
 
 
-
-### 4) 
+### 4-1) Chat Respond API (POST /ai/v2/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
+
+#### 주요 기능
+Backend가 세션 대화 이력(messages[]) 과 이번 AI 응답의 messageId(BIGINT) 를 포함해 요청하면,  
+AI 서버는 이를 입력으로 LLM 응답 생성을 시작하고, 즉시 접수 ACK 를 반환한다.  
+실제 응답 본문은 SSE 스트림(GET /ai/v2/chat/respond/{messageId}/stream) 을 통해 MARKDOWN(TEXT) 로 chunk 단위 전송된다.  
+
+#### 핵심 역할
+- 대화 이력 기반 응답 생성
+    - Backend가 Redis(sessionKey)에서 구성한 messages[]를 기반으로 문맥을 유지한 답변 생성
+    - 마지막 메시지는 반드시 senderType=USER (최신 사용자 발화)
+- 생성 세션 식별자(messageId) 기반 스트리밍 연동
+    - messageId는 “이번 응답 생성 세션”의 유일 키이며, 이후 스트림 구독/취소에 사용
+    - POST는 “생성 시작 트리거”이며, 본문 전달은 스트림에서 수행
+- 출력 제약 강제(계약)
+    - AI가 생성하는 응답은 항상
+        - senderType = AI
+        - messageType = TEXT (MARKDOWN)
+    - 사용자 입력은 TEXT/FILE 가능하나, AI 출력은 TEXT만 허용
+- Stateless 원칙 유지
+    - AI 서버는 Redis/DB에 대화 이력 저장을 수행하지 않음
+    - 세션 유지/대화 로그 영구 저장은 Backend 책임으로 분리
+
+#### 입력 데이터 (Backend → AI API)
+- path / header
+    - (서비스 정책) Authorization: Bearer {accessToken} 등
+- Request Body
+    - messageId(BIGINT)
+        - 이번 AI 응답의 식별자(= stream 구독 키)
+        - Backend가 사전에 발급(예: DB 시퀀스/ID 생성기)
+    - messages[]
+        - 대화 이력 배열(최근 N턴)
+        - 각 원소: messageId, senderType(USER/AI), messageType(TEXT/FILE), content
+        - 규칙:
+            - 마지막은 USER
+            - AI 메시지는 TEXT만(= MARKDOWN)
+
+> FILE 입력 처리 정책(권장)
+> - messageType=FILE의 경우, AI가 이해 가능하도록 content에 파일 요약/추출 텍스트/메타 설명을 포함해 전달\
+> - “파일 바이너리” 자체는 이 API로 전달하지 않는 것을 전제로 한다.
+
+#### 출력 데이터 (AI API → Backend)
+- 즉시 응답(ACK)
+    - success, processTime
+    - data.messageId (요청의 messageId를 그대로 반환)
+- 실제 본문 응답
+    - GET /ai/v2/chat/respond/{messageId}/stream에서
+    - start/chunk/complete/error 이벤트로 전달(별도 명세)
+
+#### 데이터 흐름
+1. Frontend → Backend
+    - 사용자가 메시지 입력(TEXT/FILE)
+2. Backend → Redis(Session Store)
+    - sessionKey 기준 최근 N턴 로드
+    - 새 USER 메시지 append (필요 시 trim/TTL 갱신)
+3. Backend (messageId 발급)
+    - 이번 AI 응답 메시지의 messageId 생성(구독 키)
+4. Backend → AI API Server
+    - POST /ai/v2/chat/respond 호출
+    - messageId + messages[](최신 USER 발화 포함) 전달
+5. AI API 내부 처리
+    - 요청 검증(마지막 USER, AI는 TEXT만 등)
+    - LLM 응답 생성 시작(스트리밍 준비)
+6. AI API → Backend
+    - POST는 즉시 ACK 반환(messageId)
+7. Backend → AI API (구독)
+    - GET /ai/v2/chat/respond/{messageId}/stream SSE 연결
+    - chunk 수신 및 누적
+
+8. Backend 저장
+    - 누적된 최종 MARKDOWN 응답을
+        - Redis(sessionKey)에 AI 메시지 append
+        - Conversation Store에 영구 저장(대화 로그)
+
+9. Backend → Frontend
+    - 프론트에는 SSE(또는 Backend 중계 SSE/WebSocket)로 토큰/chunk를 실시간 렌더링하거나,
+    - Backend에서 chunk를 중계하지 않는 구조면 Frontend가 Backend 스트림을 구독하도록 구성
+
+
+### 4-2) Chat Stream API (GET /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+#### 주요 기능
+POST /ai/v2/chat/respond로 시작된 응답 생성 세션(messageId) 에 대해,  
+Backend가 SSE(Server-Sent Events) 로 구독하면 AI 서버가 MARKDOWN(TEXT) 응답을 chunk 단위로 스트리밍한다.  
+Backend는 chunk를 누적하여 최종 응답을 구성하고, Redis/Conversation Store에 저장한 뒤 Frontend로 실시간 전달(또는 중계)한다.  
+
+#### 핵심 역할
+- 실시간 스트리밍 전송(Chunk 단위)
+    - LLM이 생성하는 텍스트를 event: chunk 형태로 순차 전송
+    - sequence는 1부터 증가하여 재조합/누락 검증에 사용 가능
+- 스트리밍 세션 상태 전이 제공
+    - start → chunk* → complete (정상 종료)
+    - 또는 start → error (실패 종료)
+    - (선택) 취소 시 CANCELED 상태로 종료 이벤트를 내보내거나, 단순 종료 처리
+- 출력 규칙 강제(계약)
+    - 스트림에서 전달되는 메시지는 항상
+        - senderType = AI
+        - messageType = TEXT (MARKDOWN)
+    - 사용자 입력(TEXT/FILE)은 스트림에서 직접 전달하지 않음(Backend가 이미 보유)
+- Stateless + “전송 전용” 엔진
+    - AI 서버는 생성 결과를 DB/Redis에 저장하지 않고 전송만 책임
+    - 생성 결과 저장, 재시도 정책, 대화 이력 유지, UI 중계는 Backend 책임
+
+#### 입력 데이터 (Backend → AI API)
+- Path Parameter
+    - messageId (BIGINT)
+        - 구독할 생성 세션 식별자(POST에서 발급/전달된 값)
+- Headers
+    - (서비스 정책) Authorization: Bearer {accessToken} 등
+    - SSE 표준 헤더(권장):
+        - Accept: text/event-stream
+        - Cache-Control: no-cache
+        - Connection: keep-alive
+
+#### 출력 데이터 (AI API → Backend)
+- SSE 이벤트 스트림
+    - event: start
+        - 생성 시작 알림(세션 상태: GENERATING)
+    - event: chunk
+        - delta(MARKDOWN 텍스트 조각) + sequence
+    - event: complete
+        - 완료 상태(COMPLETED) + (선택) 최종 content
+    - event: error
+        - 실패 상태(FAILED) + errorCode/message
+
+#### 데이터 흐름
+1. Backend
+    - POST로 응답 생성을 시작한 뒤(ACK 수신), 즉시 stream 구독 준비
+2. Backend → AI API
+    - GET /ai/v2/chat/respond/{messageId}/stream 연결(SSE)
+3. AI API
+    - event:start 송신 (messageId, status=GENERATING)
+4. AI API → Backend
+    - 생성 토큰/문장 단위로 event:chunk 반복 전송
+    - sequence 증가, delta는 MARKDOWN 조각
+5. 종료
+    - 정상: event:complete 송신 후 연결 종료
+    - 실패: event:error 송신 후 연결 종료
+6. Backend 후처리
+    - chunk 누적하여 최종 MARKDOWN content 구성
+    - Redis(sessionKey)에 AI 메시지 append(세션 유지)
+    - Conversation Store에 영구 저장(대화 로그)
+    - Frontend에 실시간 렌더링(Backend 중계 SSE/WebSocket 등) 또는 완료 후 응답
+
+
+### 4-3) Chat Stream Cancel API (DELETE /ai/v2/chat/respond/{messageId}/stream)
+### **↑** [목차로 돌아가기](#목차)
+
+#### 주요 기능
+진행 중인 SSE 응답 생성 세션(messageId) 을 사용자 요청/Backend 정책에 따라 즉시 취소한다.  
+취소가 성공하면 AI 서버는 해당 세션의 LLM 생성 작업을 중단하고, 스트림 구독 중인 연결을 종료(또는 CANCELED 이벤트로 마무리)한다.
+
+#### 핵심 역할
+- 응답 생성 중단(Compute 절감)
+    - 생성 중인 LLM inference를 중단하여 불필요한 토큰 생성 비용/리소스 점유를 해소
+    - 이미 생성된 chunk가 일부 존재하더라도 “이후 생성”을 멈추는 것이 목적
+- 세션 상태 전이(CANCELED)
+    - 취소 성공 시 세션 상태를 CANCELED로 전환(서버 내부 상태)
+    - 스트림이 열려 있다면
+        - event: complete와 구분되는 event: complete(status=CANCELED) 또는 별도 event: canceled 이벤트로 통일
+            - 정상 종료: event: complete + status=COMPLETED
+            - 취소 종료: event: complete + status=CANCELED
+            - 실패 종료: event: error + status=FAILED 
+- Stateless 원칙 유지
+    - AI 서버는 “취소/중단”만 담당
+    - 취소 후 사용자 화면 처리(“응답 생성이 취소되었습니다”), 저장 정책(부분 응답 저장 여부)은 Backend 책임
+
+#### 입력 데이터 (Backend → AI API)
+- Path Parameter
+  - messageId (BIGINT) : 취소할 생성 세션 식별자
+- Headers
+    - (서비스 정책) Authorization: Bearer {accessToken} 등
+
+#### 출력 데이터 (AI API → Backend)
+- 성공(권장)
+    - 204 No Content
+    - 의미: “취소 요청을 수락했고, 더 이상 생성하지 않음”
+- 실패 케이스(요약)
+    - 404 Not Found : messageId 세션 없음(이미 만료/존재하지 않음)
+    - 409 Conflict : 이미 종료(COMPLETED/FAILED/CANCELED)된 세션에 대한 취소 시도
+    - 401/403 : 인증/권한 문제
+    - 500 : 내부 오류(취소 처리 실패)
+
+#### 데이터 흐름
+1. Frontend → Backend
+    - 사용자가 “생성 중지” 버튼 클릭 또는 화면 이탈/새 요청 등으로 취소 트리거 발생
+2. Backend
+    - 취소 대상 messageId 확인
+    - 동일 세션에 대한 중복 취소 방지(락/상태 체크)
+3. Backend → AI API
+    - DELETE /ai/v2/chat/respond/{messageId}/stream 호출
+4. AI API 내부 처리
+    - 해당 messageId 생성 작업 존재 여부 확인
+    - 진행 중이면 생성 루프/LLM 호출 중단
+    - 세션 상태를 CANCELED로 마킹
+    - (스트림 연결이 살아 있으면) 종료 이벤트 송신 후 연결 종료
+5. AI API → Backend
+    - 204 No Content 반환
+6. Backend 후처리
+    - Redis(sessionKey)에는 부분 응답을 저장하지 않고 폐기
+    - Conversation Store 저장 여부도 동일 정책으로 결정
+    - Frontend에 “취소됨” 상태 반영
+
+
+
+
 
 
 
@@ -1802,54 +2441,448 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 
 ```
 
-## IV-4. 엔드포인트 : 
+## IV-4-1. 엔드포인트 : POST /ai/v2/chat/respond
 
-### 1) Request Body:
+### 1) Chat Respond Request Body:
 ### **↑** [목차로 돌아가기](#목차)
 ```json
+{
+  "messageId": "integer",  //  messageId: 이번 요청으로 생성될 AI 응답 메시지의 식별자 (stream 구독 키)
+  "messages": [  // messages[]: Redis(sessionKey) 기반으로 Backend가 구성한 최근 대화 이력
+                 // 마지막 원소는 반드시 senderType=USER
+                 // senderType=AI 인 메시지는 messageType=TEXT만 허용(= MARKDOWN)
+    {
+      "messageId": "integer",
+      "senderType": "USER | AI",
+      "messageType": "TEXT | FILE",
+      "content": "string"
+    }
+  ]
+}
+
 ```
 
-### 2) Request 예시: 
+### 2) Chat Respond Request 예시: 
 ### **↑** [목차로 돌아가기](#목차)
 ```json
-```
-
-### 3) Response Body (200 OK):
-### **↑** [목차로 돌아가기](#목차)
-```json
-```
-
-### 4) Response (200 OK) 예시: 
-### **↑** [목차로 돌아가기](#목차)
-```json
-```
-
-### 5) Response (400 Bad Request): 
-### **↑** [목차로 돌아가기](#목차)
-```json
-```
-### 6) Response (409 Conflict) 
-### **↑** [목차로 돌아가기](#목차)
-```json
-```
-
-### 7) Response (422 Unprocessable Entity)
-### **↑** [목차로 돌아가기](#목차)
-```json
-```
-
-### 8) Response (500 Internal Server Error) 
-### **↑** [목차로 돌아가기](#목차)
-```json
-```
-
-### 9) Response (503 Service Unavailable) 
-### **↑** [목차로 돌아가기](#목차)
-```json
+{
+  "messageId": 101,
+  "messages": [
+    {
+      "messageId": 180,
+      "senderType": "AI",
+      "messageType": "TEXT",
+      "content": "이번 주는 중반에 쉬어가고, 다시 올라온 한 주였네요!"
+    },
+    {
+      "messageId": 181,
+      "senderType": "USER",
+      "messageType": "TEXT",
+      "content": "다음주에 뭐부터 하면 좋을까?"
+    }
+  ]
+}
 ```
 
 
+### 3) Chat Respond Response Body (200 OK):
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": "boolean",
+  "processTime": "number",
 
+  "data": {
+    "messageId": "integer" // 스트림 구독 키(요청의 messageId와 동일)
+  }
+}
+
+```
+
+### 4) Chat Respond Response (200 OK) 예시: 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": true,
+  "processTime": 0.02,
+  "data": {
+    "messageId": 101
+  }
+}
+```
+
+### 5) Chat Respond Response (400 Bad Request): 
+### **↑** [목차로 돌아가기](#목차)
+- JSON 구조 오류 / 필수 필드 누락 / messages 비어있음 등
+
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_RESPOND_BAD_REQUEST",
+  "message": "요청 형식이 올바르지 않습니다.",
+  "details": [
+    {
+      "field": "messages",
+      "reason": "messages는 1개 이상이어야 합니다."
+    }
+  ],
+  "traceId": "6b6c1f5b-9d72-4c18-9f3c-2b2c4c4a0f10"
+}
+
+```
+### 6) Chat Respond Response (409 Conflict) 
+### **↑** [목차로 돌아가기](#목차)
+- 동일 messageId로 이미 생성이 진행 중이거나(중복 세션), 이미 완료된 세션을 재사용 시도하는 경우
+
+```json
+{
+  "success": false,
+  "processTime": 0.02,
+  "errorCode": "CHAT_RESPOND_CONFLICT",
+  "message": "이미 응답 생성이 진행 중입니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "동일 messageId에 대한 스트리밍 세션이 이미 존재합니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "2a9c8d7a-8b99-4df8-9a2c-6a4f8f5d9c31"
+}
+
+```
+
+### 7) Chat Respond Response (422 Unprocessable Entity)
+### **↑** [목차로 돌아가기](#목차)
+- 스키마 검증 실패 / Enum 불일치 / 정책 위반(마지막 메시지가 USER가 아님, AI가 FILE을 보내는 이력 포함 등)
+
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_RESPOND_VALIDATION_ERROR",
+  "message": "입력 값 검증에 실패했습니다.",
+  "details": [
+    {
+      "field": "messages[-1].senderType",
+      "reason": "messages의 마지막 메시지는 senderType=USER여야 합니다.",
+      "received": "AI"
+    },
+    {
+      "field": "messages[0].messageType",
+      "reason": "senderType=AI 인 경우 messageType은 TEXT만 허용됩니다.",
+      "received": "FILE"
+    }
+  ],
+  "traceId": "f1c2d3e4-1111-4a4a-9d9d-123456789abc"
+}
+
+```
+
+### 8) Chat Respond Response (500 Internal Server Error) 
+### **↑** [목차로 돌아가기](#목차)
+- LLM 호출/내부 파이프라인 오류 등
+
+```json
+{
+  "success": false,
+  "processTime": 0.12,
+  "errorCode": "CHAT_RESPOND_INTERNAL_SERVER_ERROR",
+  "message": "서버 처리 중 오류가 발생했습니다.",
+  "details": [],
+  "traceId": "b0c0b7a0-22a3-4f01-9f86-2ef35c2f6f0a"
+}
+```
+
+### 9) Chat Respond Response (503 Service Unavailable) 
+### **↑** [목차로 돌아가기](#목차)
+- LLM/모델 서버 장애 또는 타임아웃, 의존성 장애 등
+```json
+{
+  "success": false,
+  "processTime": 3.00,
+  "errorCode": "CHAT_RESPOND_SERVICE_UNAVAILABLE",
+  "message": "현재 챗봇 서비스를 사용할 수 없습니다. 잠시 후 다시 시도해주세요.",
+  "details": [
+    {
+      "field": "dependency",
+      "reason": "LLM inference timeout"
+    }
+  ],
+  "traceId": "7c62b0c6-6f4d-4b1e-b5b8-1c3f2d6e7a10"
+}
+```
+
+## IV-4-2. 엔드포인트 : GET /ai/v2/chat/respond/{messageId}/stream
+### **↑** [목차로 돌아가기](#목차)
+
+### 1) Chat Stream Request Body:
+### **↑** [목차로 돌아가기](#목차)
+- Path
+    - messageId: Long(BIGINT) — 스트림 구독 키(= AI 응답 메시지 ID)
+- Headers (권장/일반)
+    - Accept: text/event-stream
+
+### 2) Chat Stream Request 예시: 
+### **↑** [목차로 돌아가기](#목차)
+```bash
+GET /ai/v2/chat/respond/101/stream
+Accept: text/event-stream
+```
+
+### 3) Chat Stream Response Body (200 OK):
+### **↑** [목차로 돌아가기](#목차)
+- Content-Type: text/event-stream; charset=utf-8
+- 각 이벤트는 아래 형식으로 전송된다.
+    - event: <event_name>
+    - data: <JSON payload>
+
+### 4-1) Chat Stream Response (200 OK) 예시 — 정상 생성(COMPLETED): 
+### **↑** [목차로 돌아가기](#목차)
+```text
+event: start
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"GENERATING"}
+
+event: chunk
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","delta":"다음 주는 ","sequence":1}
+
+event: chunk
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","delta":"저녁 몰입 시간대에 ","sequence":2}
+
+event: chunk
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","delta":"중요한 FLEX 작업부터 배치해보세요.\n\n- 1) 과제\n- 2) 회의 정리\n","sequence":3}
+
+event: complete
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETED"}
+```
+### 4-2) Chat Stream Response (200 OK) 예시 — 취소 종료(CANCELED): 
+```text
+event: start
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"GENERATING"}
+
+event: chunk
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","delta":"좋아요. ","sequence":1}
+
+event: chunk
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","delta":"다음 주 우선순위는 ","sequence":2}
+
+event: complete
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"CANCELED"}
+```
+
+### 4-3) Chat Stream Response (200 OK) 예시 — 실패 종료(FAILED): 
+```text
+event: start
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"GENERATING"}
+
+event: error
+data: {"messageId":101,"status":"FAILED","errorCode":"CHAT_STREAM_INTERNAL_ERROR","message":"응답 생성 중 오류가 발생했습니다."}
+```
+
+### 5) Chat Stream Response (401 Unauthorized): 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_STREAM_UNAUTHORIZED",
+  "message": "유효하지 않은 토큰입니다.",
+  "details": [],
+  "traceId": "a2b3c4d5-6e7f-4011-9a2b-3c4d5e6f7081"
+}
+```
+
+### 6) Chat Stream Response (403 Forbidden) 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_STREAM_FORBIDDEN",
+  "message": "해당 메시지 스트림에 접근할 권한이 없습니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "요청 사용자가 소유한 세션이 아닙니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "b83a3f2c-2d1e-4a1c-9db1-1b2c3d4e5f60"
+}
+```
+
+### 7) Chat Stream Response (404 Not Found)
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.02,
+  "errorCode": "CHAT_STREAM_MESSAGE_NOT_FOUND",
+  "message": "해당 messageId의 스트림 세션을 찾을 수 없습니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "존재하지 않거나 만료된 세션입니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "f3a1a4b2-0b2e-4b6f-9e1c-8b9f2e4c1a10"
+}
+```
+
+### 8) Chat Stream Response (409 Conflict) 
+### **↑** [목차로 돌아가기](#목차)
+- 이미 종료된 스트림(예: COMPLETED/FAILED/CANCELED) 재구독 시도, 또는 이미 다른 연결이 점유 중인 정책일 때
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_STREAM_CONFLICT",
+  "message": "이미 종료되었거나 구독이 불가능한 스트림입니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "stream 상태가 종료(COMPLETED/FAILED/CANCELED)입니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "3d7c7c3a-2f2b-4a57-9e08-4a0d9a2d3c9f"
+}
+```
+
+### 9) Chat Stream Response (500 Internal Server Error) 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.10,
+  "errorCode": "CHAT_STREAM_INTERNAL_SERVER_ERROR",
+  "message": "일시적으로 접속이 원활하지 않습니다. 서버 팀에 문의 부탁드립니다.",
+  "details": [],
+  "traceId": "b0c0b7a0-22a3-4f01-9f86-2ef35c2f6f0a"
+}
+```
+
+## IV-4-3. 엔드포인트 : DELETE /ai/v2/chat/respond/{messageId}/stream
+### **↑** [목차로 돌아가기](#목차)
+
+### 1) Chat Stream Cancel Request Body:
+### **↑** [목차로 돌아가기](#목차)
+- Path
+    - messageId: Long(BIGINT) — 취소 대상 스트림 세션 키
+- Headers (일반)
+    - (필요 시) Authorization: Bearer {accessToken} 등
+
+### 2) Chat Stream Cancel Request 예시: 
+### **↑** [목차로 돌아가기](#목차)
+```bash
+DELETE /ai/v2/chat/respond/101/stream
+```
+
+### 3) Chat Stream Cancel Response (204 No Content) — 성공:
+### **↑** [목차로 돌아가기](#목차)
+- 취소 성공 시 바디 없음
+```css
+HTTP/1.1 204 No Content
+```
+
+#### 런타임 동작
+- 만약 해당 messageId로 열린 SSE 스트림이 존재하면,
+- 서버는 스트림 쪽으로 아래 종료 이벤트를 전송한 뒤 연결을 종료한다.
+
+```text
+event: complete
+data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"CANCELED"}
+```
+
+### 4) Chat Stream Cancel Response (401 Unauthorized): 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_CANCEL_UNAUTHORIZED",
+  "message": "유효하지 않은 토큰입니다.",
+  "details": [],
+  "traceId": "a2b3c4d5-6e7f-4011-9a2b-3c4d5e6f7081"
+}
+```
+
+### 5) Chat Stream Cancel Response (403 Forbidden) 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_CANCEL_FORBIDDEN",
+  "message": "해당 스트림을 취소할 권한이 없습니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "요청 사용자가 소유한 세션이 아닙니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "b83a3f2c-2d1e-4a1c-9db1-1b2c3d4e5f60"
+}
+```
+
+### 6) Chat Stream Cancel Response (404 Not Found)
+### **↑** [목차로 돌아가기](#목차)
+- 존재하지 않거나 만료된 messageId, 혹은 세션 정보를 찾을 수 없는 경우
+
+```json
+{
+  "success": false,
+  "processTime": 0.02,
+  "errorCode": "CHAT_CANCEL_MESSAGE_NOT_FOUND",
+  "message": "취소할 messageId 세션을 찾을 수 없습니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "존재하지 않거나 만료된 세션입니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "f3a1a4b2-0b2e-4b6a-9e1c-8b9f2e4c1a10"
+}
+```
+
+### 7) Chat Stream Cancel Response (409 Conflict) 
+### **↑** [목차로 돌아가기](#목차)
+- 이미 종료된 세션(COMPLETED/FAILED/CANCELED)에 대해 취소를 시도하는 경우
+- 또는 “이미 취소 처리 중” 같은 중복 취소 방지 정책에 걸린 경우
+
+```json
+{
+  "success": false,
+  "processTime": 0.01,
+  "errorCode": "CHAT_CANCEL_CONFLICT",
+  "message": "이미 종료된 응답 생성입니다.",
+  "details": [
+    {
+      "field": "messageId",
+      "reason": "stream 상태가 종료(COMPLETED/FAILED/CANCELED)입니다.",
+      "received": 101
+    }
+  ],
+  "traceId": "3d7c7c3a-2f2b-4a57-9e08-4a0d9a2d3c9f"
+}
+```
+
+### 8) Chat Stream Cancel Response (500 Internal Server Error) 
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": false,
+  "processTime": 0.10,
+  "errorCode": "CHAT_CANCEL_INTERNAL_SERVER_ERROR",
+  "message": "서버 처리 중 오류가 발생했습니다.",
+  "details": [],
+  "traceId": "b0c0b7a0-22a3-4f01-9f86-2ef35c2f6f0a"
+}
+```
 
 
 ## IV-5. API별 Status Code 리스트
@@ -1862,7 +2895,9 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 | POST | /ai/v1/planners | PLANNER_GENERATE |
 | POST | /ai/v1/personalizations/ingest | PERSONALIZATION_INGEST |
 | POST | /ai/v2/reports/weekly | WEEKLY_REPORT |
-
+| POST | /ai/v2/chat/respond | CHAT_RESPOND |
+| GET	| /ai/v2/chat/respond/{messageId}/stream | CHAT_STREAM |
+| DELETE | /ai/v2/chat/respond/{messageId}/stream |	CHAT_CANCEL |
 
 ### 2) PLANNER_GENERATE의 Status Code
 ### **↑** [목차로 돌아가기](#목차)
@@ -1900,7 +2935,38 @@ AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터
 | 500         | WEEKLY_REPORT_INTERNAL_SERVER_ERROR | 레포트 생성(LLM/로직) 중 서버 내부 오류                                      |
 | 503         | WEEKLY_REPORT_SERVICE_UNAVAILABLE   | AI DB/LLM 등 의존성 장애 또는 타임아웃으로 서비스 이용 불가                         |
 
+### 5) CHAT_RESPOND의 Status Code
+### **↑** [목차로 돌아가기](#목차)
+| Status Code | Message                            | Description                                           |
+| ----------- | ---------------------------------- | ----------------------------------------------------- |
+| 200         | CHAT_RESPOND_SUCCESS               | 요청 성공 (응답 생성 세션 접수 및 messageId 반환)                    |
+| 400         | CHAT_RESPOND_BAD_REQUEST           | 잘못된 요청 형식(필수 필드 누락, JSON 구조 오류 등)                     |
+| 422         | CHAT_RESPOND_VALIDATION_ERROR      | 입력 값 검증 실패(BIGINT 범위 오류, messages 규칙 위반, enum 값 오류 등) |
+| 409         | CHAT_RESPOND_CONFLICT              | 동일 messageId에 대해 이미 생성 진행 중(중복 요청/아이템포턴시 충돌)          |
+| 500         | CHAT_RESPOND_INTERNAL_SERVER_ERROR | 서버 처리 중 오류 발생                                         |
+| 503         | CHAT_RESPOND_SERVICE_UNAVAILABLE   | LLM/의존성 장애 또는 타임아웃으로 서비스 이용 불가                        |
 
+### 6) CHAT_STREAM의 Status Code
+### **↑** [목차로 돌아가기](#목차)
+| Status Code | Message                           | Description                                       |
+| ----------- | --------------------------------- | ------------------------------------------------- |
+| 200         | CHAT_STREAM_SUCCESS               | SSE 스트림 연결 성공(start/chunk/complete/error 이벤트로 응답) |
+| 401         | CHAT_STREAM_UNAUTHORIZED          | 인증 실패(유효하지 않은 토큰 등)                               |
+| 403         | CHAT_STREAM_FORBIDDEN             | 권한 없음(해당 messageId 스트림 접근 불가)                     |
+| 404         | CHAT_STREAM_MESSAGE_NOT_FOUND     | messageId 스트림 세션을 찾을 수 없음(없음/만료)                  |
+| 409         | CHAT_STREAM_CONFLICT              | 스트림 재구독 불가(이미 종료됨 또는 정책상 동시 구독 불가 등)              |
+| 500         | CHAT_STREAM_INTERNAL_SERVER_ERROR | 서버 처리 중 오류 발생                                     |
+
+### 7) CHAT_CANCEL의 Status Code
+### **↑** [목차로 돌아가기](#목차)
+| Status Code | Message                           | Description                                         |
+| ----------- | --------------------------------- | --------------------------------------------------- |
+| 204         | CHAT_CANCEL_NO_CONTENT            | 취소 성공(세션 상태 CANCELED로 전환, 응답 바디 없음)                 |
+| 401         | CHAT_CANCEL_UNAUTHORIZED          | 인증 실패(유효하지 않은 토큰 등)                                 |
+| 403         | CHAT_CANCEL_FORBIDDEN             | 권한 없음(해당 messageId 취소 불가)                           |
+| 404         | CHAT_CANCEL_MESSAGE_NOT_FOUND     | 취소 대상 세션을 찾을 수 없음(없음/만료)                            |
+| 409         | CHAT_CANCEL_CONFLICT              | 이미 종료된 세션(COMPLETED/FAILED/CANCELED) 또는 중복 취소 요청 충돌 |
+| 500         | CHAT_CANCEL_INTERNAL_SERVER_ERROR | 서버 처리 중 오류 발생                                       |
 
 # 부록. 서비스 관점의 필요성
 ### **↑** [목차로 돌아가기](#목차)
