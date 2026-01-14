@@ -3,7 +3,7 @@
 > 수정 이력  
 > - 26.01.10 서버별 책임 및 기능 작성, 다이어그램 생성
 > - 26.01.11 각 다이어그램 설명 작성  
-> - 26.01.14 서버 아키텍처 플로우 다이어그램 수정
+> - 26.01.14 서버 아키텍처 플로우, AI 프래너 생성 서버 다이어그램 수정
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 
@@ -12,7 +12,7 @@
 # 목차
 > I. [서버별 책임 및 기능](#I-서버별-책임-및-기능)  
 > II. [서버 아키텍처 플로우 다이어그램](#II-서버-아키텍처-플로우-다이어그램)  
-> &nbsp;&nbsp;&nbsp;&nbsp;II-1. [AI 플래서 생성 서버 다이어그램](#II-1-AI-플래너-생성-서버-다이어그램)  
+> &nbsp;&nbsp;&nbsp;&nbsp;II-1. [AI 플래너 생성 서버 다이어그램](#II-1-AI-플래너-생성-서버-다이어그램)  
 > &nbsp;&nbsp;&nbsp;&nbsp;II-2. [개인화 AI 서버 다이어그램](#II-2-개인화-AI-서버-다이어그램)  
 > &nbsp;&nbsp;&nbsp;&nbsp;II-3. [주간 레포트 작성 서버 다이어그램](#II-3-주간-레포트-작성-서버-다이어그램)  
 > &nbsp;&nbsp;&nbsp;&nbsp;II-4. [챗봇 서버 다이어그램](#II-4-챗봇-서버-다이어그램)  
@@ -115,34 +115,11 @@ flowchart TD
 
 ## II-1. AI 플래너 생성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-```mermaid
-flowchart TD
-    %% ===== 테마 및 스타일 설정 =====
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
-    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
-    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
 
-    BE["백엔드 서버"]:::backend
+<img width="600" height="800" alt="image" src="https://github.com/user-attachments/assets/42e7d9cd-6195-47f7-bfd7-c0915c06367d" />
 
-    subgraph AI_SERVICES ["AI 서버"]
-        direction TB
-        A["AI 플래너 생성 서버"]:::server
-    end
 
-    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
-        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
-    end
 
-    %% ===== 1. AI 플래너 생성 =====
-    BE ==>|"1) 사용자 프로필 & <span style='color:#51ff2e'>Todo list</span> 전달"| A
-    SQL -.->|"2) 개인화 AI 파라미터 조회"| A
-    A ==>|"3) <span style='color:#ff0000'>생성된 Task</span> 플래너에 전달"| BE
-    A -->|"4) 개인화용 Task 데이터 저장"| SQL  
-
-    linkStyle 1,3 stroke:#00d4ff,stroke-width:2px;
-```
 
 ### 1) 사용자 프로필 & Todo list 전달
 플래너 생성을 위해 백엔드 서버로부터 API를 통해 필요한 정보를 받는다.
