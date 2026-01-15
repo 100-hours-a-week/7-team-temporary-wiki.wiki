@@ -12,10 +12,9 @@
     - V2로 1000명 증가(10%), V3는 3300명 증가(30%)로 총 예상 MAU는 14,300명이다
 
 # 1. V1
+<img width="720" height="477" alt="image" src="https://github.com/user-attachments/assets/839cbe32-32d8-4f43-92b4-f4fed9d9b390" />
 
 ## 1.1. 특징
-<img width="580" height="382" alt="image" src="https://github.com/user-attachments/assets/3ece2247-d2c3-441d-9b8c-8ad596beca81" />
-
 ### 1.1.1. V1의 중요요소
 
 Molip 서비스의 가장 중요한 기능은 AI Task Manager이다.
