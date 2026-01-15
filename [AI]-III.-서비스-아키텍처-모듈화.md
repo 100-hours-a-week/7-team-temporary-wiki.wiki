@@ -118,10 +118,6 @@ flowchart TD
 
 <img width="600" height="800" alt="image" src="https://github.com/user-attachments/assets/979d5f85-708e-4265-b647-7380e6c47737" />
 
-
-
-
-
 ### 1) 사용자 프로필 & Todo list 전달
 플래너 생성을 위해 백엔드 서버로부터 API를 통해 필요한 정보를 받는다.
 
@@ -163,41 +159,8 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-2. 개인화 AI 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-```mermaid
-flowchart TD
-    %% ===== 테마 및 스타일 설정 =====
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
-    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
-    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 28 53" src="https://github.com/user-attachments/assets/34ba741c-9112-44de-bb46-fc65204a7b42" />
 
-    BE["백엔드 서버"]:::backend
-
-    subgraph AI_SERVICES ["AI 서버"]
-        direction TB
-        B["개인화 AI 서버
-<br>
-7) 사용자 패턴 추출"]:::server
-    end
-
-    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
-        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
-        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
-    end
-
-    %% ===== 2. 개인화 AI (Index 3, 4, 5) =====
-    BE ==>|"5) 완료된 플래너 및 
-수정이력 데이터 조회"| B
-    B -->|"5-1) 완료된 플래너 및
-수정이력 데이터 저장
-8) 개인화 AI 파라미터 업데이트"| SQL
-    B -->|"5-2) 완료된 플래너 임베딩 데이터 저장"| VDB
-    SQL -->|"6) 플래너 스냅샷 및
-파라미터 조회"| B
-    linkStyle 1,3 stroke:#00d4ff,stroke-width:2px;
-    linkStyle 2 stroke:#fa1b5b,stroke-width:2px;
-```
 
 ### 5) 완료된 플래너 및 수정이력 데이터 조회
 사용자의 플래너 사용 이틀 뒤,  
@@ -225,38 +188,9 @@ flowchart TD
 
 ## II-3. 주간 레포트 작성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-```mermaid
-flowchart TD
-    %% ===== 테마 및 스타일 설정 =====
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
-    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
-    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
+<img width="600" height="665" alt="스크린샷 2026-01-15 오전 11 30 16" src="https://github.com/user-attachments/assets/278186ab-ade4-4823-a723-03b12b5814e3" />
 
-    BE["백엔드 서버"]:::backend
 
-    subgraph AI_SERVICES ["AI 서버"]
-        direction LR
-        C["주간 레포트 생성 서버"]:::server
-        LLM[[레포트 LLM 엔진]]:::opt
-    end
-
-    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
-        direction TB
-        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
-    end
-
-    %% ===== 3. 주간 레포트 작성 =====
-    BE ==>|"9) 레포트 작성 시그널
-12) 생성된 레포트 전달"| C
-    SQL -->|"10) 과거 플래너 데이터 조회"| C
-    C <-->|"11) 레포트 생성"| LLM
-
-    %% ===== 스타일 적용 (linkStyle) =====
-
-    linkStyle 1 stroke:#00d4ff,stroke-width:2px;
-```
 ### 9) 레포트 작성 시그널
 매주 월요일 0시 20분 전후로 각 사용자마다 주간 레포트를 작성하라는 시그널을 백엔드 서버로부터 API를 통해 받는다.
 
@@ -273,42 +207,7 @@ flowchart TD
 
 ## II-4. 챗봇 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-```mermaid
-flowchart TD
-    %% ===== 테마 및 스타일 설정 =====
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
-    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
-    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-
-    BE["백엔드 서버"]:::backend
-
-    subgraph AI_SERVICES ["AI 서버"]
-        direction LR
-        D["챗봇 서버"]:::server
-        Q[["쿼리 판단 모듈"]]:::opt
-    end
-
-    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
-        direction TB
-        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
-        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
-    end
-
-    %% ===== 4. 챗봇 =====
-    BE <==>|"13) 대화 내역 로드 및 사용자의 입력
-18) 챗봇의 출력"| D
-    D <-.-> |"14) 쿼리 라우터의 판단 
-17) 문맥 검색 결과 데이터 전달"| Q
-    Q <-->|"15) 문맥 검색"| VDB
-    SQL <-->|"16) 문맥 검색 결과 조회"| Q
-
-    %% ===== 스타일 적용 (linkStyle) =====
-
-    linkStyle 2 stroke:#fa1b5b,stroke-width:2px;
-    linkStyle 3 stroke:#00d4ff,stroke-width:2px;
-```
+<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 28 53" src="https://github.com/user-attachments/assets/4987a5be-a6c2-4e52-be2e-97176a3defa8" />
 
 ### 13) 대화 내역 로드 및 사용자의 입력
 과거의 대화 내역(주간 레포트, 사용자의 입력, 챗봇의 출력)을 백엔드로부터 불러와 챗봇을 가동한다.
