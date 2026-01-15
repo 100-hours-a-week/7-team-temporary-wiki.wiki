@@ -1,4 +1,9 @@
 <table>
+  <tr>
+    <td colspan="3" align="center">
+      <h2><a href="https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki">🏠 Home</a></h2>
+    </td>
+  </tr>
   <tr valign="top">
     <td width="33%">
       <h3>공통</h3>
@@ -31,7 +36,7 @@
         <li><a href="https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/git-commit-%ED%99%9C%EC%9A%A9%ED%95%B4-issue-close">git commit 활용해 issue close</a></li>
       </ul>
     </td>
-    <td width="33%">
+    <td width="34%">
       <h3>🖥️ 프론트엔드</h3>
       <ul>
         <li><a href="https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/Frontend-Wiki">Frontend Wiki</a></li>
