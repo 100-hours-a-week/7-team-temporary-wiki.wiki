@@ -914,9 +914,85 @@ private registry 선정이유
 # 7. 시스템 구성
 <img width="874" height="402" alt="image" src="https://github.com/user-attachments/assets/c5dc89f7-cdc6-4068-a535-040b8214d806" />
 
-## 7.1. VPC 구성
 
-## 7.2. 서브넷 구성
+## 7.1. 서브넷 구성
+
+### 7.1.1. Public Subnet(외부진입용)
+
+**구성요소**
+- ALB
+- Bastion Host
+
+**배치이유**
+
+ALB
+  - 인터넷 게이트웨이랑 연결되는 트래픽의 유일한 진입지점
+  - 내부 서비스에 대한 직접노출을 방지하기위함
+
+Bastion host
+- 운영/점검용 ssh접속 전용 인스턴스
+- private subnet에대한 관리 접근
+
+### 7.1.2. Application Private Subnet (서비스 실행 계층)
+
+**구성요소**
+- chat server (Spring)
+- webcam server (Spring)
+- task manager (Spring)
+- next.js server
+- AI server (fast api)
+
+**배치이유**
+- 실제 비지니스 로직이 실행되는 핵심영역
+- 외부 직접접근 차단
+- alb를 통해 트래픽 유입
+- 서비스 장애 발생시 외부로의 영향 최소화
+- 각각 인스턴스로 분리하여 자원폭주가 전체로 전파되는것을 방지
+
+### Data Private Subnet (데이터 보존 계층)
+
+**구성 요소**
+- RDS (Primary / Replica)
+- Redis
+- Message Queue
+
+**배치이유**
+- 이 서브넷은 상태를 가지는 컴포넌트의 전용영역
+- 애플리케이션 서버와 분리해 장애전파 차단
+- 데이터 유실 리스크 관리
+- 접근 주체를 애플리케이션 서버로 제한
+
+- rds는 트랜잭션 기반 데이터 저장 / multi-az replica로 구성
+- redis는 세션, 캐시, 임시상태 관리 / 빠른접근필요
+- mq는 비동기 작업처리 / ai task, 알림, 백그라운드 작업분리
+
+### 7.1.4. GCP Subnet
+
+**구성요소**
+- task manager (Spring)
+- next.js server
+- AI server (fast api)
+
+**배치이유**
+서비스 전체를 이중화하는 구조가 아니라,
+실패 비용이 큰 v1기능들만 선택적으로 이중화했다.
+v1컴포넌트만 aws와 gcp에 복제하여 가용성을 강화했다.
+
+### 7.1.5. 멀티클라우드 연결
+
+멀티클라우드 구성은 Active-Active 구조가 아니라,
+장애 발생 시에만 활성화되는 Active–Standby 기반 DR 설계이다.
+
+평상시에는 단일 클라우드에서 서비스를 운영하고,
+AWS 장애 발생 시 실패 비용이 큰 V1 기능만 GCP 클라우드에서 실행 가능하도록 구성하였다.
+
+- 평상시: AWS만 사용 / GCP는 대기 상태
+- 장애 시: AWS 사용 불가 / GCP에서 V1 기능만 실행
+- 장애가 끝나면: 다시 AWS로 복귀 가능
+
+
+
+
 
 # 8. 예상 퍼포먼스 
 
