@@ -159,7 +159,8 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-2. 개인화 AI 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 28 53" src="https://github.com/user-attachments/assets/34ba741c-9112-44de-bb46-fc65204a7b42" />
+<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 28 53" src="https://github.com/user-attachments/assets/fc92db3f-4657-4322-af8a-d07fb803d2d9" />
+
 
 
 ### 5) 완료된 플래너 및 수정이력 데이터 조회
