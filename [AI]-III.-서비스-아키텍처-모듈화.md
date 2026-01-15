@@ -115,7 +115,8 @@ flowchart TD
 
 ## II-1. AI 플래너 생성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 51 45" src="https://github.com/user-attachments/assets/f5a0cdd5-6ffa-4300-8301-725dc6b46043" />
+<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 52 56" src="https://github.com/user-attachments/assets/fa0dd8f3-326f-4337-b6d6-39fb3a7a6943" />
+
 
 
 
