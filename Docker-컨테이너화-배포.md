@@ -12,8 +12,7 @@
     - V2로 1000명 증가(10%), V3는 3300명 증가(30%)로 총 예상 MAU는 14,300명이다
 
 # 1. V1
-<img width="720" height="477" alt="image" src="https://github.com/user-attachments/assets/839cbe32-32d8-4f43-92b4-f4fed9d9b390" />
-
+<img width="780" height="518" alt="image" src="https://github.com/user-attachments/assets/909c9c34-3859-4dd9-8ded-6407a17187be" />
 ## 1.1. 특징
 ### 1.1.1. V1의 중요요소
 
