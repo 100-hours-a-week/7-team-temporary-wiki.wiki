@@ -215,7 +215,8 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-4. 챗봇 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="717" alt="스크린샷 2026-01-15 오전 11 30 39" src="https://github.com/user-attachments/assets/432b786d-e76e-4469-9ea9-78501b51cc84" />
+<img width="600" height="717" alt="스크린샷 2026-01-15 오후 1 45 56" src="https://github.com/user-attachments/assets/5c6d43f1-8f20-43fb-a8d1-8e93b7f51472" />
+
 
 
 ### 13) 대화 내역 로드 및 사용자의 입력
