@@ -160,11 +160,12 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-2. 개인화 AI 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 28 53" src="https://github.com/user-attachments/assets/fc92db3f-4657-4322-af8a-d07fb803d2d9" />
+<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 47 42" src="https://github.com/user-attachments/assets/1241a1cd-f9b3-47ba-92f0-6606f490c938" />
 
 
 
 ### 5) 완료된 플래너 및 수정이력 데이터 조회
+
 사용자의 플래너 사용 이틀 뒤,  
 사용자가 최종 수정한 플래너와 그 수정 이력을 백엔드로부터 API를 통해 데이터를 받는다.
 
@@ -210,7 +211,8 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-4. 챗봇 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 28 53" src="https://github.com/user-attachments/assets/4987a5be-a6c2-4e52-be2e-97176a3defa8" />
+<img width="600" height="717" alt="스크린샷 2026-01-15 오전 11 30 39" src="https://github.com/user-attachments/assets/432b786d-e76e-4469-9ea9-78501b51cc84" />
+
 
 ### 13) 대화 내역 로드 및 사용자의 입력
 과거의 대화 내역(주간 레포트, 사용자의 입력, 챗봇의 출력)을 백엔드로부터 불러와 챗봇을 가동한다.
@@ -232,74 +234,4 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ### 18) 챗봇의 출력
 챗봇이 생성한 결과를 대화 내역에 추가하여 백엔드로 API를 통해 POST한다.
-
----
-
-## II-5. 작업 추천 엔진 다이어그램
-### **↑** [목차로 돌아가기](#목차)
-```mermaid
-flowchart TD
-    %% ===== 테마 및 스타일 설정 =====
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0;
-    classDef server fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0;
-    classDef opt fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0;
-
-    BE["백엔드 서버"]:::backend
-
-    subgraph AI_SERVICES ["AI 서버"]
-        direction LR
-        D["챗봇 서버"]:::server
-        Q[["쿼리 판단 모듈"]]:::opt
-        V[["작업 추천안 검증 MCP"]]:::opt
-    end
-
-    subgraph STORAGE_ENGINE ["AI 데이터베이스"]
-        direction TB
-        SQL[(SQL 저장소<br/>MySQL/PostgreSQL)]:::sql
-        VDB[(Vector DB<br/>pgvector/Chroma/Pinecone)]:::vdb
-    end
-
-    %% ===== 5. Task 추천 엔진 =====
-    BE <==>|"19) 사용자의 입력 (작업 추천 요청)
-24) 미래의 Todo list 조회
-26) 추천 결과 Todo list 반영"| D
-
-    D <-.-> |"20) 쿼리 라우터의 판단 
-23) 문맥 검색 결과 데이터 전달"| Q
-    Q <-->|"21) 문맥 검색"| VDB
-    Q <-->|"22) 문맥 검색 결과 조회"| SQL
-    D <-->|"25) 작업 추천안 검증"| V
-    %% ===== 스타일 적용 (linkStyle) =====
-
-    linkStyle 2 stroke:#fa1b5b,stroke-width:2px;
-    linkStyle 3 stroke:#00d4ff,stroke-width:2px;
-```
-
-### 19) 사용자의 입력 (작업 추천 요청)
-사용자가 챗봇과의 대화 중 미래에 진행할 작업을 추천 및 배정해달라는 요청을 입력한다.
-
-### 20) 쿼리 라우터의 판단
-작업을 추천해달라는 사용자의 의도를 파악한다.
-
-### 21) 문맥 검색
-해당 추천을 위해 사용자의 요구사항을 임베딩 변환한 후 벡터 DB에서 유사도 검색을 진행한다. 
-
-### 22) 문맥 검색 결과 조회
-유사도 검색 결과를 기준으로 SQL 저장소에서 과거 플래너의 작업 내역을 조회한다.
-
-### 23) 문맥 검색 결과 데이터 전달
-조회된 결과를 챗봇 서버에 전달한다.
-
-### 24) 미래의 Todo list 조회
-작업 시간의 겹침을 피하기 위해 미래의 플래너의 Todo list를 백엔드로부터 조회한다.
-
-### 25) 작업 추천안 검증
-과거의 데이터와 미래의 Todo list를 결합하여 최종적으로 "추천 작업 배치"을 생성한다.  
-이 데이터는 사전에 정의된 형태로 MCP로 전달되어 실제로 배치 가능한지 검증된다.
-
-### 26) 추천 결과 Todo list 반영
-MCP를 통해 백엔드로 추천된 작업 리스트가 API POST되어진다.  
-해당 작업은 미래의 플래너의 Todo list에 배정되어진다.
 
