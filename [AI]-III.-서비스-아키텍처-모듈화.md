@@ -115,8 +115,9 @@ flowchart TD
 
 ## II-1. AI 플래너 생성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
+<img width="600" height="800" alt="스크린샷 2026-01-15 오전 11 42 28" src="https://github.com/user-attachments/assets/c49268fc-eef6-4eab-91c4-2f82369e9a8b" />
 
-<img width="600" height="800" alt="image" src="https://github.com/user-attachments/assets/979d5f85-708e-4265-b647-7380e6c47737" />
+
 
 ### 1) 사용자 프로필 & Todo list 전달
 플래너 생성을 위해 백엔드 서버로부터 API를 통해 필요한 정보를 받는다.
@@ -189,7 +190,8 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-3. 주간 레포트 작성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="665" alt="스크린샷 2026-01-15 오전 11 30 16" src="https://github.com/user-attachments/assets/278186ab-ade4-4823-a723-03b12b5814e3" />
+<img width="600" height="774" alt="스크린샷 2026-01-15 오전 11 42 31" src="https://github.com/user-attachments/assets/482d32c0-a1d4-4513-ad18-a558ec0578ac" />
+
 
 
 ### 9) 레포트 작성 시그널
