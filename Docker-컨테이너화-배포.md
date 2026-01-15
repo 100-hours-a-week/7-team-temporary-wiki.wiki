@@ -1,6 +1,7 @@
-# 1. V1
 
-(이미지)
+<img width="874" height="402" alt="image" src="https://github.com/user-attachments/assets/bd385a63-87ea-4bb6-b5c8-f0ff21f82649" />
+
+# 1. V1
 
 ## 1.1. 특징
 
