@@ -13,7 +13,9 @@
 
 # 1. V1
 <img width="780" height="518" alt="image" src="https://github.com/user-attachments/assets/909c9c34-3859-4dd9-8ded-6407a17187be" />
+
 ## 1.1. 특징
+
 ### 1.1.1. V1의 중요요소
 
 Molip 서비스의 가장 중요한 기능은 AI Task Manager이다.
