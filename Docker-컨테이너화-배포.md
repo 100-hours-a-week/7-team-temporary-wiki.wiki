@@ -1,9 +1,20 @@
-
-<img width="874" height="402" alt="image" src="https://github.com/user-attachments/assets/bd385a63-87ea-4bb6-b5c8-f0ff21f82649" />
+# 0. 현제 상황
+- 현제 빅뱅 단일 인스턴스 구조에서 V3 까지 기능을 확장할 예정이다
+- 단일 인스턴스 내부는 다음과 같이 구성 돼있다
+    - 프론트엔드 프로세스 1 (Next.js)
+    - 백엔드 프로세스 1 (Spring Boot)
+    - AI 프로세스 1 ( FastAPI)
+- MAU(월평균 접속자)는 10,000명 까지 성장했다
+    - DAU(일평균 접속자) MAU의 30%인 3000명이다
+    - CCU(동시간 활성 사용자)는 평균 40명 정도이다
+        - 피크 타임 때는 사용자 60-70명 정도이다
+    - V2, V3 도입으로 많은 사용자를 유입될것으로 예상한다
+    - V2로 1000명 증가(10%), V3는 3300명 증가(30%)로 총 예상 MAU는 14,300명이다
 
 # 1. V1
 
 ## 1.1. 특징
+<img width="580" height="382" alt="image" src="https://github.com/user-attachments/assets/3ece2247-d2c3-441d-9b8c-8ad596beca81" />
 
 ### 1.1.1. V1의 중요요소
 
@@ -901,7 +912,7 @@ private registry 선정이유
 
 
 # 7. 시스템 구성
-<img width="919" height="488" alt="스크린샷 2026-01-15 오후 8 01 03" src="https://github.com/user-attachments/assets/0d2cee98-fe3a-450e-a985-1651dec00cb5" />
+<img width="874" height="402" alt="image" src="https://github.com/user-attachments/assets/c5dc89f7-cdc6-4068-a535-040b8214d806" />
 
 ## 7.1. VPC 구성
 
