@@ -39,9 +39,9 @@
 
 ### I-1-1.시스템 구성 개요
 ### **↑** [목차로 돌아가기](#목차)
-|구분 | Gemini API 시스템 (Managed) | Google colab 로컬 모델 호스팅 | Google colab 로컬 모델 호스팅 |
-|-- | -- | -- | -- |
-|사용 모델 | gemini-3-pro-preview <br> gemini-3-flash-preview | - | - |
+|구분 | Gemini API 시스템 (Managed) | Google colab 로컬 모델 호스팅 L4 | Google colab 로컬 모델 호스팅 A100 |
+| -- | -- | -- | -- |
+|사용 모델 | gemini-3-pro-preview <br> gemini-3-flash-preview <br> gemini-2.5-pro| gemma3_1b-it-q8_0 <br> gemma3_4b-it-q4_K_M <br> llama3.1_8b-instruct-q2_K <br> llama3.1_8b-instruct-p3-K_L <br> llama3.2_1b-instruct-p4_K_M <br> llama3.2_3b <br> qwen3_0.6b-q8_0 <br> qwen3_1.7b-q4_K_M <br> qwen3_1.7b-q8_0 | EXAONE-3.5-2.4B <br> EXAONE-4.0-1.2B <br> kanana-1.5-2.1b-base |
 |인프라 | Google Managed Infrastructure | NVIDIA L4 x 1 | NVIDIA A100 x 1 |
 |추론 엔진 | Cloud API Endpoint | vLLM (with PagedAttention & CUDA 12.x)
 
@@ -92,6 +92,10 @@
 | EXAONE-3.5-2.4B | 0 | 0.74 | 1.39 | 1.14 | 1.59 | 1.88 | 1.16 | 1.82 | 2 | 1 | 12.71 / 20 | 0/50 | 리포트의 구조와 가독성, 제안의 구체성은 우수하나, 분석 기간, 날짜, 핵심 수치 등에서 데이터와 일치하지 않는 치명적인 사실 오류(Hallucination)가 빈번하게 발생하여 신뢰할 수 없는 리포트입니다. |
 | EXAONE-4.0-1.2B | 0 | 0.46 | 1.16 | 1.03 | 1.60 | 1.70 | 1.46 | 1.89 | 2 | 1.06 | 12.35 / 20 | 0/50 | 리포트의 구조적 완성도와 가독성, 제안의 구체성은 매우 뛰어나나, 분석의 기반이 되는 날짜, 수치, 활동 내역 등을 실제 데이터와 무관하게 조작하거나 환각(Hallucination)하는 치명적인 오류가 있어 신뢰할 수 없는 리포트입니다. |
 | kanana-1.5-2.1b-base |  |  |  |  |  |  |  |  |  |  |  / 20 | /50 |  |
+
+### I-1-4. 결론
+### **↑** [목차로 돌아가기](#목차)
+
 
 
 
