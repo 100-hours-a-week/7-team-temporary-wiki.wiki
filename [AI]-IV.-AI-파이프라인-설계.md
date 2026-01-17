@@ -7,4 +7,4 @@
 
 # MCP
 
-<img width="800" height="504" alt="image" src="https://github.com/user-attachments/assets/d55f012d-889c-4b80-9d99-ad3a68c4659c" />
+<img width="800" height="504" alt="image" src="https://github.com/user-attachments/assets/67065124-aeac-4a41-b49f-37defe969833" />
