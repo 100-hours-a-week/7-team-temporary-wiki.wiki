@@ -7,7 +7,9 @@
 
 # 목차
 > I. AI 플래너 생성  
+>  
 > II. 개인화 AI  
+>  
 > III. 주간 레포트 작성과 챗봇  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-1. [동작 시나리오](#III-1-동작-시나리오)  
 > &nbsp;&nbsp;&nbsp;&nbsp;III-2. [레포트와 챗봇 파이프라인](#III-2-레포트와-챗봇-파이프라인)  
