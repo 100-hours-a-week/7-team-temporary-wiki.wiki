@@ -42,7 +42,7 @@
 ### **↑** [목차로 돌아가기](#목차)
 |구분 | Gemini API 시스템 (Managed) | Google colab 로컬 모델 호스팅 |
 | -- | -- | -- | 
-|사용 모델 | gemini-3-pro-preview <br> gemini-3-flash-preview <br> gemini-2.5-pro| llama3.1:8b-instruct-q8_0 <br> qwen3:14b-q8_0 <br> qwen3:30b-a3b-instruct-2507-q8_0 <br> gemma3:12b-it-q8_0 <br> gemma3:27b-it-qat <br> exaone3.5:7.8b-instruct-q8_0 <br> deepseek-r1:14b-qwen-distill-q8_0 |
+|사용 모델 | gemini-3-pro-preview <br> gemini-3-flash-preview <br> gemini-2.5-pro| llama3.1:8b-instruct-q8_0 <br> qwen3:14b-q8_0 <br> qwen3:30b-a3b-instruct-2507-q8_0 <br> gemma3:12b-it-q8_0 <br> gemma3:27b-it-qat <br> exaone3.5:7.8b-instruct-q8_0 <br> exaone-deep:32b-q4_K_M <br> deepseek-r1:14b-qwen-distill-q8_0 <br> deepseek-r1:32b-qwen-distill-q4_K_M |
 |인프라 | Google Managed Infrastructure | NVIDIA A100 x 1 |
 
 ### 1-1-2. 정량적 성능 지표 평가표
@@ -64,8 +64,9 @@
 | gemma3:12b-it-q8_0 | 10.28 | 24.19	| 29.55 |	41.44	| 798.14 | 50/50 |
 | gemma3:27b-it-qat |20.67 |	29.49|	44.7|	33.95|	815.27| 50/50|
 | exaone3.5:7.8b-instruct-q8_0 | 0.47 |	14.53	| 12.69	| 68.88	| 840.29 | 50/50 |
+| exaone-deep:32b-q4_K_M | 8.9	|28.58	|131.92	|35.24 |4250.18 | 50/50 |
 | deepseek-r1:14b-qwen-distill-q8_0 | 0.32 | 56.46	| 41.29	| 11.68	| 536.84 | 40/50 |
-
+| deepseek-r1:32b-qwen-distill-q4_K_M | 0.35	|74.55	|52.4	|13.54	|706.98 | 50/50 |
 
 ### 1-1-3. 정성적 성능 지표 평가표 (루브릭, 2점 만점)
 ### **↑** [목차로 돌아가기](#목차)
@@ -81,7 +82,9 @@
 | gemma3:12b-it-q8_0 | 0.12	| 1.04	| 1.78	| 1.62	| 1.88	| 2	| 1.86	| 2	| 2	| 0.88 | 15.18 / 20 | 4/50 |
 | gemma3:27b-it-qat | 0.04|	1.08|	1.84|	1.76|	1.92|	2|	1.92|	2|	2|	1.36| 15.92 / 20 | 1/50 |
 | exaone3.5:7.8b-instruct-q8_0 | 0.08 |	0.9	| 1.62	| 1.28 | 1.64 |	1.94 | 1.56 | 1.92 | 2 |	1.04 | 13.98 / 20 | 2/50 |
+| exaone-deep:32b-q4_K_M | 0.36	|1.28	|1.78	|1.52	|1.92	|1.94	|1.76	|1.94	|2	|1.22 | 15.72 / 20 | 12/50 |
 | deepseek-r1:14b-qwen-distill-q8_0 | 0.48	| 1	| 1.45	| 1.43	| 1.3	| 1.55	| 1.4	| 1.53	| 1.18 |	1.28 | 12.6 / 20 | 12/50 |
+| deepseek-r1:32b-qwen-distill-q4_K_M | 0.36	|1.24	|1.86	|1.64	|1.8	|1.88	| 1.88	|1.86 |	1.74|	1.56 | 15.82 / 20 | 15/50 |
 
 #### 한줄 평가
 - gemini-3-pro-preview 
@@ -102,8 +105,12 @@
   - 리포트의 구조와 인사이트 도출 능력은 매우 우수하나, 최근 1주간의 통계 수치(작업 수, 시간 등)와 활동 날짜를 실제 데이터와 다르게 집계하는 등 심각한 사실 오류(Hallucination)가 빈번하여 신뢰할 수 없는 리포트입니다.
 - exaone3.5:7.8b-instruct-q8_0
   - 리포트의 구조와 가독성, 개인화된 문구는 우수하나, 존재하지 않는 날짜를 분석하거나 시간 및 수치 계산에서 물리적으로 불가능한 모순과 심각한 환각(Hallucination)이 빈번하여 신뢰할 수 없는 리포트입니다.
+- exaone-deep:32b-q4_K_M
+  - 리포트의 구조와 인사이트 도출 능력은 뛰어나나, 분석 기간 및 태스크 수 등 핵심 수치를 수십 배 부풀리거나 데이터와 정반대되는 사실을 생성하는 심각한 환각(Hallucination)과 논리적 모순이 빈번하여 신뢰할 수 없는 리포트입니다.
 - deepseek-r1:14b-qwen-distill-q8_0
   - 리포트 내용이 생성되지 않거나(Blank), 내용이 있더라도 핵심 수치 조작(Hallucination) 및 다국어(중국어, 일본어 등) 혼용에 따른 텍스트 오염이 심각하여 정상적인 리포트로 활용할 수 없습니다.
+- deepseek-r1:32b-qwen-distill-q4_K_M
+  - 분석의 근거가 되는 태스크 수, 운동 빈도 등 핵심 수치가 실제 데이터와 정반대이거나 심각하게 왜곡(Hallucination)되었으며, 한국어 리포트임에도 중국어 한자 표현이 빈번하게 혼용되어 신뢰도와 가독성이 매우 낮은 리포트입니다.
 
 
 ### 1-1-4. 결론
