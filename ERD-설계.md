@@ -1,6 +1,6 @@
 # ERD
 
-<img alt="7-team-erd (3)" src="https://github.com/user-attachments/assets/c690195a-2e5e-49d6-a577-a3d683a6833e" />
+<img alt="7-team-erd" src="https://github.com/user-attachments/assets/fcd5ec2b-e44f-4894-8d4e-c1c5e4e54dbc" />
 
 
 링크 : https://www.erdcloud.com/d/uS2d7yj7WpzZF7HND
