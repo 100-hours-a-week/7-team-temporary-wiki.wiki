@@ -179,7 +179,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userID, deletedAt, sentAt) <br />
+1. IDX(userId, deletedAt, sentAt) <br />
 알림 발송 시간별로 정렬을 진행하는 일이 많다고 생각해 userId를 통해 동등 조건 비교로
 범위를 먼저 줄인뒤에 시간별로 정렬 할 수 있도록 인덱스를 설정했습니다.
 
