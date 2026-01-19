@@ -120,7 +120,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 | id | BIGINT | ❌ | PK | 식별키 |
 | toUserId | BIGINT | ❌ | IDX*, FK | 받는 유저 |
 | fromUserId | BIGINT | ❌ |  | 보낸 유저 |
-| status | VARCHAR(20) | ❌ | IDX* | PENDING/ACCEPTED/REJECTED/CANCELED |
+| status | VARCHAR(20) | ❌ | IDX* | PENDING/ACCEPTED/REJECTED |
 | respondedAt | DATETIME(6) | ⭕ |  | 응답 시각 |
 | createdAt | DATETIME(6) | ❌ | IDX* | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
@@ -246,24 +246,24 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 - FK: dayPlanId → DayPlan.id
 - FK: parentScheduleId → Schedule.id
 
-| 컬럼                 | 타입 | NULL | KEY | 역할                                                  |
-|--------------------| --- | --- | --- |-----------------------------------------------------|
-| id                 | BIGINT | ❌ | PK | 식별키                                                 |
-| dayPlanId          | BIGINT | ❌ | FK | 일자                                                  |
-| parentScheduleId   | BIGINT | ⭕ |  | 분할 부모                                               |
-| title              | VARCHAR(25) | ❌ |  | 제목                                                  |
-| status             | VARCHAR(20) | ❌ |  | TODO/DONE/SPLIT_PARENT                              |
-| type               | VARCHAR(20) | ❌ |  | FIXED/FLEX                                          |
-| assignedBy         | VARCHAR(20) | ❌ |  | USER/AI                                             |
-| assigneStatus      | VARCHAR(20) | ❌ |  | NOT_ASSIGNED/ASSIGNED/EXCLUDED                      |
-| startAt            | DATETIME(6) | ❌ |  | 시작 시간                                               |
-| endAt              | DATETIME(6) | ⭕ |  | 종료 시간                                               |
-| estimatedTimeRange | VARCHAR(20) | ⭕ |  | MINUTE_UNDER_30/HOUR_1_TO_2/HOUR_2_TO_4/HOUR_OVER_4 |
-| focusLevel         | INTEGER | ❌ |  | 1~10                                                |
-| isUrgent           | TINYINT(1) | ⭕ |  | 긴급 여부                                               |
-| createdAt          | DATETIME(6) | ❌ |  | 생성 시간                                               |
-| updatedAt          | DATETIME(6) | ❌ |  | 수정 시간                                               |
-| deletedAt          | DATETIME(6) | ⭕ |  | 소프트 삭제                                              |
+| 컬럼                 | 타입 | NULL | KEY | 역할                                                                  |
+|--------------------| --- | --- | --- |---------------------------------------------------------------------|
+| id                 | BIGINT | ❌ | PK | 식별키                                                                 |
+| dayPlanId          | BIGINT | ❌ | FK | 일자                                                                  |
+| parentScheduleId   | BIGINT | ⭕ |  | 분할 부모                                                               |
+| title              | VARCHAR(25) | ❌ |  | 제목                                                                  |
+| status             | VARCHAR(20) | ❌ |  | TODO/DONE/SPLIT_PARENT                                              |
+| type               | VARCHAR(20) | ❌ |  | FIXED/FLEX                                                          |
+| assignedBy         | VARCHAR(20) | ❌ |  | USER/AI                                                             |
+| assigneStatus      | VARCHAR(20) | ❌ |  | NOT_ASSIGNED/ASSIGNED/EXCLUDED                                      |
+| startAt            | DATETIME(6) | ❌ |  | 시작 시간                                                               |
+| endAt              | DATETIME(6) | ⭕ |  | 종료 시간                                                               |
+| estimatedTimeRange | VARCHAR(20) | ⭕ |  | MINUTE_UNDER_30/MINUTE_30_TO_60/HOUR_1_TO_2/HOUR_2_TO_4/HOUR_OVER_4 |
+| focusLevel         | INTEGER | ❌ |  | 1~10                                                                |
+| isUrgent           | TINYINT(1) | ⭕ |  | 긴급 여부                                                               |
+| createdAt          | DATETIME(6) | ❌ |  | 생성 시간                                                               |
+| updatedAt          | DATETIME(6) | ❌ |  | 수정 시간                                                               |
+| deletedAt          | DATETIME(6) | ⭕ |  | 소프트 삭제                                                              |
 
 ---
 
