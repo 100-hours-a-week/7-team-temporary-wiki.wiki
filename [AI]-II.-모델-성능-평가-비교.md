@@ -88,17 +88,17 @@
 | 모델 | TTFT (첫 토큰 지연 시간, s) | TPOT (토큰당 평균 생성 시간, ms) | E2E Latency (총 응답 시간, s) | TPS (초당 토큰 생성량) | 추정 생성 토큰 수 | 성공률 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | gemini-3-pro-preview | 25.04 | 15.80 | 48.14 | 63.61 | 1462.39 | 49/50 |
-| gemini-3-flash-preview | 8.65 | <span style="color:red">**9.81**</span> | 19.08 | <span style="color:red">**102.11**</span> | 1063.76 | <span style="color:red">**50/50**</span> |
-| gemini-2.5-pro | 28.83 | 11.04 | 43.01 | 91.04 | 1283.08 | <span style="color:red">**50/50**</span> |
-| llama3.1:8b-instruct-q8_0 | 0.28 | 15.82 | <span style="color:red">**9.1**</span> | 63.47 | 558.69 | 47/50 |
-| qwen3:14b-q8_0 | 0.31 | 44.98 | 44.86 | 22.3 | 992.04 | <span style="color:red">**50/50**</span> |
-| qwen3:30b-a3b-instruct-2507-q8_0 | <span style="color:red">**0.26**</span> | 22.46 | 38.02 | 44.54 | 1680.98 | <span style="color:red">**50/50**</span> |
-| gemma3:12b-it-q8_0 | 10.28 | 24.19 | 29.55 | 41.44 | 798.14 | <span style="color:red">**50/50**</span> |
-| gemma3:27b-it-qat | 20.67 | 29.49 | 44.7 | 33.95 | 815.27 | <span style="color:red">**50/50**</span> |
-| exaone3.5:7.8b-instruct-q8_0 | 0.47 | 14.53 | 12.69 | 68.88 | 840.29 | <span style="color:red">**50/50**</span> |
-| exaone-deep:32b-q4_K_M | 8.9 | 28.58 | 131.92 | 35.24 | <span style="color:red">**4250.18**</span> | <span style="color:red">**50/50**</span> |
+| gemini-3-flash-preview | 8.65 | <span style="color:#FF0000">**9.81**</span> | 19.08 | <span style="color:#FF0000">**102.11**</span> | 1063.76 | <span style="color:#FF0000">**50/50**</span> |
+| gemini-2.5-pro | 28.83 | 11.04 | 43.01 | 91.04 | 1283.08 | <span style="color:#FF0000">**50/50**</span> |
+| llama3.1:8b-instruct-q8_0 | 0.28 | 15.82 | <span style="color:#FF0000">**9.1**</span> | 63.47 | 558.69 | 47/50 |
+| qwen3:14b-q8_0 | 0.31 | 44.98 | 44.86 | 22.3 | 992.04 | <span style="color:#FF0000">**50/50**</span> |
+| qwen3:30b-a3b-instruct-2507-q8_0 | <span style="color:#FF0000">**0.26**</span> | 22.46 | 38.02 | 44.54 | 1680.98 | <span style="color:#FF0000">**50/50**</span> |
+| gemma3:12b-it-q8_0 | 10.28 | 24.19 | 29.55 | 41.44 | 798.14 | <span style="color:#FF0000">**50/50**</span> |
+| gemma3:27b-it-qat | 20.67 | 29.49 | 44.7 | 33.95 | 815.27 | <span style="color:#FF0000">**50/50**</span> |
+| exaone3.5:7.8b-instruct-q8_0 | 0.47 | 14.53 | 12.69 | 68.88 | 840.29 | <span style="color:#FF0000">**50/50**</span> |
+| exaone-deep:32b-q4_K_M | 8.9 | 28.58 | 131.92 | 35.24 | <span style="color:#FF0000">**4250.18**</span> | <span style="color:#FF0000">**50/50**</span> |
 | deepseek-r1:14b-qwen-distill-q8_0 | 0.32 | 56.46 | 41.29 | 11.68 | 536.84 | 40/50 |
-| deepseek-r1:32b-qwen-distill-q4_K_M | 0.35 | 74.55 | 52.4 | 13.54 | 706.98 | <span style="color:red">**50/50**</span> |
+| deepseek-r1:32b-qwen-distill-q4_K_M | 0.35 | 74.55 | 52.4 | 13.54 | 706.98 | <span style="color:#FF0000">**50/50**</span> |
 
 ### 1-1-3. 정성적 성능 지표 평가표 (루브릭, 2점 만점)
 ### **↑** [목차로 돌아가기](#목차)
@@ -180,10 +180,10 @@
 
 | 모델 | TTFT (첫 토큰 지연 시간, s) | TPOT (토큰당 평균 생성 시간, ms) | E2E Latency (총 응답 시간, s) | TPS (초당 토큰 생성량) | 추정 생성 토큰 수 | 성공률 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| google/gemma-2-9b-it | 0.83 | 22.80 | 4.67 | 43.86 | 168.2 | <span style="color:red">**50/50**</span> |
-| meta-llama/Llama-3.1-8B-Instruct | 0.81 | <span style="color:red">**17.71**</span> | <span style="color:red">**3.31**</span> | <span style="color:red">**56.48**</span> | 141.4 | <span style="color:red">**50/50**</span> |
-| mistralai/Mistral-7B-Instruct-v0.3 | 0.75 | 18.16 | 5.54 | 55.08 | <span style="color:red">**264.5**</span> | <span style="color:red">**50/50**</span> |
-| Qwen/Qwen2.5-7B-Instruct | <span style="color:red">**0.73**</span> | 17.94 | 4.22 | 55.77 | 194.5 | <span style="color:red">**50/50**</span> |
+| google/gemma-2-9b-it | 0.83 | 22.80 | 4.67 | 43.86 | 168.2 | <span style="color:#FF0000">**50/50**</span> |
+| meta-llama/Llama-3.1-8B-Instruct | 0.81 | <span style="color:#FF0000">**17.71**</span> | <span style="color:#FF0000">**3.31**</span> | <span style="color:#FF0000">**56.48**</span> | 141.4 | <span style="color:#FF0000">**50/50**</span> |
+| mistralai/Mistral-7B-Instruct-v0.3 | 0.75 | 18.16 | 5.54 | 55.08 | <span style="color:#FF0000">**264.5**</span> | <span style="color:#FF0000">**50/50**</span> |
+| Qwen/Qwen2.5-7B-Instruct | <span style="color:#FF0000">**0.73**</span> | 17.94 | 4.22 | 55.77 | 194.5 | <span style="color:#FF0000">**50/50**</span> |
 
 ## 1-3. RunPod 부하 테스트
 ### **↑** [목차로 돌아가기](#목차)
