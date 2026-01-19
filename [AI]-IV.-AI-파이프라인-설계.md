@@ -6,6 +6,8 @@
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
 <img width="800" height="560" alt="image" src="https://github.com/user-attachments/assets/8256b19b-a9e6-45a8-95f3-f5beb6654be7" />
+<img width="282" height="600" alt="image" src="https://github.com/user-attachments/assets/6eb39c4e-d08f-44af-b2b6-9de7ef7cfdb2" />
+
 <img width="800" height="466" alt="image" src="https://github.com/user-attachments/assets/843a9d71-10f0-464c-bcc6-c215afda74e8" />
 
 
