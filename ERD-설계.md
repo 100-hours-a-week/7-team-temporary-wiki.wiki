@@ -246,24 +246,24 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 - FK: dayPlanId → DayPlan.id
 - FK: parentScheduleId → Schedule.id
 
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| dayPlanId | BIGINT | ❌ | FK | 일자 |
-| parentScheduleId | BIGINT | ⭕ |  | 분할 부모 |
-| title | VARCHAR(25) | ❌ |  | 제목 |
-| status | VARCHAR(20) | ❌ |  | TODO/DONE/SPLIT_PARENT |
-| type | VARCHAR(20) | ❌ |  | FIXED/FLEX |
-| assignedBy | VARCHAR(20) | ❌ |  | USER/AI |
-| startAt | DATETIME(6) | ❌ |  | 시작 시간 |
-| endAt | DATETIME(6) | ⭕ |  | 종료 시간 |
+| 컬럼                 | 타입 | NULL | KEY | 역할                                                  |
+|--------------------| --- | --- | --- |-----------------------------------------------------|
+| id                 | BIGINT | ❌ | PK | 식별키                                                 |
+| dayPlanId          | BIGINT | ❌ | FK | 일자                                                  |
+| parentScheduleId   | BIGINT | ⭕ |  | 분할 부모                                               |
+| title              | VARCHAR(25) | ❌ |  | 제목                                                  |
+| status             | VARCHAR(20) | ❌ |  | TODO/DONE/SPLIT_PARENT                              |
+| type               | VARCHAR(20) | ❌ |  | FIXED/FLEX                                          |
+| assignedBy         | VARCHAR(20) | ❌ |  | USER/AI                                             |
+| assigneStatus      | VARCHAR(20) | ❌ |  | NOT_ASSIGNED/ASSIGNED/EXCLUDED                      |
+| startAt            | DATETIME(6) | ❌ |  | 시작 시간                                               |
+| endAt              | DATETIME(6) | ⭕ |  | 종료 시간                                               |
 | estimatedTimeRange | VARCHAR(20) | ⭕ |  | MINUTE_UNDER_30/HOUR_1_TO_2/HOUR_2_TO_4/HOUR_OVER_4 |
-| focusLevel | INTEGER | ❌ |  | 1~10 |
-| isUrgent | TINYINT(1) | ⭕ |  | 긴급 여부 |
-| completed | TINYINT(1) | ❌ |  | 완료 여부 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
+| focusLevel         | INTEGER | ❌ |  | 1~10                                                |
+| isUrgent           | TINYINT(1) | ⭕ |  | 긴급 여부                                               |
+| createdAt          | DATETIME(6) | ❌ |  | 생성 시간                                               |
+| updatedAt          | DATETIME(6) | ❌ |  | 수정 시간                                               |
+| deletedAt          | DATETIME(6) | ⭕ |  | 소프트 삭제                                              |
 
 ---
 
@@ -316,7 +316,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 
 ### 인덱스 설정(IDX)
 
-1. IDX(userId, deletedAt, creatdAt) <br />
+1. IDX(userId, deletedAt, createdAt) <br />
 특정 유저의 회고를 시간순으로 조회하는 일이 많다고 생각해 유저 아이디를 통한
 동등 비교를 통해 효과적으로 인덱싱을 할 수 있도록 인덱스를 설정했습니다.<br /><br />
 
@@ -403,16 +403,17 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 - PK: id
 - FK: ownerId → Users.id
 
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| ownerId | BIGINT | ❌ | FK | 방장 |
-| title | VARCHAR(25) | ❌ | IDX* | 채팅방 이름 |
-| description | VARCHAR(125) | ⭕ |  | 설명 |
-| maxParticipants | INTEGER | ❌ |  | 최대 인원 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
+| 컬럼   | 타입           | NULL | KEY | 역할     |
+|------|--------------| --- |-----|--------|
+| id   | BIGINT       | ❌ | PK  | 식별키    |
+| ownerId | BIGINT       | ❌ | FK  | 방장     |
+| title | VARCHAR(25)  | ❌ | IDX* | 채팅방 이름 |
+| type | VARCHAR(20)  | ❌ |     | 채팅방 타입 |
+| description | VARCHAR(125) | ❌ |     | 설명     |
+| maxParticipants | INTEGER      | ❌ |     | 최대 인원  |
+| createdAt | DATETIME(6)  | ❌ |     | 생성 시간  |
+| updatedAt | DATETIME(6)  | ❌ |     | 수정 시간  |
+| deletedAt | DATETIME(6)  | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
@@ -432,16 +433,17 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 - FK: userId → Users.id
 - FK: chatRoomId → ChatRoom.id
 
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX*, FK | 참여자 |
-| chatRoomId | BIGINT | ❌ | IDX*, FK | 채팅방 |
-| lastSeenMessageId | BIGINT | ⭕ |  | 마지막으로 확인한 메시지 |
-| leftAt | DATETIME(6) | ⭕ |  | 퇴장 시각 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
+| 컬럼                | 타입          | NULL | KEY | 역할            |
+|-------------------|-------------| -- | --- |---------------|
+| id                | BIGINT      | ❌ | PK | 식별키           |
+| userId            | BIGINT      | ❌ | IDX*, FK | 참여자           |
+| chatRoomId        | BIGINT      | ❌ | IDX*, FK | 채팅방           |
+| lastSeenMessageId | BIGINT      | ⭕ |  | 마지막으로 확인한 메시지 |
+| cameraEnabled     | TINYINT(1)  | ❌ |  | 카메라 on/off 여부 |
+| leftAt            | DATETIME(6) | ⭕ |  | 퇴장 시각         |
+| createdAt         | DATETIME(6) | ❌ |  | 생성 시간         |
+| updatedAt         | DATETIME(6) | ❌ |  | 수정 시간         |
+| deletedAt         | DATETIME(6) | ⭕ | IDX* | 소프트 삭제        |
 
 ### 인덱스 설정(IDX)
 
@@ -530,7 +532,6 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 | name | VARCHAR(50) | ❌ |  | 약관명 |
 | termsType | VARCHAR(20) | ❌ |  | MANDATORY / OPTIONAL |
 | isActive | TINYINT(1) | ❌ |  | 활성 여부 |
-| version | INTEGER | ❌ |  | 약관 버전 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ |  | 소프트 삭제 |
@@ -571,15 +572,17 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 > 
 - FK: userId → Users.id
 
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| userId | BIGINT | ❌ | IDX*, FK | 유저 |
-| startDate | DATE | ❌ | IDX* | 시작일 |
-| endDate | DATE | ❌ |  | 종료일 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
+| 컬럼                    | 타입          | NULL | KEY | 역할        |
+|-----------------------|-------------| --- | --- |-----------|
+| id                    | BIGINT      | ❌ | PK | 식별키       |
+| userId                | BIGINT      | ❌ | IDX*, FK | 유저        |
+| startDate             | DATE        | ❌ | IDX* | 시작일       |
+| endDate               | DATE        | ❌ |  | 종료일       |
+| aiReportResponseLimit | INTEGER     | ❌ |  | AI 응답 사용 제한량 |
+| aiReportResponseUsed  | INTEGER     | ❌ |  | AI 응답 사용량 |
+| createdAt             | DATETIME(6) | ❌ |  | 생성 시간     |
+| updatedAt             | DATETIME(6) | ❌ |  | 수정 시간     |
+| deletedAt             | DATETIME(6) | ⭕ | IDX* | 소프트 삭제    |
 
 ### 인덱스 설정(IDX)
 
@@ -611,3 +614,28 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 리포트에 대한 일자별 성취율을 조회하는 일이 많다고 생각해 유저 아이디를 활용해
 동등 조건 비교를 통해 효과적으로 범위를 줄일 수 있도록인덱스를 설정했습니다.
 
+---
+
+## ReportChatMessage — 리포트 챗봇 대화 내역
+
+> 리포트 내 챗봇 대화 내역
+>
+- FK: reportId → Report.id
+
+| 컬럼          | 타입            | NULL | KEY | 역할           |
+|-------------|---------------| -- | --- |--------------|
+| id          | BIGINT        | ❌ | PK | 식별키          |
+| reportId    | BIGINT        | ❌ | IDX*, FK | 리포트          |
+| messageType | VARCHAR(20)   | ❌ |  | 메시지 타입       |
+| content     | VARCHAR(3000) | ⭕ |  | 메시지 내용       |
+| isDeleted   | TINYINT(1)    | ❌ |  | 삭제 여부        |
+| sentAt      | DATETIME(6)   | ❌ | IDX* | 발송 시간        |
+| senderType  | VARCHAR(20)   | ❌ |  | 메시지 발송 주체 타입 |
+| createdAt   | DATETIME(6)   | ❌ |  | 생성 시간        |
+| updatedAt   | DATETIME(6)   | ❌ |  | 수정 시간        |
+| deletedAt   | DATETIME(6)   | ⭕ | IDX* | 소프트 삭제       |
+
+### 인덱스 설정(IDX)
+
+1. IDX(reportId, deletedAt, sentAt) <br />
+   특정 리포트에 대해 삭제되지않은 대화 내역을 발송 시간 기준으로 정렬하는 일이 많다고 생각해 인덱스를 설정했습니다.
