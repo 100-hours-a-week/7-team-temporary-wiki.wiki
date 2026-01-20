@@ -134,7 +134,7 @@ flowchart TD
   - 몰입도
   - 급해요 여부
 
-### 2) Task 구조 데이터 저장 & 전달
+### 2) Task 구조 데이터 생성 & 저장
 `Task Structure Analysis`가 각 작업별로 분석한 내용들이다.  
 카테고리 분류(Enum), 그룹화, 작업 순서 등이 생성되며, 개인화 AI를 위해 데이터베이스에 저장된다.  
 또한 `Arrange Chain Generator`에도 전달되며 작업 체인(Task Chain) 후보군 생성에 이용된다.
