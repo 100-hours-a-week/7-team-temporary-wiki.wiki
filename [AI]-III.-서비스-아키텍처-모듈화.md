@@ -269,3 +269,4 @@ MCP 서버의 DB 조회 도구를 통해 Vector DB에서 임베딩 유사도 검
 
 <img width="600" height="438" alt="스크린샷 2026-01-20 오후 9 18 30" src="https://github.com/user-attachments/assets/ff2f644d-cb57-42a6-88db-bb5dd4aad90b" />
 
+<img width="800" height="506" alt="스크린샷 2026-01-20 오후 9 51 51" src="https://github.com/user-attachments/assets/5f695924-fbde-4e35-9cb3-0b242b6fe0ff" />
