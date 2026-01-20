@@ -32,7 +32,8 @@ AI 플래너 생성 서버는 해당 작업 리스트들을 전달 받고, 사�
 각 작업당 자동으로 시간이 배정되기 때문에 사용자는 오직 진행하고자 하는 작업만 입력하면 된다.
 
 ## I-1. AI 플래너 생성 파이프라인
-<img width="800" height="560" alt="image" src="https://github.com/user-attachments/assets/8256b19b-a9e6-45a8-95f3-f5beb6654be7" />
+<img width="800" height="577" alt="스크린샷 2026-01-20 오후 9 22 16" src="https://github.com/user-attachments/assets/bcc90cfb-0d4b-4493-9c42-63d6c0131b06" />
+
 
 ### ① 배치할 작업 목록
 사용자가 입력한 작업 목록이 `POST /ai/v1/planners` API를 통하여 전달된다.    
@@ -91,7 +92,8 @@ AI 서버는 사용자의 일주일간 플래너 활동 내역과 과거의 사�
 
 ## II-1. 동작 시나리오
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="790" alt="image" src="https://github.com/user-attachments/assets/9a8c2777-d430-4169-a6ee-44395536251c" /> 
+<img width="600" height="581" alt="스크린샷 2026-01-20 오후 9 23 51" src="https://github.com/user-attachments/assets/061b93f4-1a83-4faf-b4b6-b6f7da160843" />
+
 
 
 ### ① 플래너 데이터 전송 및 저장
@@ -113,13 +115,13 @@ AI 서버는 사용자의 일주일간 플래너 활동 내역과 과거의 사�
 
 ### ⑤ DB 조회 (조건부)
 `Personal Pattern Inferencer` LLM의 판단 하에 구체적인 데이터가 추가로 필요하면,  
-MCP의 DB 조회 도구를 통해 AI 데이터베이스에서 조회를 시도한다.
+MCP의 자연어 DB 조회 함수를 통해 AI 데이터베이스에서 조회를 시도한다.
 
 ## II-2. 개인화 AI 파이프라인
 ### **↑** [목차로 돌아가기](#목차)
 > 위의 동작 시나리오를 기반으로 파이프라인을 작성한다.
 
-<img width="600" height="704" alt="스크린샷 2026-01-18 193308" src="https://github.com/user-attachments/assets/fe3209bb-9587-491e-9501-b1ab613f0f46" />
+<img width="600" height="707" alt="스크린샷 2026-01-20 오후 9 24 59" src="https://github.com/user-attachments/assets/679e9348-885a-4a0b-852e-324b84d5131b" />
 
 ### 1-1. 과거 데이터 조회
 > ② 과거 데이터 조회
@@ -155,7 +157,8 @@ LLM을 통하여 사용자의 패턴을 문장 형식으로 분석한다.
 
 ## II-3. 개인화 데이터에 의한 AI 플래너 생성
 
-<img width="800" height="466" alt="image" src="https://github.com/user-attachments/assets/44705f55-b74c-4780-b8b8-4f00e9ffa2e8" />
+<img width="800" height="467" alt="스크린샷 2026-01-20 오후 9 26 02" src="https://github.com/user-attachments/assets/59dfe955-e1c1-4568-a5b2-d33b29fd584b" />
+
 
 1) 어제 못끝낸 상위 작업 그룹  
     - [② 작업 구조 전달](#-작업-구조-전달)에서 하위 작업 선후관계가 분석되어진다.
@@ -175,11 +178,11 @@ LLM을 통하여 사용자의 패턴을 문장 형식으로 분석한다.
 ### **↑** [목차로 돌아가기](#목차)
 AI 서버는 사용자의 이전 주간 활동을 기반으로 레포트를 작성한다.  
 이것은 챗봇 형식으로 출력되며, 사용자는 이것을 바탕으로 챗봇과 대화를 나눌 수 있다.  
-이때 레포트의 내용만으로 사용자의 질문에 답변할 수 없는 경우, MCP서버의 DB 검색 도구를 통해 추가 정보를 제공한다.
+이때 레포트의 내용만으로 사용자의 질문에 답변할 수 없는 경우, MCP서버의 자연어 DB 검색을 통해 추가 정보를 제공한다.
 
 ## III-1. 동작 시나리오
 ### **↑** [목차로 돌아가기](#목차)
-<img width="800" height="505" alt="image" src="https://github.com/user-attachments/assets/00ba7aaa-af04-46fa-a745-76e9258109a6" />
+<img width="800" height="505" alt="스크린샷 2026-01-20 오후 9 27 31" src="https://github.com/user-attachments/assets/9b9036bc-d94f-41dc-b1b7-af23bc3e359a" />
 
 ### ① 레포트 출력
 AI 서버는 사용자의 주간 활동을 기반으로 레포트를 작성, 백엔드의 `Reports`데이터베이스에 저장한다.  
@@ -193,15 +196,15 @@ AI 서버는 사용자의 주간 활동을 기반으로 레포트를 작성, 백
 챗봇 LLM은 주간 레포트와 사용자의 질문을 기반으로 답변을 생성한다.  
 이후 이것은 사용자에게 전달되어 MARKDOWN형식으로 출력된다.
 
-### ④ DB 조회 도구 (MCP, 조건부)
+### ④ 자연어 DB 조회 (MCP, 조건부)
 사용자가 과거 상세한 플래너 정보 또는 앞으로의 작업의 추천 요구 등 주간 레포트를 기반으로 답변하기 어려운 질문을 입력한 경우,   
-챗봇은 MCP서버의 DB 조회 도구를 이용, 과거 데이터를 조회하여 추가 정보를 제공한다.
+챗봇은 MCP서버의 자연어 DB 조회 함수를 이용, 과거 데이터를 조회하여 추가 정보를 제공한다.
 
 ## III-2. 레포트와 챗봇 파이프라인
 ### **↑** [목차로 돌아가기](#목차)
 > 위의 동작 시나리오를 기반으로 파이프라인을 작성한다.
 
-<img width="600" height="804" alt="image" src="https://github.com/user-attachments/assets/86312d0d-8e38-4cb9-acee-7a0d3da51406" />
+<img width="800" height="1051" alt="스크린샷 2026-01-20 오후 9 28 41" src="https://github.com/user-attachments/assets/6c903521-b7ad-4335-ab24-fb6d2a1f557e" />
 
 ### 1. 주간 레포트
 ### **↑** [목차로 돌아가기](#목차)
@@ -242,10 +245,10 @@ AI 서버는 사용자의 주간 활동을 기반으로 레포트를 작성, 백
 - 이때 `POST /ai/v2/reports/{reportId}/chat/respond`을 통해 SSE 구독 키를 발급받는다.  
 - 이후 `GET /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream`을 통해 SSE 구독을 시작한다.  
 #### 2-3. DB 조회(조건부)
-> ④ DB 조회 도구 (MCP, 조건부)
+> ④ 자연어 DB 조회 (MCP, 조건부)
 
 만일 사용자의 질문이 주간 레포트의 내용만으로 답변하기 어려운 경우,  
-마찬가지로 Runpod의 CPU에서 구동중인 MCP서버의 DB 조회 도구를 이용,  
+마찬가지로 Runpod의 CPU에서 구동중인 MCP서버의 자연어 DB 조회 함수를 이용,  
 과거 데이터를 조회하여 추가 정보를 제공한다.
 - MCP서버는 챗봇과 SSE로 통신하며, 긴밀하고 빠른 통신을 위해 동일한 Runpod 서버에서 구동된다.
 #### 2-4. 챗봇의 답변 생성 및 전달
@@ -260,17 +263,3 @@ AI 서버는 사용자의 주간 활동을 기반으로 레포트를 작성, 백
 #### 대화 내역 상시 저장
 챗봇과의 대화 내역은 상시 `Reports` 데이터베이스에 저장된다.  
 또한 Redis에 실시간 저장 및 출력되어 챗봇의 세션을 유지하여 빠른 답변을 제공한다.
-
-<img width="800" height="577" alt="스크린샷 2026-01-20 오후 9 22 16" src="https://github.com/user-attachments/assets/bcc90cfb-0d4b-4493-9c42-63d6c0131b06" />
-
-<img width="600" height="581" alt="스크린샷 2026-01-20 오후 9 23 51" src="https://github.com/user-attachments/assets/061b93f4-1a83-4faf-b4b6-b6f7da160843" />
-
-<img width="600" height="707" alt="스크린샷 2026-01-20 오후 9 24 59" src="https://github.com/user-attachments/assets/679e9348-885a-4a0b-852e-324b84d5131b" />
-
-<img width="800" height="467" alt="스크린샷 2026-01-20 오후 9 26 02" src="https://github.com/user-attachments/assets/59dfe955-e1c1-4568-a5b2-d33b29fd584b" />
-
-<img width="800" height="505" alt="스크린샷 2026-01-20 오후 9 27 31" src="https://github.com/user-attachments/assets/9b9036bc-d94f-41dc-b1b7-af23bc3e359a" />
-
-<img width="800" height="1051" alt="스크린샷 2026-01-20 오후 9 28 41" src="https://github.com/user-attachments/assets/6c903521-b7ad-4335-ab24-fb6d2a1f557e" />
-
-
