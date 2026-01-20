@@ -260,3 +260,6 @@ MCP 서버의 DB 조회 도구를 통해 Vector DB에서 임베딩 유사도 검
 ### 5) SSE 스트리밍 응답
 이렇게 생성된 `ChatBot of Weekly Report`의 답변을  
 챗봇 서버는 messageId 구독키로 SSE 스트리밍을 통해 Respond한다.
+
+<img width="604" height="905" alt="스크린샷 2026-01-20 오후 9 13 07" src="https://github.com/user-attachments/assets/a0c8e98f-4603-401f-aed4-0a34c00a002a" />
+
