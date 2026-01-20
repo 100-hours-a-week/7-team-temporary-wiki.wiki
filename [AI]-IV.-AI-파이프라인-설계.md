@@ -270,3 +270,7 @@ AI 서버는 사용자의 주간 활동을 기반으로 레포트를 작성, 백
 <img width="800" height="467" alt="스크린샷 2026-01-20 오후 9 26 02" src="https://github.com/user-attachments/assets/59dfe955-e1c1-4568-a5b2-d33b29fd584b" />
 
 <img width="800" height="505" alt="스크린샷 2026-01-20 오후 9 27 31" src="https://github.com/user-attachments/assets/9b9036bc-d94f-41dc-b1b7-af23bc3e359a" />
+
+<img width="800" height="1051" alt="스크린샷 2026-01-20 오후 9 28 41" src="https://github.com/user-attachments/assets/6c903521-b7ad-4335-ab24-fb6d2a1f557e" />
+
+
