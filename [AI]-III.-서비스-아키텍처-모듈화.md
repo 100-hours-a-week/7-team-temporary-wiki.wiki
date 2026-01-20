@@ -1,10 +1,11 @@
-## 최종 수정일 : 2026년 1월 15일  
+## 최종 수정일 : 2026년 1월 20일  
  
 > 수정 이력  
 > - 26.01.10 서버별 책임 및 기능 작성, 다이어그램 생성
 > - 26.01.11 각 다이어그램 설명 작성  
 > - 26.01.14 서버 아키텍처 플로우, AI 플래너 생성 서버 다이어그램 수정  
 > - 26.01.15 주간 레포트 작성 서버, 챗봇 서버 다이어그램 수정
+> - 26.01.20 MCP 서버 추가 반영
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 
