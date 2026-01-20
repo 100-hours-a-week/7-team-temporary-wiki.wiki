@@ -29,6 +29,67 @@ app → pages → features(ui → model) → shared
 * 상위 레이어는 하위 레이어만 참조한다.
 * 하위 레이어에서 상위 레이어로의 역참조는 허용하지 않는다.
 
+---
+
+## 의존성 플로우
+
+```mermaid
+flowchart LR
+  APP[app/public/sign-up/page.tsx]
+
+  subgraph PAGES[src/pages/auth/sign-up/ui]
+    PAGE[SignUpPage.tsx]
+  end
+
+  subgraph UI[src/features/auth/sign-up/ui]
+    UI_INDEX[index.ts]
+    CONTAINER[SignUpFormContainer.tsx]
+    FORM[SignUpForm.tsx]
+  end
+
+  subgraph MODEL[src/features/auth/sign-up/model]
+    HOOK[useSignUpForm.ts]
+    SCHEMA[schema.ts]
+    TYPES[types.ts]
+  end
+
+  subgraph VALIDATION[src/shared/validation]
+    VAL_INDEX[index.ts]
+    EMAIL[email.ts]
+    PASSWORD[password.ts]
+    NICKNAME[nickname.ts]
+    GENDER[gender.ts]
+    BIRTH[birth.ts]
+    DAYEND[dayEndTime.ts]
+    PROFILE[profileImage.ts]
+    RULES[inputRules.ts]
+  end
+
+  APP --> PAGE
+  PAGE --> UI_INDEX
+  UI_INDEX --> CONTAINER
+  CONTAINER --> FORM
+  CONTAINER --> HOOK
+
+  FORM --> TYPES
+  HOOK --> SCHEMA
+  HOOK --> TYPES
+
+  SCHEMA --> VAL_INDEX
+  VAL_INDEX --> EMAIL
+  VAL_INDEX --> PASSWORD
+  VAL_INDEX --> NICKNAME
+  VAL_INDEX --> GENDER
+  VAL_INDEX --> BIRTH
+  VAL_INDEX --> DAYEND
+  VAL_INDEX --> PROFILE
+  VAL_INDEX --> RULES
+```
+
+---
+
+
+
 
 ## 레이어별 책임
 
@@ -91,63 +152,6 @@ app → pages → features(ui → model) → shared
 * `profileImage.ts`
 * `inputRules.ts`
 * `index.ts` (배럴 export)
-
----
-
-## 의존성 플로우
-
-```mermaid
-flowchart LR
-  APP[app/public/sign-up/page.tsx]
-
-  subgraph PAGES[src/pages/auth/sign-up/ui]
-    PAGE[SignUpPage.tsx]
-  end
-
-  subgraph UI[src/features/auth/sign-up/ui]
-    UI_INDEX[index.ts]
-    CONTAINER[SignUpFormContainer.tsx]
-    FORM[SignUpForm.tsx]
-  end
-
-  subgraph MODEL[src/features/auth/sign-up/model]
-    HOOK[useSignUpForm.ts]
-    SCHEMA[schema.ts]
-    TYPES[types.ts]
-  end
-
-  subgraph VALIDATION[src/shared/validation]
-    VAL_INDEX[index.ts]
-    EMAIL[email.ts]
-    PASSWORD[password.ts]
-    NICKNAME[nickname.ts]
-    GENDER[gender.ts]
-    BIRTH[birth.ts]
-    DAYEND[dayEndTime.ts]
-    PROFILE[profileImage.ts]
-    RULES[inputRules.ts]
-  end
-
-  APP --> PAGE
-  PAGE --> UI_INDEX
-  UI_INDEX --> CONTAINER
-  CONTAINER --> FORM
-  CONTAINER --> HOOK
-
-  FORM --> TYPES
-  HOOK --> SCHEMA
-  HOOK --> TYPES
-
-  SCHEMA --> VAL_INDEX
-  VAL_INDEX --> EMAIL
-  VAL_INDEX --> PASSWORD
-  VAL_INDEX --> NICKNAME
-  VAL_INDEX --> GENDER
-  VAL_INDEX --> BIRTH
-  VAL_INDEX --> DAYEND
-  VAL_INDEX --> PROFILE
-  VAL_INDEX --> RULES
-```
 
 ---
 
