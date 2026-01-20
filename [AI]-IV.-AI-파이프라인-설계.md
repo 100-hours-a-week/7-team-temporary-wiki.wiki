@@ -262,3 +262,5 @@ AI 서버는 사용자의 주간 활동을 기반으로 레포트를 작성, 백
 또한 Redis에 실시간 저장 및 출력되어 챗봇의 세션을 유지하여 빠른 답변을 제공한다.
 
 <img width="800" height="577" alt="스크린샷 2026-01-20 오후 9 22 16" src="https://github.com/user-attachments/assets/bcc90cfb-0d4b-4493-9c42-63d6c0131b06" />
+
+<img width="600" height="581" alt="스크린샷 2026-01-20 오후 9 23 51" src="https://github.com/user-attachments/assets/061b93f4-1a83-4faf-b4b6-b6f7da160843" />
