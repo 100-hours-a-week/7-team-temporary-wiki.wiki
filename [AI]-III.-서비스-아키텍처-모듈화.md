@@ -81,7 +81,7 @@ flowchart TD
     class INFERENCE_SERVER subgraphStyle
 
     subgraph MCP_SERVER ["**MCP 서버 (SSE 통신)**"]
-        MCP_DB[["**자연어 DB 조회**"]]:::mcp
+        MCP_DB[["**DB 조회 도구**"]]:::mcp
     end
     class MCP_SERVER subgraphStyle
 
@@ -197,7 +197,7 @@ AI 플래너 생성 서버의 '4) 개인화 패턴 프롬프트 반영'에 사�
 ### 4) 자연어 검색
 `Personal Pattern Inferencer`에 입력된 과거 플래너 데이터가 충분하지 않을 수 있다.  
 특정 카테고리의 작업 등의 데이터가 필요할 경우  
-LLM이 MCP 서버의 '자연어 DB 조회' 함수를 이용하여 Vector DB에서 임베딩 유사도 검색을 진행한다.
+LLM이 MCP 서버의 'DB 조회 도구' 함수를 이용하여 Vector DB에서 임베딩 유사도 검색을 진행한다.
 
 ### 5) 개인화 패턴, 파라미터 저장
 이렇게 추론된 개인화 패턴과 파라미터는 AI 데이터베이스에 저장되어  
@@ -265,7 +265,7 @@ UX의 관점에서는 stateful로 진행되어 빠른 답변을 받을 수 있�
 
 ### 4) 자연어 검색
 `ChatBot of Weekly Report`의 판단하에 현재 입력된 데이터 외에 추가적인 플래너에 관한 데이터가 필요할 경우   
-MCP 서버의 자연어 DB 조회 함수를 통해 Vector DB에서 임베딩 유사도 검색을 진행한 후   
+MCP 서버의 DB 조회 도구를 통해 Vector DB에서 임베딩 유사도 검색을 진행한 후   
 필요한 데이터만 추가 입력받는다.  
 여기에는 앞서 입력된 userId가 이용된다.
 
