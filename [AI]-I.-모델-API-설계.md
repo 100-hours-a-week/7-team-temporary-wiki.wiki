@@ -297,6 +297,13 @@ class PlannerScheduleInput(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     task_id: BigInt64 = Field(..., alias="taskId", description="Schedule.Task_id(BIGINT)")
+
+    parent_schedule_id: Optional[BigInt64] = Field(
+        None, 
+        alias="parentScheduleId", 
+        description="상위 작업 ID(부모 Schedule ID). 없으면 null"
+    )
+
     day_plan_id: BigInt64 = Field(..., alias="dayPlanId", description="Schedule.dayPlanId(BIGINT)")
 
     title: str = Field(..., max_length=60, description="작업 제목", examples=["통계학 실습 과제"])
@@ -1712,6 +1719,7 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "schedules": [
     {
       "taskId": "integer",        // BIGINT
+      "parentScheduleId": "integer|null", // 상위 작업 ID
       "dayPlanId": "integer",     // BIGINT
       "title": "string",          // VARCHAR(60)
       "type": "string",           // "FIXED" | "FLEX"
@@ -1741,6 +1749,7 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "schedules": [
     {
       "taskId": 1,
+      "parentScheduleId": null,
       "dayPlanId": 101,
       "title": "팀 주간회의",
       "type": "FIXED",
@@ -1752,6 +1761,7 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
     },
     {
       "taskId": 2,
+      "parentScheduleId": 1,
       "dayPlanId": 101,
       "title": "통계학 실습 과제",
       "type": "FLEX",
