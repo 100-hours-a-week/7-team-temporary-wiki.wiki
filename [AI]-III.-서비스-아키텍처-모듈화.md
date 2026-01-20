@@ -37,86 +37,13 @@ AI 플래너 생성 서버 | POST <br> /ai/v1/planners | • 백엔드가 보낸
 
 # II. 서버 아키텍처 플로우 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-```mermaid
-flowchart TD
-    %% ===== 1. 클래스 정의 (서브그래프 제목 및 노드 스타일) =====
-    %% ①번 그룹 (Green)
-    classDef style1 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#00FF00,font-weight:bold,font-size:18px;
-    %% ②번 그룹 (Orange)
-    classDef style2 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#FFA500,font-weight:bold,font-size:18px;
-    %% ③번 그룹 (Cyan)
-    classDef style3 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#00FFFF,font-weight:bold,font-size:18px;
-    %% ④번 그룹 (Pink)
-    classDef style4 fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#FF69B4,font-weight:bold,font-size:18px;
-    
-    %% 기타 공통 스타일 (제목 강조)
-    classDef backend fill:#2D2D2D,stroke:#A0A0A0,stroke-width:5px,color:#E0E0E0,font-weight:bold,font-size:22px;
-    classDef mcp fill:#2D2D2D,stroke:#A0A0A0,stroke-width:1px,color:#E0E0E0,font-weight:bold,font-size:18px;
-    classDef sql fill:#1a1a1a,stroke:#00d4ff,stroke-width:2px,color:#E0E0E0,font-weight:bold,font-size:16px;
-    classDef vdb fill:#1a1a1a,stroke:#fa1b5b,stroke-width:2px,color:#E0E0E0,font-weight:bold,font-size:16px;
-    
-    %% 서브그래프(박스) 제목 스타일 설정 (24px, Bold)
-    classDef subgraphStyle fill:#1E1E1E,stroke:#555,stroke-width:1px,color:#FFFFFF,font-weight:bold,font-size:16px;
 
-    %% ===== 2. 계층 구조 정의 =====
-    BE["**백엔드 서버**"]:::backend
+<img width="800" height="506" alt="스크린샷 2026-01-20 오후 9 51 51" src="https://github.com/user-attachments/assets/5f695924-fbde-4e35-9cb3-0b242b6fe0ff" />
 
-    subgraph AI_SERVICES ["**AI 서버**"]
-        direction LR
-        A["**① AI 플래너 생성 서버**"]:::style1
-        B["**② 개인화 AI 서버**"]:::style2
-        C["**③ 주간 레포트 생성 서버**"]:::style3
-        D["**④ 챗봇 서버**"]:::style4
-    end
-    class AI_SERVICES subgraphStyle
-
-    subgraph INFERENCE_SERVER ["**추론 서버 (LLM, Runpod)**"]
-        direction LR
-        L1["**① Task Structure Analysis**"]:::style1
-        L2["**① Arrange Chain Generator**"]:::style1
-        L3["**② Personal Pattern Inferencer**"]:::style2
-        L4["**③ Weekly Report Generator**"]:::style3
-        L5["**④ ChatBot of Weekly Report**"]:::style4
-    end
-    class INFERENCE_SERVER subgraphStyle
-
-    subgraph MCP_SERVER ["**MCP 서버 (SSE 통신)**"]
-        MCP_DB[["**DB 조회 도구**"]]:::mcp
-    end
-    class MCP_SERVER subgraphStyle
-
-    subgraph STORAGE_ENGINE ["**AI 데이터베이스**"]
-        direction TB
-        SQL[("**SQL 저장소**<br/>MySQL/PostgreSQL")]:::sql
-        VDB[("**Vector DB**<br/>pgvector/Chroma/Pinecone")]:::vdb
-    end
-    class STORAGE_ENGINE subgraphStyle
-
-    %% ===== 3. 계층 간 양방향 연결 =====
-    BE <==> A
-    BE <==> B
-    BE <==> C
-    BE <==> D
-
-    A <--> L1
-    A <--> L2
-    B <--> L3
-    C <--> L4
-    D <--> L5
-
-    L1 <--> STORAGE_ENGINE
-    L2 <--> STORAGE_ENGINE
-    L4 <--> STORAGE_ENGINE
-    
-    L3 <--> MCP_DB
-    L5 <--> MCP_DB
-    MCP_DB <--> STORAGE_ENGINE
-```
----
 
 ## II-1. AI 플래너 생성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="800" alt="스크린샷 2026-01-15 오후 1 09 05" src="https://github.com/user-attachments/assets/e474a7c0-f0f2-434c-b173-44ddcf24e976" />
+<img width="604" height="905" alt="스크린샷 2026-01-20 오후 9 13 07" src="https://github.com/user-attachments/assets/a0c8e98f-4603-401f-aed4-0a34c00a002a" />
 
 ### 1) 사용자 프로필 & Todo list 전달
 플래너 생성을 위해 백엔드 서버로부터 API를 통해 필요한 정보를 받는다.
@@ -165,7 +92,7 @@ AI가 생성한 작업 일정을 플래너에 배치하기 위해 백엔드 서�
 
 ## II-2. 개인화 AI 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="709" alt="스크린샷 2026-01-15 오후 1 26 53" src="https://github.com/user-attachments/assets/c128dd6b-03e1-434b-96c1-ca73a9ed56d2" />
+<img width="600" height="585" alt="스크린샷 2026-01-20 오후 9 16 24" src="https://github.com/user-attachments/assets/a24b9a07-c5b8-4a42-8b8c-098d93634bd1" />
 
 ### 1) 매주 일요일 22시 완료 플래너 및 수정 사항 전달 & 저장
 일주일마다 사용자의 '완료된 플래너' 데이터와, 각 작업별 수정 이력(시간 변경)을 전달받는다.  
@@ -199,7 +126,7 @@ LLM이 MCP 서버의 'DB 조회 도구' 함수를 이용하여 Vector DB에서 �
 
 ## II-3. 주간 레포트 작성 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="774" alt="스크린샷 2026-01-15 오전 11 42 31" src="https://github.com/user-attachments/assets/482d32c0-a1d4-4513-ad18-a558ec0578ac" />
+<img width="600" height="821" alt="스크린샷 2026-01-20 오후 9 17 35" src="https://github.com/user-attachments/assets/79919390-9615-4e8b-bc8b-21c39d5e3a6f" />
 
 
 
@@ -226,7 +153,7 @@ LLM이 MCP 서버의 'DB 조회 도구' 함수를 이용하여 Vector DB에서 �
 
 ## II-4. 챗봇 서버 다이어그램
 ### **↑** [목차로 돌아가기](#목차)
-<img width="600" height="717" alt="스크린샷 2026-01-15 오후 1 45 56" src="https://github.com/user-attachments/assets/5c6d43f1-8f20-43fb-a8d1-8e93b7f51472" />
+<img width="600" height="438" alt="스크린샷 2026-01-20 오후 9 18 30" src="https://github.com/user-attachments/assets/ff2f644d-cb57-42a6-88db-bb5dd4aad90b" />
 
 
 ### 1) 사용자의 입력 전달
@@ -260,13 +187,3 @@ MCP 서버의 DB 조회 도구를 통해 Vector DB에서 임베딩 유사도 검
 ### 5) SSE 스트리밍 응답
 이렇게 생성된 `ChatBot of Weekly Report`의 답변을  
 챗봇 서버는 messageId 구독키로 SSE 스트리밍을 통해 Respond한다.
-
-<img width="604" height="905" alt="스크린샷 2026-01-20 오후 9 13 07" src="https://github.com/user-attachments/assets/a0c8e98f-4603-401f-aed4-0a34c00a002a" />
-
-<img width="600" height="585" alt="스크린샷 2026-01-20 오후 9 16 24" src="https://github.com/user-attachments/assets/a24b9a07-c5b8-4a42-8b8c-098d93634bd1" />
-
-<img width="600" height="821" alt="스크린샷 2026-01-20 오후 9 17 35" src="https://github.com/user-attachments/assets/79919390-9615-4e8b-bc8b-21c39d5e3a6f" />
-
-<img width="600" height="438" alt="스크린샷 2026-01-20 오후 9 18 30" src="https://github.com/user-attachments/assets/ff2f644d-cb57-42a6-88db-bb5dd4aad90b" />
-
-<img width="800" height="506" alt="스크린샷 2026-01-20 오후 9 51 51" src="https://github.com/user-attachments/assets/5f695924-fbde-4e35-9cb3-0b242b6fe0ff" />
