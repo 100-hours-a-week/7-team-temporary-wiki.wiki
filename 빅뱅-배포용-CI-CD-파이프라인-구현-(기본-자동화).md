@@ -10,7 +10,7 @@ CI 서버는 **GitHub Actions**를 사용하였다.
 
 선정 이유에 대한 상세 내용은
 
-[설계 2단계 – CI 파이프라인 구성 2.3.1]()에 기술되어 있다.
+[설계 2단계 – CI 파이프라인 구성 2.3.1](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/CI-파이프라인-구축-설계)에 기술되어 있다.
 
 ### 2.2. 흐름
 
