@@ -10,7 +10,7 @@ Terraform을 선택한 이유는 다음과 같다.
 - CSP 종족적인 IaC도구가 아닌, 여러 클라우드 환경을 동일한 방식으로 관리할수있는 도구 필요
 - 단일 문법(HCL)을 통해 인프라 구조를 일관되게 유지 가능
 
-이에대한 상세한 선정 근거는 [[M3.IaC문서](https://www.notion.so/M1-2efc0ff4ce3180e4bac1fb79200345cd?pvs=21)](https://www.notion.so/M1-2efc0ff4ce3180e4bac1fb79200345cd?pvs=21)에 정리해 두었다.
+이에대한 상세한 선정 근거는 [M3.IaC문서](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/IaC-를-활용한-인프라(VPC,-EC2,-SG)-변환)에 정리해 두었다.
 
 ### 1.2. 배포환경 구성전략
 
@@ -20,7 +20,7 @@ Terraform을 선택한 이유는 다음과 같다.
 - **배포 방식**: Terraform 기반 인프라 구성
 - **스펙 기준**:
     - GCP E2-medium
-    - [[설계 단계(1단계) – Big-Bang 방식 수작업 배포 설계](https://www.notion.so/M1-2efc0ff4ce3180e4bac1fb79200345cd?pvs=21)](https://www.notion.so/M1-2efc0ff4ce3180e4bac1fb79200345cd?pvs=21) 3.4인스턴스 스펙 선정
+    - [설계 1단계 – Big-Bang 방식 수작업 배포 설계 3.4인스턴스 스펙 선정](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/Big-Bang-방식-수작업-배포-설계)
 
 운영 서버의 스펙은 설계 단계에서 정의한 구조와 **완전히 동일한 사양**으로 선정하였다.
 
@@ -324,7 +324,7 @@ public static void main(String[] args) {
 
 여러 웹 서버중 nginx를 선정한 이유 및 비교 분석은
 
-[[설계 단계 — Big-Bang 배포 4. 웹 서버 선정 문서](https://www.notion.so/M1-2efc0ff4ce3180e4bac1fb79200345cd?pvs=21)](https://www.notion.so/M1-2efc0ff4ce3180e4bac1fb79200345cd?pvs=21)에 상세히 작성되어 있다.
+[설계 1단계 – Big-Bang 방식 수작업 배포 설계 4. 웹 서버 선정 문서](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/Big-Bang-방식-수작업-배포-설계)에 상세히 작성되어 있다.
 
 ### 5.3. 작업수행 목록
 
