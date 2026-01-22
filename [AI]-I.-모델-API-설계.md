@@ -5,6 +5,7 @@
 > - 26.01.12 AI 플래너 생성 API 변수 변경 수정 (`who_change`, `is_excluded_Task`, `is_Todolist`)
 > - 26.01.14 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 초안 작성  
 > - 26.01.15 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 구조 수정
+> - 26.01.22 POST /ai/v1/planners `children` 로직 추가
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
@@ -368,10 +369,21 @@ class PlannerGenerateRequest(BaseModel):
 ### **↑** [목차로 돌아가기](#목차)
 
 ```python
+class PlannerSubTaskResult(BaseModel):
+    """
+    [응답] 분할된 하위 작업 정보.
+    부모 작업이 분할될 경우 생성되며, 실제 시간 정보를 가짐.
+    """
+    model_config = ConfigDict(populate_by_name=True)
+
+    title: str = Field(..., description="분할된 작업 제목 (예: 제목 - 1)")
+    start_at: TimeHHMM = Field(..., alias="startAt", description="배정된 시작 시간")
+    end_at: TimeHHMM = Field(..., alias="endAt", description="배정된 종료 시간")
+```
+```python
 class PlannerScheduleResult(BaseModel):
     """
     [응답] 작업별 배치 결과.
-
     규칙(요구 반영)
     - title은 반환하지 않음
     - assignedBy(기존 whoChange):
@@ -383,36 +395,33 @@ class PlannerScheduleResult(BaseModel):
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    task_id: BigInt64 = Field(..., alias="taskId", description="Schedule.Task_id(BIGINT)")
-    day_plan_id: BigInt64 = Field(..., alias="dayPlanId", description="Schedule.dayPlanId(BIGINT)")
+    task_id: BigInt64 = Field(..., alias="taskId")
+    day_plan_id: BigInt64 = Field(..., alias="dayPlanId")
+    title: str = Field(..., description="원본 작업 제목") # 이미지에 따라 반환 필드에 추가
+    type: TaskType = Field(...)
+    assigned_by: AssignedBy = Field(..., alias="assignedBy")
+    assignment_status: AssignmentStatus = Field(..., alias="assignmentStatus")
 
-    type: TaskType = Field(..., description="작업 타입(FIXED/FLEX)")
-    assigned_by: AssignedBy = Field(..., alias="assignedBy", description="배치/수정 주체(FIXED=USER, FLEX=AI)")
-    assignment_status: AssignmentStatus = Field(..., alias="assignmentStatus", description="배치 상태")
+    # 분할되지 않은 경우에만 시간이 존재하거나, 둘 다 null
+    start_at: Optional[TimeHHMM] = Field(None, alias="startAt")
+    end_at: Optional[TimeHHMM] = Field(None, alias="endAt")
 
-    start_at: Optional[TimeHHMM] = Field(None, alias="startAt", description="시작 시간(HH:MM)")
-    end_at: Optional[TimeHHMM] = Field(None, alias="endAt", description="종료 시간(HH:MM)")
+    # 분할된 하위 작업 리스트
+    children: Optional[List[PlannerSubTaskResult]] = Field(
+        None, description="분할 배정된 하위 작업 목록. 없을 경우 null"
+    )
 
     @model_validator(mode="after")
-    def _validate_result_rules(self) -> "PlannerScheduleResult":
-        # assignedBy 규칙 강제
-        if self.type == TaskType.FIXED and self.assigned_by != AssignedBy.USER:
-            raise ValueError("type=FIXED 인 경우 assignedBy는 USER여야 합니다.")
-        if self.type == TaskType.FLEX and self.assigned_by != AssignedBy.AI:
-            raise ValueError("type=FLEX 인 경우 assignedBy는 AI여야 합니다.")
-
-        # assignmentStatus에 따른 시간 규칙
-        if self.assignment_status == AssignmentStatus.ASSIGNED:
-            if self.start_at is None or self.end_at is None:
-                raise ValueError("assignmentStatus=ASSIGNED 인 경우 startAt/endAt은 필수입니다.")
-            if _hhmm_to_minutes(self.end_at) <= _hhmm_to_minutes(self.start_at):
-                raise ValueError("endAt은 startAt보다 뒤여야 합니다.")
-        else:
-            # NOT_ASSIGNED / EXCLUDED는 시간 미지정(null) 권장
-            # (정책상 시간을 보내고 싶다면 여기 규칙을 완화하면 됨)
-            if self.start_at is not None or self.end_at is not None:
-                raise ValueError("assignmentStatus가 ASSIGNED가 아니면 startAt/endAt은 null이어야 합니다.")
-
+    def _validate_split_logic(self) -> "PlannerScheduleResult":
+        # children이 존재하는 경우 부모의 시간은 null이어야 함
+        if self.children and (self.start_at is not None or self.end_at is not None):
+            raise ValueError("작업이 분할된 경우 부모의 startAt/endAt은 null이어야 합니다.")
+        
+        # ASSIGNED 상태인데 children도 없고 부모 시간도 없으면 오류
+        if (self.assignment_status == AssignmentStatus.ASSIGNED and 
+            not self.children and (self.start_at is None or self.end_at is None)):
+            raise ValueError("ASSIGNED 상태의 작업은 시간 정보 또는 children이 필수입니다.")
+            
         return self
 ```
 
@@ -1792,24 +1801,26 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 
 ```json
 {
-  "success": "boolean",        // 작업 성공 여부
-  "processTime": "number",     // 서버 처리 시간(초)
-
+  "success": "boolean",
+  "processTime": "number",
   "results": [
     {
-      "userId": "integer",           // Users.User_id
-      "taskId": "integer",           // Schedule.Task_id
-      "dayPlanId": "integer",        // Schedule.dayPlanId
-
+      "userId": "integer",
+      "taskId": "integer",
+      "dayPlanId": "integer",
+      "title": "string",             // 원본 작업 제목
       "type": "string",              // "FIXED" | "FLEX"
-      "assignedBy": "string",        // FIXED면 "USER", FLEX면 "AI"
-
-      "assignmentStatus": "string",  // "NOT_ASSIGNED" | "ASSIGNED" | "EXCLUDED"
-
-      "startAt": "string",           // "HH:MM" | null
-                                     // assignmentStatus=ASSIGNED면 필수
-      "endAt": "string"              // "HH:MM" | null
-                                     // assignmentStatus=ASSIGNED면 필수
+      "assignedBy": "string",        // "USER" | "AI"
+      "assignmentStatus": "string",  // "ASSIGNED" | "EXCLUDED" | "NOT_ASSIGNED"
+      "startAt": "string|null",      // 분할 배정 시 null
+      "endAt": "string|null",        // 분할 배정 시 null
+      "children": [                  // 분할된 경우 리스트 반환
+        {
+          "title": "string",         // 원본 제목 + " - n"
+          "startAt": "string",       // 분할된 시작 시간
+          "endAt": "string"          // 분할된 종료 시간
+        }
+      ]
     }
   ]
 }
@@ -1822,50 +1833,46 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 - type=FIXED → assignedBy=USER + assignmentStatus=ASSIGNED(고정시간 유지)
 - type=FLEX → AI가 시간 배치 → ASSIGNED
 - type=FLEX → 남은 시간/제약으로 제외 → EXCLUDED (시간 null)
+
+- 분할 배정 : "children"
+  - 가용 시간 부족으로 인해 AI가 작업을 2개로 분할하여 배정함. 부모 작업의 시간은 null 처리됨.
 ```json
 {
   "success": true,
-  "processTime": 1.37,
+  "processTime": 1.45,
   "results": [
     {
-      "userId": 123456789,
-      "taskId": 1,
-      "dayPlanId": 101,
-      "type": "FIXED",
-      "assignedBy": "USER",
-      "assignmentStatus": "ASSIGNED",
-      "startAt": "19:00",
-      "endAt": "20:00"
-    },
-    {
-      "userId": 123456789,
-      "taskId": 2,
-      "dayPlanId": 101,
+      "taskId": 7,
+      "dayPlanId": 100,
+      "title": "프로젝트 기획서 작성",
       "type": "FLEX",
       "assignedBy": "AI",
       "assignmentStatus": "ASSIGNED",
-      "startAt": "21:15",
-      "endAt": "22:45"
+      "startAt": null,
+      "endAt": null,
+      "children": [
+        {
+          "title": "프로젝트 기획서 작성 - 1",
+          "startAt": "16:45",
+          "endAt": "17:30"
+        },
+        {
+          "title": "프로젝트 기획서 작성 - 2",
+          "startAt": "17:30",
+          "endAt": "18:15"
+        }
+      ]
     },
     {
-      "userId": 123456789,
-      "taskId": 3,
-      "dayPlanId": 101,
+      "taskId": 9,
+      "dayPlanId": 100,
+      "title": "책 읽기",
       "type": "FLEX",
       "assignedBy": "AI",
       "assignmentStatus": "EXCLUDED",
       "startAt": null,
-      "endAt": null
-    },
-    {
-      "userId": 123456789,
-      "taskId": 4,
-      "dayPlanId": 101,
-      "type": "FIXED",
-      "assignedBy": "USER",
-      "assignmentStatus": "ASSIGNED",
-      "startAt": "20:30",
-      "endAt": "21:10"
+      "endAt": null,
+      "children": null
     }
   ]
 }
