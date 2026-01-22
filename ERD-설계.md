@@ -87,15 +87,16 @@
 > 업로드된 이미지의 메타 정보 (실제 파일은 S3)
 > 
 
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| uploadKey | CHAR(36) | ❌ | IDX* | S3 upload key(UUID) |
-| uploadStatus | VARCHAR(20) | ❌ | IDX* | PENDING/SUCCESS/FAILED |
-| expiresAt | DATETIME(6) | ❌ | IDX* | 만료 시각 |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
+| 컬럼           | 타입 | NULL | KEY | 역할                         |
+|--------------| --- | --- |-----|----------------------------|
+| id           | BIGINT | ❌ | PK  | 식별키                        |
+| uploadKey    | CHAR(36) | ❌ | IDX* | S3 upload key(UUID)        |
+| imageType    | VARCHAR(20) | ❌ |     | USERS/REFLECTIONS/MESSAGES |
+| uploadStatus | VARCHAR(20) | ❌ | IDX* | PENDING/SUCCESS/FAILED     |
+| expiresAt    | DATETIME(6) | ❌ | IDX* | 만료 시각                      |
+| createdAt    | DATETIME(6) | ❌ |     | 생성 시간                      |
+| updatedAt    | DATETIME(6) | ❌ |     | 수정 시간                      |
+| deletedAt    | DATETIME(6) | ⭕ | IDX* | 소프트 삭제                     |
 
 ### 인덱스 설정(IDX)
 
@@ -256,10 +257,10 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 | type               | VARCHAR(20) | ❌ |  | FIXED/FLEX                                                          |
 | assignedBy         | VARCHAR(20) | ❌ |  | USER/AI                                                             |
 | assigneStatus      | VARCHAR(20) | ❌ |  | NOT_ASSIGNED/ASSIGNED/EXCLUDED                                      |
-| startAt            | DATETIME(6) | ❌ |  | 시작 시간                                                               |
+| startAt            | DATETIME(6) | ⭕ |  | 시작 시간                                                               |
 | endAt              | DATETIME(6) | ⭕ |  | 종료 시간                                                               |
 | estimatedTimeRange | VARCHAR(20) | ⭕ |  | MINUTE_UNDER_30/MINUTE_30_TO_60/HOUR_1_TO_2/HOUR_2_TO_4/HOUR_OVER_4 |
-| focusLevel         | INTEGER | ❌ |  | 1~10                                                                |
+| focusLevel         | INTEGER | ⭕ |  | 1~10                                                                |
 | isUrgent           | TINYINT(1) | ⭕ |  | 긴급 여부                                                               |
 | createdAt          | DATETIME(6) | ❌ |  | 생성 시간                                                               |
 | updatedAt          | DATETIME(6) | ❌ |  | 수정 시간                                                               |
@@ -342,7 +343,6 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 | id | BIGINT | ❌ | PK | 식별키 |
 | dayReflectionId | BIGINT | ❌ | IDX*, FK | 회고 |
 | imageId | BIGINT | ❌ | FK | 이미지 |
-| scheduleId | BIGINT | ❌ | FK | 관련 일정 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
@@ -404,15 +404,15 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 - FK: ownerId → Users.id
 
 | 컬럼   | 타입           | NULL | KEY | 역할     |
-|------|--------------| --- |-----|--------|
-| id   | BIGINT       | ❌ | PK  | 식별키    |
-| ownerId | BIGINT       | ❌ | FK  | 방장     |
+|------|--------------| --- |---|--------|
+| id   | BIGINT       | ❌ | PK | 식별키    |
+| ownerId | BIGINT       | ❌ |   | 방장     |
 | title | VARCHAR(25)  | ❌ | IDX* | 채팅방 이름 |
-| type | VARCHAR(20)  | ❌ |     | 채팅방 타입 |
-| description | VARCHAR(125) | ❌ |     | 설명     |
-| maxParticipants | INTEGER      | ❌ |     | 최대 인원  |
-| createdAt | DATETIME(6)  | ❌ |     | 생성 시간  |
-| updatedAt | DATETIME(6)  | ❌ |     | 수정 시간  |
+| type | VARCHAR(20)  | ❌ |   | 채팅방 타입 |
+| description | VARCHAR(125) | ❌ |   | 설명     |
+| maxParticipants | INTEGER      | ❌ |   | 최대 인원  |
+| createdAt | DATETIME(6)  | ❌ |   | 생성 시간  |
+| updatedAt | DATETIME(6)  | ❌ |   | 수정 시간  |
 | deletedAt | DATETIME(6)  | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
@@ -598,15 +598,15 @@ dayReflectionId에 비해 userId를 통해 더 효과적으로 결과를 걸러�
 > 
 - FK: reportId → Report.id
 
-| 컬럼 | 타입 | NULL | KEY | 역할 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | ❌ | PK | 식별키 |
-| reportId | BIGINT | ❌ | IDX*, FK | 리포트 |
-| date | DATE | ❌ |  | 일자 |
+| 컬럼              | 타입 | NULL | KEY | 역할 |
+|-----------------| --- | --- | --- | --- |
+| id              | BIGINT | ❌ | PK | 식별키 |
+| reportId        | BIGINT | ❌ | IDX*, FK | 리포트 |
+| reportDate      | DATE | ❌ |  | 일자 |
 | achievementRate | INTEGER | ❌ |  | 성취율(0~100) |
-| createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
-| updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
-| deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
+| createdAt       | DATETIME(6) | ❌ |  | 생성 시간 |
+| updatedAt       | DATETIME(6) | ❌ |  | 수정 시간 |
+| deletedAt       | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
 
 ### 인덱스 설정(IDX)
 
