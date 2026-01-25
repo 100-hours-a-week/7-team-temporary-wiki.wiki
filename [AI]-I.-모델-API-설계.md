@@ -1805,7 +1805,6 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "processTime": "number",
   "results": [
     {
-      "userId": "integer",
       "taskId": "integer",
       "dayPlanId": "integer",
       "title": "string",             // 원본 작업 제목
