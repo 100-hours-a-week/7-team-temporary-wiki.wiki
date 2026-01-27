@@ -43,7 +43,7 @@
 | gender | VARCHAR(20) | ❌ |  | MALE/FEMALE |
 | birth | DATE | ❌ |  | 생년월일 |
 | focusTimeZone | VARCHAR(20) | ❌ |  | MORNING/AFTERNOON/EVENING/NIGHT |
-| dayEndTime | TIME | ❌ |  | 하루 종료 기준 |
+| dayEndTime | TIME(6) | ❌ |  | 하루 종료 기준 |
 | createdAt | DATETIME(6) | ❌ |  | 생성 시간 |
 | updatedAt | DATETIME(6) | ❌ |  | 수정 시간 |
 | deletedAt | DATETIME(6) | ⭕ | IDX* | 소프트 삭제 |
