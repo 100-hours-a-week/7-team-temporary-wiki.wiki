@@ -11,3 +11,6 @@
 
 2025-01-22
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/138
+
+2025-01-28
+- https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/194
