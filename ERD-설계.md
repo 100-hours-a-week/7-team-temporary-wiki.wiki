@@ -168,7 +168,7 @@ uploadStatus를 최상단에 두고 만료시간에 대해 체크할 수 있도�
 | --- | --- | --- | --- | --- |
 | id | BIGINT | ❌ | PK | 식별키 |
 | userId | BIGINT | ❌ | IDX*, FK | 대상 유저 |
-| type | VARCHAR(20) | ❌ |  | SCHEDULE_REMINDER/AI_ARRANGE_DONE/FRIEND_REQUESTED/FRIEND_CREATED<br/>POST_LIKED/REPORT_CREATED/CHAT_MESSAGE |
+| type | VARCHAR(20) | ❌ |  | SCHEDULE_CREATED/SCHEDULE_REMINDER/AI_ARRANGE_DONE/FRIEND_REQUESTED/FRIEND_CREATED<br/>POST_LIKED/REPORT_CREATED/CHAT_MESSAGE |
 | title | VARCHAR(30) | ❌ |  | 제목 |
 | content | VARCHAR(100) | ❌ |  | 내용 |
 | status | VARCHAR(20) | ❌ |  | PENDING/SENT/FAILED |
