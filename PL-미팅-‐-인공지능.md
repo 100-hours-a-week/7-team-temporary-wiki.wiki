@@ -1,4 +1,4 @@
-### issue 링크
+### PL 미팅 링크
 
 2025-01-06 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/12
