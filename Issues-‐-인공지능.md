@@ -1,16 +1,16 @@
 ### issue 링크
 
-2025-01-06
+2025-01-06 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/12
 
-2025-01-09
+2025-01-09 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/20
 
-2025-01-20
+2025-01-20 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/112
 
-2025-01-22
+2025-01-22 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/138
 
-2025-01-28
+2025-01-28 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/194
