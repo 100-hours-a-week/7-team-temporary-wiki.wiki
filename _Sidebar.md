@@ -7,7 +7,6 @@
 - [[7조 미팅]]
 - [[Daily‐Scrum]]
 - [[팀 프로젝트 기획 및 설계 가이드]]
-- [[Retrospective log]]
 
 ---
 
@@ -28,6 +27,7 @@
 - [[Release Planning]]
 - [[Review]]
 - [[Retrospective]]
+- [[Retrospective log]]
 
 ---
 
