@@ -7,8 +7,7 @@
 
 sam     |   ran  |  colie  |   roy   |   max
 --      |    --  |   --    |     --  |   --
-사진 입력 | 사진 입력 | 사진 입력 | 사진 입력 | 사진 입력 | 
-
+사진 입력 | 사진 입력 | 사진 입력 | 사진 입력 | <img width="200" height="200" alt="ai_color_max ji" src="https://github.com/user-attachments/assets/78e074f4-538d-4ba1-b806-10e2a1c53745" /> | 
 
 
 
