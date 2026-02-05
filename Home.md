@@ -7,7 +7,7 @@
 
 sam     |   ran  |  colie  |   roy   |   max
 --      |    --  |   --    |     --  |   --
-사진 입력 | 사진 입력 | 사진 입력 | 사진 입력 | <img width="100" height="100" alt="ai_color_max ji" src="https://github.com/user-attachments/assets/78e074f4-538d-4ba1-b806-10e2a1c53745" /> | 
+사진 입력 | 사진 입력 | 사진 입력 | 사진 입력 | <img width="100" height="100" alt="AvatarStickers_20260205_160019_17702748196850" src="https://github.com/user-attachments/assets/1d4d8e08-8021-4e94-bd16-e8c7818cb38d" /> | 
 
 
 
