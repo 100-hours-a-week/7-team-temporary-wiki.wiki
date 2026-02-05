@@ -8,3 +8,6 @@
 
 2026-02-05 LangGraph 라이브러리 추가
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/234
+
+2026-02-05 개인화 AI API 구조 변경 
+- https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/252
