@@ -6,5 +6,5 @@
 2026-02-04 스테이징 서버 DB 추가
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/221
 
-2026-02-05
+2026-02-05 LangGraph 라이브러리 추가
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/234
