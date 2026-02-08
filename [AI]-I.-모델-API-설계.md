@@ -1,11 +1,12 @@
-## 최종 수정일 : 2026년 1월 15일   
+## 최종 수정일 : 2026년 2월 06일   
 > 수정 이력
 > - 26.01.09 AI 플래너 생성 API 명세서 초안 작성 (`who_change`, `is_excluded_Task`, `is_Todolist` 변수명 가칭)  
 > - 26.01.11 개인화 AI, 주간 레포트 작성 API 명세서 초안 작성
 > - 26.01.12 AI 플래너 생성 API 변수 변경 수정 (`who_change`, `is_excluded_Task`, `is_Todolist`)
 > - 26.01.14 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 초안 작성  
 > - 26.01.15 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 구조 수정
-> - 26.01.22 POST /ai/v1/planners `children` 로직 추가
+> - 26.01.22 POST /ai/v1/planners `children` 로직 추가  
+> - 26.02.08 POST /ai/v1/personalizations/ingest 역할 및 구조 변경
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
@@ -452,310 +453,47 @@ class PlannerGenerateResponse(BaseModel):
 ```python
 from __future__ import annotations
 
-from datetime import datetime
-from enum import Enum
-from typing import Annotated, List, Optional
+from datetime import date
+from typing import List
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-TimeHHMM = Annotated[
-    str,
-    Field(
-        pattern=r"^(?:[01]\d|2[0-3]):[0-5]\d$",
-        description="24시간제 HH:MM 형식",
-        examples=["09:30", "18:00", "23:59"],
-    ),
-]
+from pydantic import BaseModel, ConfigDict, Field
 
 
-def _hhmm_to_minutes(t: str) -> int:
-    hh, mm = t.split(":")
-    return int(hh) * 60 + int(mm)
-```
-
-### 1) Enum (POST /ai/v1/personalizations/ingest)
-### **↑** [목차로 돌아가기](#목차)
-
-```python
-class Gender(str, Enum):
-    """
-    Users.gender를 API 계약으로 제한하기 위한 Enum.
-
-    - DB는 VARCHAR일 수 있으나, 모델 학습/개인화 파라미터 생성 시 일관성을 위해 제한.
-    - 서비스 정책에 따라 OTHER 등을 확장 가능.
-    """
-    MALE = "MALE"
-    FEMALE = "FEMALE"
-    OTHER = "OTHER"
-
-
-class FocusTimeZone(str, Enum):
-    """
-    Users.focusTimeZone(사용자 몰입 가능 시간대).
-
-    개인화에서의 활용 예:
-    - 몰입 시간대에 배치된 작업의 완료율/연장 빈도 기반 선호 가중치 업데이트
-    """
-    MORNING = "MORNING"
-    AFTERNOON = "AFTERNOON"
-    EVENING = "EVENING"
-    NIGHT = "NIGHT"
-
-
-class ScheduleStatus(str, Enum):
-    """
-    Schedule.status(일정 완료 상태).
-    - TODO: 미완료
-    - DONE: 완료 처리됨
-    """
-    TODO = "TODO"
-    DONE = "DONE"
-
-
-class TaskType(str, Enum):
-    """
-    Schedule.type(일정 타입).
-    - FIXED: 사용자 고정 시간
-    - FLEX : AI 배치 대상
-    """
-    FIXED = "FIXED"
-    FLEX = "FLEX"
-
-
-class AssignedBy(str, Enum):
-    """
-    Schedule.assignedBy(배치/할당 주체).
-
-    기본 규칙(플래너 생성 API와 동일):
-    - type=FIXED -> USER
-    - type=FLEX  -> AI
-    """
-    USER = "USER"
-    AI = "AI"
-
-
-class AssignmentStatus(str, Enum):
-    """
-    Schedule.assignmentStatus(배치 상태 통합 값).
-
-    - NOT_ASSIGNED: 배치되지 않음(= Todo에 존재)
-    - ASSIGNED: 플래너에 배치됨
-    - EXCLUDED: 제외 리스트로 이동
-    """
-    NOT_ASSIGNED = "NOT_ASSIGNED"
-    ASSIGNED = "ASSIGNED"
-    EXCLUDED = "EXCLUDED"
-
-
-class EstimatedTimeRange(str, Enum):
-    """
-    Schedule.estimatedTimeRange(예상 소요 시간 구간).
-
-    개인화에서의 활용 예:
-    - 사용자 실제 수정(CHANGE_DURATION) 패턴과 결합해 '예상시간 보정' 파라미터 생성
-    """
-    MINUTE_UNDER_30 = "MINUTE_UNDER_30"
-    MINUTE_30_TO_60 = "MINUTE_30_TO_60"
-    HOUR_1_TO_2 = "HOUR_1_TO_2"
-    HOUR_2_TO_4 = "HOUR_2_TO_4"
-    HOUR_OVER_4 = "HOUR_OVER_4"
-
-
-class ScheduleHistoryEventType(str, Enum):
-    """
-    ScheduleHistory.eventType(사용자 편집 이벤트 타입).
-
-    - ASSIGN_TIME: 시간 배치 확정(예: null -> 13:00~14:00)
-    - MOVE_TIME: 시간대 이동(예: 13:00~14:00 -> 14:00~15:00)
-    - CHANGE_DURATION: 길이 변경(예: 13:00~14:00 -> 13:00~15:00)
-    """
-    ASSIGN_TIME = "ASSIGN_TIME"
-    MOVE_TIME = "MOVE_TIME"
-    CHANGE_DURATION = "CHANGE_DURATION"
-```
-
-
-### 2) Request Models (POST /ai/v1/personalizations/ingest)
-### **↑** [목차로 돌아가기](#목차)
-```python
-class PersonalizationUserInput(BaseModel):
-    """
-    [요청] Users 테이블 기반 사용자 정보.
-
-    목적
-    - 개인화 파라미터 생성의 '기본 사용자 컨텍스트' 입력.
-
-    필드 설명
-    - userId: Users.User_id
-    - gender: Users.gender
-    - age: 백엔드가 birth 등을 가공하여 정수로 제공
-    - focusTimeZone: Users.focusTimeZone
-    - dayEndTime: Users.dayEndTime을 백엔드가 HH:MM으로 변환하여 제공
-    """
-    model_config = ConfigDict(populate_by_name=True)
-
-    user_id: int = Field(..., alias="userId", description="Users.User_id", example=123456789)
-    gender: Gender = Field(..., description="Users.gender", example="MALE")
-    age: int = Field(..., ge=0, le=130, description="나이(정수, 백엔드 가공)", example=26)
-    focus_time_zone: FocusTimeZone = Field(..., alias="focusTimeZone", description="몰입 시간대", example="EVENING")
-    day_end_time: TimeHHMM = Field(..., alias="dayEndTime", description="하루 마무리 시간(HH:MM)", example="23:00")
-
-```
-```python
-class ScheduleIngestItem(BaseModel):
-    """
-    [요청] Schedule 테이블 기반 작업(일정) 데이터.
-
-    목적
-    - 해당 날짜 플래너에서 각 작업이 어떤 상태로 종료되었는지(DONE/TODO)
-    - 배치 상태가 어땠는지(ASSIGNED/EXCLUDED/NOT_ASSIGNED)
-    - 작업 특성(예상시간/몰입도/급함)을 포함하여 개인화 파라미터를 갱신한다.
-
-    시간 규칙
-    - assignmentStatus=ASSIGNED -> startAt/endAt(HH:MM) 필수
-    - NOT_ASSIGNED/EXCLUDED -> startAt/endAt은 null
-    """
-    model_config = ConfigDict(populate_by_name=True)
-
-    task_id: int = Field(..., alias="taskId", description="Schedule.Task_id", example=1)
-    day_plan_id: int = Field(..., alias="dayPlanId", description="Schedule.dayPlanId", example=101)
-
-    title: str = Field(..., max_length=60, description="작업 제목(개인화 학습에 사용)", example="통계학 실습 과제")
-    status: ScheduleStatus = Field(..., description="완료 상태", example="DONE")
-    type: TaskType = Field(..., description="작업 타입", example="FLEX")
-
-    assigned_by: AssignedBy = Field(..., alias="assignedBy", description="배치 주체", example="AI")
-    assignment_status: AssignmentStatus = Field(..., alias="assignmentStatus", description="배치 상태", example="ASSIGNED")
-
-    start_at: Optional[TimeHHMM] = Field(
-        None, alias="startAt", description="시작 시간(HH:MM). ASSIGNED면 필수", example="21:15"
-    )
-    end_at: Optional[TimeHHMM] = Field(
-        None, alias="endAt", description="종료 시간(HH:MM). ASSIGNED면 필수", example="22:45"
-    )
-
-    estimated_time_range: Optional[EstimatedTimeRange] = Field(
-        None, alias="estimatedTimeRange", description="예상 소요 시간 구간", example="HOUR_1_TO_2"
-    )
-    focus_level: Optional[int] = Field(
-        None, alias="focusLevel", ge=1, le=10, description="몰입도(1~10)", example=8
-    )
-    is_urgent: Optional[bool] = Field(None, alias="isUrgent", description="급해요 여부", example=True)
-
-    @model_validator(mode="after")
-    def _validate_rules(self) -> "ScheduleIngestItem":
-        # type 기반 assignedBy 기본 규칙
-        if self.type == TaskType.FIXED and self.assigned_by != AssignedBy.USER:
-            raise ValueError("type=FIXED 인 경우 assignedBy는 USER여야 합니다.")
-        if self.type == TaskType.FLEX and self.assigned_by != AssignedBy.AI:
-            raise ValueError("type=FLEX 인 경우 assignedBy는 AI여야 합니다.")
-
-        # assignmentStatus 기반 시간 규칙
-        if self.assignment_status == AssignmentStatus.ASSIGNED:
-            if self.start_at is None or self.end_at is None:
-                raise ValueError("assignmentStatus=ASSIGNED 인 경우 startAt/endAt은 필수입니다.")
-            if _hhmm_to_minutes(self.end_at) <= _hhmm_to_minutes(self.start_at):
-                raise ValueError("endAt은 startAt보다 뒤여야 합니다.")
-        else:
-            if self.start_at is not None or self.end_at is not None:
-                raise ValueError("assignmentStatus가 ASSIGNED가 아닌 경우 startAt/endAt은 null이어야 합니다.")
-
-        return self
-```
-```python
-class ScheduleHistoryIngestItem(BaseModel):
-    """
-    [요청] ScheduleHistory 테이블 기반 변경 이력 데이터.
-
-    핵심 포인트
-    - createdAt(DATETIME(6))를 포함한다.
-    - 하나의 작업(taskId)에 대해 수정이 여러 번 발생한 경우,
-      AI는 createdAt을 기준으로 정렬하여 '수정 시퀀스'를 재구성한다.
-
-    필드 설명
-    - scheduleId: ScheduleHistory.scheduleId (= Schedule.taskId)
-    - eventType: ASSIGN_TIME / MOVE_TIME / CHANGE_DURATION
-    - prevStartAt/prevEndAt/newStartAt/newEndAt: HH:MM (단, ASSIGN_TIME의 prev는 null 가능)
-    - createdAt: DATETIME(6) (예: "2026-01-10T21:40:15.123456")
-      * 백엔드가 DB의 DATETIME(6)을 ISO 8601로 변환하여 전달
-    """
-    model_config = ConfigDict(populate_by_name=True)
-
-    schedule_id: int = Field(..., alias="scheduleId", description="ScheduleHistory.scheduleId (= taskId)", example=2)
-    event_type: ScheduleHistoryEventType = Field(..., alias="eventType", description="이벤트 타입", example="MOVE_TIME")
-
-    prev_start_at: Optional[TimeHHMM] = Field(None, alias="prevStartAt", description="변경 전 시작(HH:MM)", example="20:30")
-    prev_end_at: Optional[TimeHHMM] = Field(None, alias="prevEndAt", description="변경 전 종료(HH:MM)", example="22:00")
-
-    new_start_at: Optional[TimeHHMM] = Field(None, alias="newStartAt", description="변경 후 시작(HH:MM)", example="21:15")
-    new_end_at: Optional[TimeHHMM] = Field(None, alias="newEndAt", description="변경 후 종료(HH:MM)", example="22:45")
-
-    created_at: datetime = Field(
-        ...,
-        alias="createdAt",
-        description="이벤트 발생 시각(DATETIME(6) -> ISO 8601). 수정 시퀀스 정렬에 사용",
-        examples=["2026-01-10T21:40:15.123456"],
-    )
-
-    @model_validator(mode="after")
-    def _validate_history(self) -> "ScheduleHistoryIngestItem":
-        # new 값은 원칙적으로 필수(변경 결과)
-        if self.new_start_at is None or self.new_end_at is None:
-            raise ValueError("newStartAt/newEndAt은 필수입니다.")
-        if _hhmm_to_minutes(self.new_end_at) <= _hhmm_to_minutes(self.new_start_at):
-            raise ValueError("newEndAt은 newStartAt보다 뒤여야 합니다.")
-
-        # MOVE_TIME / CHANGE_DURATION은 prev도 필수
-        if self.event_type in (ScheduleHistoryEventType.MOVE_TIME, ScheduleHistoryEventType.CHANGE_DURATION):
-            if self.prev_start_at is None or self.prev_end_at is None:
-                raise ValueError("MOVE_TIME/CHANGE_DURATION 인 경우 prevStartAt/prevEndAt이 필요합니다.")
-            if _hhmm_to_minutes(self.prev_end_at) <= _hhmm_to_minutes(self.prev_start_at):
-                raise ValueError("prevEndAt은 prevStartAt보다 뒤여야 합니다.")
-
-        # ASSIGN_TIME은 prev가 null일 수 있음(최초 배치)
-        return self
-```
-```python
 class PersonalizationIngestRequest(BaseModel):
     """
     [요청] POST /ai/v1/personalizations/ingest Request Body.
 
     목적
-    - 플래너 종료 48시간 후, Backend가 수집 데이터를 한 번에 전달한다.
-    - AI 서버는 이를 기반으로 개인화 파라미터를 생성해 AI DB에 저장한다.
+    - 특정 날짜(targetDate)에 대해, 지정된 사용자 목록(userIds)의 개인화 파라미터 생성을 요청한다.
+    - 백엔드가 DB에 쌓인 데이터를 기반으로 AI 서버에 트리거를 보낸다.
 
     구성
-    - user: Users 기반 사용자 정보(가공 포함: age)
-    - schedules: Schedule 기반 해당 날짜 작업 목록
-    - scheduleHistories: ScheduleHistory 기반 변경 이력(정렬 키: createdAt)
+    - userIds: 대상 사용자 ID 목록 (List[BIGINT])
+    - targetDate: 대상 날짜 (YYYY-MM-DD)
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    user: PersonalizationUserInput = Field(..., description="Users 기반 사용자 정보")
-    schedules: List[ScheduleIngestItem] = Field(default_factory=list, description="Schedule 기반 작업 목록")
-    schedule_histories: List[ScheduleHistoryIngestItem] = Field(
-        default_factory=list,
-        alias="scheduleHistories",
-        description="ScheduleHistory 기반 변경 이력 목록(createdAt으로 정렬 가능)",
-    )
+    user_ids: List[int] = Field(..., alias="userIds", description="대상 사용자 ID 목록")
+    target_date: date = Field(..., alias="targetDate", description="대상 날짜 (YYYY-MM-DD)")
 ```
 
-### 3) Response Models (POST /ai/v1/personalizations/ingest)
+### 1) Response Models (POST /ai/v1/personalizations/ingest)
 ### **↑** [목차로 돌아가기](#목차)
 ```python
 class PersonalizationIngestResponse(BaseModel):
     """
-    [응답] 저장 결과만 반환(요구사항).
+    [응답] POST /ai/v1/personalizations/ingest Response Body.
 
-    - success: AI DB 저장 성공 여부
-    - processTime: 처리 시간(초)
-    - message: 결과 메시지(예: '저장 성공')
+    - success: 성공 여부
+    - userIds: 요청받은(처리 시도한) 사용자 ID 목록 그대로 반환
+    - message: 결과 메시지
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    success: bool = Field(..., description="저장 성공 여부", example=True)
-    process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", example=0.84)
-    message: str = Field(..., description="결과 메시지", example="저장 성공")
+    success: bool = Field(..., description="성공 여부", example=True)
+    user_ids: List[int] = Field(..., alias="userIds", description="처리 대상 사용자 ID 목록", example=[123456789, 987654321])
+    message: str = Field(..., description="결과 메시지", example="Ingest triggered successfully")
+    process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", example=0.12)
 ```
 
 ## II-3. 주간 레포트 작성 (POST /ai/v2/reports/weekly)
@@ -1805,6 +1543,7 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "processTime": "number",
   "results": [
     {
+      "userId": "integer",
       "taskId": "integer",
       "dayPlanId": "integer",
       "title": "string",             // 원본 작업 제목
@@ -1984,167 +1723,32 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ### **↑** [목차로 돌아가기](#목차)
 ```json
 {
-  "user": {
-    "userId": "integer",           // Users.User_id
-    "gender": "string",            // "MALE" | "FEMALE" | "OTHER"
-    "age": "integer",              // 백엔드 가공 정수 (예: 26)
-    "focusTimeZone": "string",     // "MORNING" | "AFTERNOON" | "EVENING" | "NIGHT"
-    "dayEndTime": "string"         // "HH:MM" (예: "23:00")
-  },
-
-  "schedules": [
-    {
-      "taskId": "integer",              // Schedule.Task_id
-      "dayPlanId": "integer",           // Schedule.dayPlanId
-
-      "title": "string",                // 작업 제목(개인화 학습에 사용)
-      "status": "string",               // "TODO" | "DONE"
-      "type": "string",                 // "FIXED" | "FLEX"
-
-      "assignedBy": "string",           // "USER" | "AI"
-      "assignmentStatus": "string",     // "NOT_ASSIGNED" | "ASSIGNED" | "EXCLUDED"
-
-      "startAt": "string",              // "HH:MM" | null (ASSIGNED면 필수)
-      "endAt": "string",                // "HH:MM" | null (ASSIGNED면 필수)
-
-      "estimatedTimeRange": "string",   // Enum 또는 null
-                                       // "MINUTE_UNDER_30" | "MINUTE_30_TO_60" |
-                                       // "HOUR_1_TO_2" | "HOUR_2_TO_4" | "HOUR_OVER_4"
-      "focusLevel": "integer",          // 1~10 또는 null
-      "isUrgent": "boolean"             // true/false 또는 null
-    }
-  ],
-
-  "scheduleHistories": [
-    {
-      "scheduleId": "integer",          // ScheduleHistory.scheduleId (= Schedule.taskId)
-      "eventType": "string",            // "ASSIGN_TIME" | "MOVE_TIME" | "CHANGE_DURATION"
-
-      "prevStartAt": "string",          // "HH:MM" | null (ASSIGN_TIME은 null 가능)
-      "prevEndAt": "string",            // "HH:MM" | null (ASSIGN_TIME은 null 가능)
-
-      "newStartAt": "string",           // "HH:MM" (필수)
-      "newEndAt": "string",             // "HH:MM" (필수)
-
-      "createdAt": "string"             // DATETIME(6) (예: "2026-01-10T21:40:15.123456")
-                                       // 한 작업에서 여러 이벤트 발생 시, 정렬 기준으로 사용
-    }
-  ]
+  "userIds": ["integer"],        // List[BIGINT]
+  "targetDate": "string"         // "YYYY-MM-DD"
 }
-
 ```
 
 ### 2) Personalizations Request 예시: 
 ### **↑** [목차로 돌아가기](#목차)
 ```json
 {
-  "user": {
-    "userId": 123456789,
-    "gender": "MALE",
-    "age": 26,
-    "focusTimeZone": "EVENING",
-    "dayEndTime": "23:00"
-  },
-  "schedules": [
-    {
-      "taskId": 1,
-      "dayPlanId": 101,
-      "title": "팀 주간회의",
-      "status": "DONE",
-      "type": "FIXED",
-      "assignedBy": "USER",
-      "assignmentStatus": "ASSIGNED",
-      "startAt": "19:00",
-      "endAt": "20:00",
-      "estimatedTimeRange": null,
-      "focusLevel": null,
-      "isUrgent": null
-    },
-    {
-      "taskId": 2,
-      "dayPlanId": 101,
-      "title": "통계학 실습 과제",
-      "status": "DONE",
-      "type": "FLEX",
-      "assignedBy": "AI",
-      "assignmentStatus": "ASSIGNED",
-      "startAt": "21:15",
-      "endAt": "22:45",
-      "estimatedTimeRange": "HOUR_1_TO_2",
-      "focusLevel": 8,
-      "isUrgent": true
-    },
-    {
-      "taskId": 3,
-      "dayPlanId": 101,
-      "title": "운동",
-      "status": "TODO",
-      "type": "FLEX",
-      "assignedBy": "AI",
-      "assignmentStatus": "EXCLUDED",
-      "startAt": null,
-      "endAt": null,
-      "estimatedTimeRange": "MINUTE_30_TO_60",
-      "focusLevel": 5,
-      "isUrgent": false
-    },
-    {
-      "taskId": 4,
-      "dayPlanId": 101,
-      "title": "독서",
-      "status": "TODO",
-      "type": "FLEX",
-      "assignedBy": "AI",
-      "assignmentStatus": "NOT_ASSIGNED",
-      "startAt": null,
-      "endAt": null,
-      "estimatedTimeRange": "HOUR_1_TO_2",
-      "focusLevel": 6,
-      "isUrgent": false
-    }
+  "userIds": [
+    123456789,
+    123456790
   ],
-  "scheduleHistories": [
-    {
-      "scheduleId": 2,
-      "eventType": "ASSIGN_TIME",
-      "prevStartAt": null,
-      "prevEndAt": null,
-      "newStartAt": "21:15",
-      "newEndAt": "22:45",
-      "createdAt": "2026-01-10T19:05:10.123456"
-    },
-    {
-      "scheduleId": 2,
-      "eventType": "MOVE_TIME",
-      "prevStartAt": "20:30",
-      "prevEndAt": "22:00",
-      "newStartAt": "21:15",
-      "newEndAt": "22:45",
-      "createdAt": "2026-01-10T19:10:40.456789"
-    },
-    {
-      "scheduleId": 2,
-      "eventType": "CHANGE_DURATION",
-      "prevStartAt": "21:15",
-      "prevEndAt": "22:15",
-      "newStartAt": "21:15",
-      "newEndAt": "22:45",
-      "createdAt": "2026-01-10T19:18:05.987654"
-    }
-  ]
+  "targetDate": "2026-01-15"
 }
-
 ```
 
 ### 3) Personalizations Response Body (200 OK):
 ### **↑** [목차로 돌아가기](#목차)
 ```json
 {
-  "success": "boolean",      // 저장 성공 여부
-  "processTime": "number",   // 서버 처리 시간(초)
-  "message": "string"        // 결과 메시지(예: "저장 성공")
+  "success": "boolean",          // 성공 여부
+  "processTime": "number",       // 처리 시간
+  "userIds": ["integer"],        // 처리 대상 사용자 ID 목록
+  "message": "string"            // 결과 메시지
 }
-
 ```
 
 ### 4) Personalizations Response (200 OK) 예시: 
@@ -2152,10 +1756,13 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ```json
 {
   "success": true,
-  "processTime": 0.84,
-  "message": "저장 성공"
+  "processTime": 0.12,
+  "userIds": [
+    123456789,
+    123456790
+  ],
+  "message": "Ingest triggered successfully"
 }
-
 ```
 
 ### 5) Personalizations Response (400 Bad Request): 
@@ -2164,72 +1771,23 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ```json
 {
   "success": false,
-  "processTime": 0.02,
+  "processTime": 0.01,
   "errorCode": "PERSONALIZATION_INGEST_BAD_REQUEST",
   "message": "요청 형식이 올바르지 않습니다.",
   "details": [
     {
-      "field": "user",
-      "reason": "필수 객체가 누락되었습니다.",
-      "received": null
+      "field": "userIds",
+      "reason": "userIds는 비어있을 수 없습니다.",
+      "received": []
     }
   ],
   "traceId": "2b1e0f2a-6c2a-4a9b-8d5a-6d4b2c1a9f10"
 }
-
 ```
 
-### 6) Personalizations Response (409 Conflict)
+### 6) Personalizations Response (500 Internal Server Error) 
 ### **↑** [목차로 돌아가기](#목차)
-- 데이터 충돌/정책 위반: scheduleId 매핑 불일치 등
-```json
-{
-  "success": false,
-  "processTime": 0.03,
-  "errorCode": "PERSONALIZATION_INGEST_CONFLICT",
-  "message": "요청 데이터가 서로 충돌합니다.",
-  "details": [
-    {
-      "field": "scheduleHistories[2].scheduleId",
-      "reason": "scheduleId는 schedules[].taskId 중 하나와 일치해야 합니다.",
-      "received": 999
-    }
-  ],
-  "traceId": "b83a3f2c-2d1e-4a1c-9db1-1b2c3d4e5f60"
-}
-
-
-```
-
-### 7) Personalizations Response (422 Unprocessable Entity) 
-### **↑** [목차로 돌아가기](#목차)
-- 값 검증 실패: HH:MM / createdAt 포맷 등
-```json
-{
-  "success": false,
-  "processTime": 0.01,
-  "errorCode": "PERSONALIZATION_INGEST_VALIDATION_ERROR",
-  "message": "입력 값 검증에 실패했습니다.",
-  "details": [
-    {
-      "field": "schedules[1].startAt",
-      "reason": "시간 형식은 HH:MM 이어야 합니다.",
-      "received": "9:3"
-    },
-    {
-      "field": "scheduleHistories[0].createdAt",
-      "reason": "DATETIME(6) 형식(ISO 8601, 마이크로초 포함)이어야 합니다.",
-      "received": "2026/01/10 19:05:10"
-    }
-  ],
-  "traceId": "7d0c4d1a-9b55-4df8-9a2c-6a4f8f5d9c31"
-}
-
-```
-
-### 8) Personalizations Response (500 Internal Server Error) 
-### **↑** [목차로 돌아가기](#목차)
-- 개인화 파라미터 생성/저장 중 내부 오류
+- 내부 오류
 ```json
 {
   "success": false,
@@ -2239,27 +1797,6 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "details": [],
   "traceId": "0c1a2b3c-4d5e-6f70-8a9b-1c2d3e4f5a6b"
 }
-
-```
-
-### 9) Personalizations Response (503 Service Unavailable) 
-### **↑** [목차로 돌아가기](#목차)
-- AI DB/개인화 엔진 장애, 타임아웃 등
-```json
-{
-  "success": false,
-  "processTime": 3.00,
-  "errorCode": "PERSONALIZATION_INGEST_SERVICE_UNAVAILABLE",
-  "message": "현재 개인화 저장 서비스를 사용할 수 없습니다. 잠시 후 다시 시도해주세요.",
-  "details": [
-    {
-      "field": "dependency",
-      "reason": "AI DB timeout"
-    }
-  ],
-  "traceId": "9f7a6b5c-4d3e-2c1b-0a9b-8c7d6e5f4a32"
-}
-
 ```
 
 ## IV-3. 엔드포인트 : POST /ai/v2/reports/weekly
