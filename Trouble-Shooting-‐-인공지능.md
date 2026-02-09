@@ -11,3 +11,6 @@
 
 2026-02-05 개인화 AI API 구조 변경 
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/252
+
+2026-02-08 엑사원 업데이트
+- https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/254
