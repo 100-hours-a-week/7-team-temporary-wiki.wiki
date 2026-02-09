@@ -1,4 +1,4 @@
-## 최종 수정일 : 2026년 1월 20일   
+## 최종 수정일 : 2026년 2월 9일   
 > 수정 이력
 > - 26.01.07 LLM 정량적 평가 지표 초안 작성  
 > - 26.01.12 LLM 정성적, DB 정량적 평가 지표 초안 작성  
@@ -7,6 +7,7 @@
 > - 26.01.19 RunPod 챗봇 및 부하 테스트 결과 업데이트 / 정성적 평가 사례 분석 추가
 > - 26.01.19 레포트 챗봇 정성적 평가 설계(I-3) 및 섹션(1-2-3) 추가
 > - 26.01.20 `Weekly Report Generator` OpenAI사의 ChatGPT 모델 추가 평가
+> - 26.02.09 RunPod 챗봇 4종(Midm, Kanana, A.X, SOLAR) 추가 평가 완료
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 
@@ -158,7 +159,7 @@
 ### **↑** [목차로 돌아가기](#목차)
 |구분 | RunPod Pods (Community Cloud) |
 | -- | -- | 
-|사용 모델 | google/gemma-2-9b-it <br> meta-llama/Llama-3.1-8B-Instruct <br> mistralai/Mistral-7B-Instruct-v0.3 <br> Qwen/Qwen2.5-7B-Instruct |
+|사용 모델 | google/gemma-2-9b-it <br> meta-llama/Llama-3.1-8B-Instruct <br> mistralai/Mistral-7B-Instruct-v0.3 <br> Qwen/Qwen2.5-7B-Instruct <br> K-intelligence/Midm-2.0-Mini-Instruct <br> kakaocorp/kanana-1.5-8b-instruct <br> skt/A.X-4.0-Light <br> upstage/SOLAR-10.7B-Instruct-v1.0 |
 |인프라 | NVIDIA RTX 4090 (24GB) x 1 <br> Region : EU-RO-1 |
 
 ### 1-2-2. 정량적 성능 지표 평가표
@@ -189,9 +190,13 @@
 | 모델 | TTFT (첫 토큰 지연 시간, s) | TPOT (토큰당 평균 생성 시간, ms) | E2E Latency (총 응답 시간, s) | TPS (초당 토큰 생성량) | 추정 생성 토큰 수 | 성공률 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | google/gemma-2-9b-it | 0.83 | 22.80 | 4.67 | 43.86 | 168.2 | 50/50 |
-| meta-llama/Llama-3.1-8B-Instruct | 0.81 | ☆17.71 | ☆3.31 | ☆56.48 | 141.4 | 50/50 |
-| mistralai/Mistral-7B-Instruct-v0.3 | 0.75 | 18.16 | 5.54 | 55.08 | ☆264.5 | 50/50 |
-| Qwen/Qwen2.5-7B-Instruct | ☆0.73 | 17.94 | 4.22 | 55.77 | 194.5 | 50/50 |
+| meta-llama/Llama-3.1-8B-Instruct | 0.81 | 17.71 | ☆3.31 | 56.48 | 141.4 | 50/50 |
+| mistralai/Mistral-7B-Instruct-v0.3 | 0.75 | 18.16 | 5.54 | 55.08 | 264.5 | 50/50 |
+| Qwen/Qwen2.5-7B-Instruct | 0.73 | 17.94 | 4.22 | 55.77 | 194.5 | 50/50 |
+| K-intelligence/Midm-2.0-Mini-Instruct | 0.70 | ☆6.46 | 5.27 | ☆154.89 | ☆706.7 | 50/50 |
+| kakaocorp/kanana-1.5-8b-instruct | 0.79 | 17.30 | 10.87 | 57.80 | 582.5 | 50/50 |
+| skt/A.X-4.0-Light | ☆0.63 | 15.44 | 6.85 | 64.78 | 403.0 | 50/50 |
+| upstage/SOLAR-10.7B-Instruct-v1.0 | 1.01 | 25.52 | 4.89 | 39.23 | 150.6 | 50/50 |
 
 ### 1-2-3. 정성적 성능 지표 평가표
 ### **↑** [목차로 돌아가기](#목차)
@@ -202,6 +207,10 @@
 | meta-llama/Llama-3.1-8B-Instruct | 1.88 | 1.98 | 1.98 |46/50 | ☆5.84 / 6 |
 | mistralai/Mistral-7B-Instruct-v0.3 | 0.90| 1.94| 1.53 | 20/50| 4.37 / 6 |
 | Qwen/Qwen2.5-7B-Instruct | 1.78 | 2 | 1.9 | 48/50 | 5.68 / 6 |
+| K-intelligence/Midm-2.0-Mini-Instruct | 1.58 | 1.76 | 1.72 | 43/50 | 5.06 / 6 |
+| kakaocorp/kanana-1.5-8b-instruct | 0.68 | 0.84 | 0.14 | 5/50 | 1.66 / 6 |
+| skt/A.X-4.0-Light | 1.42 | 1.84 | 1.78 | 39/50 | 5.04 / 6 |
+| upstage/SOLAR-10.7B-Instruct-v1.0 | 1.78 | 1.86 | 1.78 | 43/50 | 5.42 / 6 |
 
 #### 대표 사례 분석 (Case Study)
 | 구분 | **Best Case** : `meta-llama/Llama-3.1-8B-Instruct` | **Worst Case** : `istralai/Mistral-7B-Instruct-v0.3` |
@@ -212,7 +221,8 @@
 
 ### 1-2-4. 결론
 - 답변 출력의 안정성의 측면에서는 Qwen2.5-7B-Instruct 모델이 가장 높다.
-- 그러나 정량적, 정성적인 평가 지표가 가장 높은 Llama-3.1-8B-Instruct을 최종 레포트 챗봇 모델로 사용한다.
+- 정량적인 면에서는 K-intelligence/Midm-2.0-Mini-Instruct 모델이 가장 높다.
+- 그러나 정량적, 정성적 두개의 지표가 가장 안정적인 Llama-3.1-8B-Instruct을 최종 레포트 챗봇 모델로 사용한다.
 
 ## 1-3. RunPod 부하 테스트
 ### **↑** [목차로 돌아가기](#목차)
