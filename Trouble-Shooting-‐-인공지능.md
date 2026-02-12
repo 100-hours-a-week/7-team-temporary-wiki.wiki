@@ -14,3 +14,6 @@
 
 2026-02-08 엑사원 업데이트
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/254
+
+2026-02-12 runpod 구동 안됨
+- https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/273
