@@ -1,12 +1,13 @@
-## 최종 수정일 : 2026년 2월 06일   
+## 최종 수정일 : 2026년 2월 12일   
 > 수정 이력
 > - 26.01.09 AI 플래너 생성 API 명세서 초안 작성 (`who_change`, `is_excluded_Task`, `is_Todolist` 변수명 가칭)  
 > - 26.01.11 개인화 AI, 주간 레포트 작성 API 명세서 초안 작성
 > - 26.01.12 AI 플래너 생성 API 변수 변경 수정 (`who_change`, `is_excluded_Task`, `is_Todolist`)
 > - 26.01.14 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 초안 작성  
 > - 26.01.15 챗봇, 실시간 응답 스트림(SSE), 응답 취소 API 명세서 구조 수정
-> - 26.01.22 POST /ai/v1/planners `children` 로직 추가  
-> - 26.02.08 POST /ai/v1/personalizations/ingest 역할 및 구조 변경
+> - 26.01.22 POST /ai/v1/planners `children` 로직 추가
+> - 26.02.08 POST /ai/v1/personalizations/ingest 역할 및 구조 변경 (Full Ingest → Trigger 방식으로 전환)
+> - 26.02.12 POST /ai/v2/reports/weekly (주간 레포트 생성) 명세서 변경 (생성된 레포트 POST => DB에 저장)
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
@@ -120,14 +121,15 @@
 - 결과로 배정된 Task 리스트(시간 포함) 반환
 
 ## I-2. 개인화 AI
-- 백엔드가 주기적으로 보내는 완료 플래너 + 수정이력을 수신
-- 매주 일요일 밤 10시에 이전주 일요일부터 어제자 토요일까지의 모든 플래너 데이터를 AI 서버로 전송
-- 이것을 AI DB에 저장 후 완료 메세지 송출
+- 백엔드 트리거(매주 일요일 밤 10시)로 실행
+- 대상 사용자 ID 목록(`userIds`)과 기준 날짜(`targetDate`)를 수신하여 개인화 분석 시작
+- AI 서버가 직접 필요한 플래너 데이터 및 수정 이력을 조회하여 DB에 저장 후 완료 메시지 송출
 
 ## I-3. 주간 레포트 작성
 - 백엔드 트리거(매주 월요일 0시 20분)로 실행
-- 과거 데이터 기반 레포트 생성(LLM)
-- 결과 레포트 반환(챗봇 대화내역에 삽입해야함)
+- 과거 4주 데이터 기반 레포트 생성(LLM)
+- 생성된 레포트는 AI 서버가 직접 DB(`weekly_reports`)에 저장
+- 백엔드에는 생성 완료 여부(Success/Fail)만 응답
 
 ## I-4-1. 챗봇
 - 백엔드가 reportId 대화창에서의 이번 사용자 입력 + (필요 시) 최근 대화 이력(messages[]) + messageId를 AI 서버로 전달해 응답 생성을 시작한다
@@ -529,31 +531,32 @@ BigInt64 = Annotated[
 ### 1) Request Models (POST /ai/v2/reports/weekly)
 ### **↑** [목차로 돌아가기](#목차)
 ```python
-class WeeklyReportGenerateRequest(BaseModel):
+class WeeklyReportTarget(BaseModel):
     """
-    [요청] POST /ai/v2/reports/weekly
-
-    입력
-    - baseTime(ISO 8601): 기준 시간(월요일이라고 가정). AI는 이 값을 기준으로 과거 1주 데이터를 조회.
-    - reportId(BIGINT): 레포트 식별자(백엔드 발급)
-    - userId(BIGINT): 대상 사용자 식별자
-
-    처리
-    - AI 서버는 /ai/v1/personalizations/ingest로 누적된 내부 데이터를 사용해 레포트를 생성한다.
+    [요청] 주간 레포트 생성 대상 (사용자별)
     """
     model_config = ConfigDict(populate_by_name=True)
 
     report_id: BigInt64 = Field(..., alias="reportId", description="레포트 ID(BIGINT)")
     user_id: BigInt64 = Field(..., alias="userId", description="Users.User_id(BIGINT)")
 
-    base_time: ISO8601DateTime = Field(..., alias="baseTime", description="기준 시각(월요일 가정)")
 
-    @model_validator(mode="after")
-    def _validate_base_time_is_monday(self) -> "WeeklyReportGenerateRequest":
-        # 월요일(Monday=0). '가정'을 계약으로 강제하고 싶으면 유지, 아니면 삭제 가능.
-        if self.base_time.weekday() != 0:
-            raise ValueError("baseTime은 월요일이어야 합니다(주간 레포트 기준 시각).")
-        return self
+class WeeklyReportGenerateRequest(BaseModel):
+    """
+    [요청] POST /ai/v2/reports/weekly
+
+    입력
+    - baseDate(YYYY-MM-DD): 기준 날짜(월요일). 이 날짜 기준 과거 4주 데이터를 조회.
+    - users(List[WeeklyReportTarget]): 레포트 생성 대상 목록 (userId, reportId 쌍)
+
+    처리
+    - AI 서버는 각 user에 대해 비동기/병렬로 레포트를 생성하고 DB에 저장한다.
+    - 전체 요청에 대한 접수/처리 성공 여부를 반환한다. (개별 실패는 서버 로그 확인 필요)
+    """
+    model_config = ConfigDict(populate_by_name=True)
+
+    base_date: date = Field(..., alias="baseDate", description="기준 날짜(Monday, YYYY-MM-DD)")
+    users: List[WeeklyReportTarget] = Field(..., description="생성 대상 목록", min_length=1)
 ```
 
 ### 2) Response Models (POST /ai/v2/reports/weekly)
@@ -564,24 +567,17 @@ class WeeklyReportGenerateResponse(BaseModel):
     [응답] POST /ai/v2/reports/weekly
 
     출력
-    - reportId(BIGINT): 요청과 동일한 레포트 ID
-    - content(VARCHAR(3000)): 생성된 레포트 본문(최대 3000자)
-      - 형태는 MARKDOWN 고정
-    - sendAt(ISO 8601): 백엔드로 전달(발송) 시각
+    - success(bool): 배치 작업 접수/처리 성공 여부
+    - count(int): 처리 요청된 사용자 수
+    - message(str): 결과 메시지
     """
     model_config = ConfigDict(populate_by_name=True)
 
-    success: bool = Field(..., description="레포트 생성 및 전달 성공 여부", example=True)
+    success: bool = Field(..., description="배치 작업 성공 여부", example=True)
     process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", example=2.41)
 
-    report_id: BigInt64 = Field(..., alias="reportId", description="레포트 ID(BIGINT)")
-    content: str = Field(
-        ...,
-        max_length=3000,
-        description="주간 레포트 본문(VARCHAR(3000))",
-        examples=["# 1월 2주차 주간 레포트\n\n- 완료율: 72%\n- ..."],
-    )
-    send_at: ISO8601DateTime = Field(..., alias="sendAt", description="발송 시각(ISO 8601)")
+    count: int = Field(..., description="처리 대상 수", example=10)
+    message: str = Field(..., description="결과 메시지", example="Batch report generation started for 10 users.")
 ```
 
 ## II-4-1. 챗봇 (POST ai/v2/reports/{reportId}/chat/respond)
@@ -1020,16 +1016,17 @@ Backend
       │
       ├─→ Personalization Engine
       │    └─→ POST /ai/v1/personalizations/ingest
-      │        ├─→ (입력) Users + Schedule + ScheduleHistory(1주치)
+      │        ├─→ (입력) userIds, targetDate (트리거)
       │        └─→ (출력) 저장 결과(success/message)
       │    └─→ AI DB (개인화 파라미터 저장소)
       │
       ├─→ Weekly Report Engine
       │    ├─→ (정기 트리거: 매주 월요일 00:20) Backend → AI Server
-      │    │    └─→ POST /ai/v2/reports/weekly (baseTime, reportId, userId)
-      │    ├─→ AI DB (누적 데이터 조회: 개인화/히스토리/성과)
-      │    └─→ Backend (레포트 반환: reportId, content(VARCHAR(3000)), sendAt(ISO 8601))
-      │        └─→ Chat DB / Conversation Store에 seed로 저장
+      │    │    └─→ POST /ai/v2/reports/weekly (baseDate, users[{userId, reportId}])
+      │    ├─→ AI DB (누적 데이터 조회:최근 4주)
+      │    ├─→ Gemini (레포트 생성)
+      │    ├─→ Supabase (저장: weekly_reports 테이블)
+      │    └─→ Backend (완료 응답: success, reportId)
       │
       └─→ Chat Respond Engine (LLM)
           ├─→ POST /ai/v2/reports/{reportId}/chat/respond (응답 생성 시작/접수)
@@ -1128,22 +1125,17 @@ FLEX 작업의 시간 배치/제외 여부를 결정하고 일괄 결과를 반�
 ### **↑** [목차로 돌아가기](#목차)
 #### 주요 기능
 매주 일요일 밤 10시에,  
-Backend가 Users/Schedule/ScheduleHistory 일주일치 데이터(저번주 일요일 ~ 어제자 토요일)를 모아 AI 서버로 전달하면,   
-AI 서버가 이를 기반으로 개인화 파라미터를 생성하여 AI DB에 저장하고,  
+Backend가 대상 사용자 ID 목록(`userIds`)과 기준 날짜(`targetDate`)를 AI 서버로 전달(트리거)하면,  
+AI 서버가 이를 기반으로 내부적으로 데이터를 수집/분석하여 개인화 파라미터를 AI DB에 저장하고,  
 Backend에 “저장 성공/실패” 응답만 반환한다.
 
 #### 핵심 역할
 
-- 사용자 기본 컨텍스트 수집
-  - gender, age(정수), focusTimeZone, dayEndTime 등 개인화의 기준이 되는 “사용자 설정” 입력
+- 대상 유저 트리거 수신
+  - 백엔드로부터 분석이 필요한 `userIds`와 `targetDate` 수신
 
-- 해당 날짜 플래너 결과 수집(Schedule)
-  - 작업별 status(DONE/TODO), type(FIXED/FLEX), assignedBy, assignmentStatus, estimatedTimeRange, focusLevel, isUrgent
-  - 실제 배치된 작업은 startAt/endAt(HH:MM) 포함
-
-- 사용자 수정 패턴 수집(ScheduleHistory)
-  - eventType(ASSIGN_TIME / MOVE_TIME / CHANGE_DURATION) + 변경 전/후 시간(HH:MM)
-  - “시간대를 자주 옮기는지”, “길이를 늘리는지/줄이는지” 같은 행동 특성 학습 근거 확보
+- 자가 데이터 수집 (AI Server 책임 확대)
+  - AI 서버가 직접 DB에서 유저 설정(gender, age, focusTimeZone, dayEndTime) 및 플래너 결과(Schedule), 수정 패턴(ScheduleHistory) 수집
 
 - 개인화 파라미터 생성 및 저장
   - AI 서버 내부에서 개인화 파라미터(예: 시간대 선호 가중치, 과소/과대 추정 보정, 수정 빈도 기반 신뢰도 등) 산출
@@ -1197,74 +1189,61 @@ Backend에 “저장 성공/실패” 응답만 반환한다.
 
 #### 주요 기능
 매주 월요일 00:20에 Backend가 트리거를 보내면,  
-AI 서버는 baseTime(월요일 기준)을 기반으로 직전 1주 데이터를 내부(AI DB)에서 조회하여 **주간 레포트(content)**를 생성하고,  
-reportId, content(VARCHAR(3000)), sendAt(ISO 8601)를 Backend로 반환한다.  
-Backend는 이 레포트를 챗봇 대화 시작점(seed) 으로 저장하여 사용자가 추후 질문할 수 있게 한다.
+AI 서버는 baseDate(월요일 기준 날짜)를 기준으로 **대상 사용자 목록(users)** 전체에 대해 **과거 4주 데이터**를 조회하여 **주간 레포트**를 일괄 생성한다.  
+생성된 레포트는 **AI 서버가 직접 Supabase의 `weekly_reports` 테이블에 저장**하며,  
+Backend에는 전체 배치 작업의 성공 여부만 반환한다.
 
 #### 핵심 역할
 
-- 주간 범위 결정(기준 시간 기반)
+- 대량 처리 (Batch Processing)
+  - 한 번의 API 호출로 여러 명의 사용자(users 리스트)에 대한 레포트 생성을 요청.
+  - AI 서버는 내부적으로 병렬 처리(또는 큐잉)하여 효율적으로 레포트를 생성.
 
-입력 baseTime을 “월요일”로 가정하고, AI 서버가 내부적으로 직전 7일(1주) 데이터를 조회 범위로 산정
-
-예: baseTime=2026-01-12T00:20:00+09:00 → 2026-01-05~2026-01-11 데이터 기반 생성
+- 분석 범위 확대 (4주 컨텍스트)
+  - 입력 baseDate(월요일)을 기준으로 **지난 4주간**의 데이터를 조회.
+  - 단순 1주 성과뿐만 아니라, 월간 추이/변화 패턴을 분석하여 더 깊이 있는 인사이트 제공.
 
 - 내부 누적 데이터 활용
+  - AI 서버는 `planner_records`, `record_tasks`, `schedule_histories` 등 축적된 데이터를 조회.
+  - 별도 입력 데이터 없이 userId와 baseDate만으로 조회.
 
-레포트 원천 데이터는 별도 입력으로 받지 않음
-
-AI 서버는 과거에 수집된 /ai/v1/personalizations/ingest 기반 데이터를 포함해
-개인화 파라미터/플래너 결과/수정 패턴 등 내부 저장소(AI DB)의 누적 데이터를 조회하여 레포트 생성
-
-- 레포트 생성(LLM 기반 요약/해석)
-  - 주간 성과/패턴/개선 포인트를 자연어로 정리
-  - Backend가 챗봇 UI에서 바로 보여줄 수 있도록 MARKDOWN에 맞춘 텍스트 생성
-  - content는 DB 제약에 맞춰 최대 3000자(VARCHAR(3000)) 이내로 생성
-
-- 식별자 및 전달 시각 보장
-  - reportId(BIGINT)를 그대로 반환해 Backend 저장 키로 사용 가능
-  - sendAt(ISO 8601)를 포함하여 “언제 생성/발송된 레포트인지”를 Backend가 기록할 수 있게 함
-
-- 챗봇 대화 시작점(seed) 생성 지원
-  - 응답 content는 Backend가 그대로 챗봇 대화의 첫 메시지로 저장하기 적합한 형태
-  - 사용자는 이후 챗봇 화면에서 해당 레포트를 읽고 후속 질문 가능
+- 레포트 생성 및 DB 저장
+  - Gemini를 통해 MARKDOWN 형식의 레포트 생성.
+  - 생성된 본문을 `weekly_reports` 테이블에 `report_id`와 매핑하여 저장.
+  - **Backend로 본문을 리턴하지 않음.** (Backend는 필요 시 DB에서 조회하거나, 챗봇이 DB를 참조)
 
 #### 입력 데이터 (Backend → AI API) 
 
-- reportId (BIGINT): 레포트 식별자(백엔드 발급)
-- userId (BIGINT): 대상 사용자 ID
-- baseTime (ISO 8601): 기준 시각(월요일 가정, 직전 1주 조회 기준)
+- baseDate (YYYY-MM-DD): 기준 날짜(월요일 가정)
+- users (List): 대상 목록
+  - userId (BIGINT): 대상 사용자 ID
+  - reportId (BIGINT): 레포트 식별자(백엔드 발급)
 
 #### 출력 데이터 (AI API → Backend)
 
 - 공통
-  - success: 작업 성공 여부
+  - success: 작업 및 DB 저장 성공 여부
   - processTime: 서버 처리 시간(초)
-- 레포트 결과
+- 결과
   - reportId (BIGINT)
-  - content (VARCHAR(3000))
-  - sendAt (ISO 8601)
+  - message (String): "생성 완료" 메시지
 
 #### 데이터 흐름
 
 1. (정기 트리거) 매주 월요일 00:20, Backend 스케줄러가 주간 레포트 생성을 트리거
 
-2. Backend → AI API Server: POST /ai/v2/reports/weekly 호출 (baseTime, reportId, userId)
+2. Backend → AI API Server: POST /ai/v2/reports/weekly 호출
 
 3. AI API 내부 처리
-  - baseTime 기준으로 직전 1주 범위 산정
-  - AI DB에서 해당 사용자의 누적 데이터(개인화/이력/성과)를 조회
-  - LLM 기반으로 주간 레포트 content 생성(3000자 제한 준수) (형태는 MARKDOWN 고정)
-  - sendAt 생성
+  - baseTime 기준 **과거 4주** 데이터 조회
+  - Gemini: 주간 레포트 생성 (Markdown)
+  - **Supabase INSERT**: `weekly_reports` 테이블에 저장
 
-4. AI API → Backend: reportId, content, sendAt 반환
+4. AI API → Backend: success: true, reportId 반환
 
-5. Backend 저장
-  - 레포트를 챗봇 대화 시작점(seed) 으로 Conversation Store에 저장
-  - 추후 사용자가 챗봇 화면에서 레포트를 열람하며 질문 가능
-
-6. Frontend
-  - 사용자는 챗봇 화면에서 “이번 주 레포트”를 첫 메시지로 확인하고, 후속 대화 진행
+5. Backend 처리
+  - 생성 완료 응답을 받으면 성공으로 로그/상태 업데이트
+  - (실패 시 재시도 로직 등 수행)
 
 
 ### 4-1) Chat Respond API (POST ai/v2/reports/{reportId}/chat/respond)
@@ -1805,9 +1784,13 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ### **↑** [목차로 돌아가기](#목차)
 ```json
 {
-  "reportId": "integer",          // BIGINT
-  "userId": "integer",            // BIGINT
-  "baseTime": "string",           // ISO 8601 (월요일 기준 시각)
+  "baseDate": "string",           // YYYY-MM-DD (월요일 기준 날짜)
+  "users": [
+    {
+      "userId": "integer",        // BIGINT
+      "reportId": "integer"       // BIGINT
+    }
+  ]
 }
 ```
 
@@ -1815,9 +1798,11 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ### **↑** [목차로 돌아가기](#목차)
 ```json
 {
-  "reportId": 9000000000001234,
-  "userId": 123456789,
-  "baseTime": "2026-01-12T00:20:00+09:00",
+  "baseDate": "2026-01-12",
+  "users": [
+    { "userId": 101, "reportId": 9001 },
+    { "userId": 102, "reportId": 9002 }
+  ]
 }
 ```
 
@@ -1828,9 +1813,8 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "success": "boolean",
   "processTime": "number",      // 서버 처리 시간(초)
 
-  "reportId": "integer",        // BIGINT
-  "content": "string",          // VARCHAR(3000)
-  "sendAt": "string",           // ISO 8601
+  "count": "integer",           // 처리 대상 수
+  "message": "string"           // 결과 메시지
 }
 
 ```
@@ -1840,10 +1824,9 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ```json
 {
   "success": true,
-  "processTime": 2.41,
-  "reportId": 9000000000001234,
-  "content": "# 1월 1주차 주간 리포트\n\n## 이번 주 요약\n- 완료한 작업: 12개 / 미완료: 5개\n- 가장 몰입이 잘 된 시간대: 저녁(19:00~22:00)\n- 시간 이동(MOVE_TIME): 3회, 길이 변경(CHANGE_DURATION): 2회\n\n## 패턴/인사이트\n- 'FLEX 과제/공부'류는 21시 이후에 배치했을 때 완료율이 높았습니다.\n- 반대로 '운동'은 EXCLUDED가 자주 발생했으니, 주중엔 30~60분으로 줄이거나 주말로 이동하는 편이 안정적입니다.\n\n## 다음 주 제안\n- 평일 저녁 21:00~23:00 구간을 ‘집중 블록’으로 고정해 FLEX 작업을 우선 배치해보세요.\n- 운동은 2회만 목표로 두고, 남는 날에 보너스로 추가하는 방식이 지속 가능해요.",
-  "sendAt": "2026-01-12T00:20:02.351000+09:00",
+  "processTime": 5.12,
+  "count": 2,
+  "message": "Batch report generation completed for 2 users."
 }
 
 ```
@@ -1915,7 +1898,7 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 
 ### 8) Reports Response (422 Unprocessable Entity)
 ### **↑** [목차로 돌아가기](#목차)
-- 값 검증 실패: baseTime 포맷/월요일 조건, BIGINT 범위 등
+- 값 검증 실패: baseDate 포맷, users 데이터 누락 등
 
 ```json
 {
@@ -1925,19 +1908,14 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "message": "입력 값 검증에 실패했습니다.",
   "details": [
     {
-      "field": "baseTime",
-      "reason": "ISO 8601 datetime 형식이어야 합니다.",
-      "received": "2026/01/12 00:20"
+      "field": "baseDate",
+      "reason": "YYYY-MM-DD 형식이어야 합니다.",
+      "received": "2026/01/12"
     },
     {
-      "field": "baseTime",
-      "reason": "baseTime은 월요일이어야 합니다.",
-      "received": "2026-01-13T00:20:00+09:00"
-    },
-    {
-      "field": "reportId",
-      "reason": "BIGINT 범위를 벗어났습니다.",
-      "received": 99999999999999999999
+      "field": "users",
+      "reason": "users 리스트는 비어있을 수 없습니다.",
+      "received": []
     }
   ],
   "traceId": "1f6de3b6-3b2e-4cc3-80bf-5c39ce6e24b1"
@@ -2578,10 +2556,10 @@ HTTP/1.1 204 No Content
 ### **↑** [목차로 돌아가기](#목차)
 | Status Code | Message                             | Description                                                    |
 | ----------- | ----------------------------------- | -------------------------------------------------------------- |
-| 200         | WEEKLY_REPORT_SUCCESS               | 주간 레포트 생성 및 백엔드 전달 성공                                          |
+| 200         | WEEKLY_REPORT_SUCCESS               | 주간 레포트 생성 및 DB 저장 완료                                             |
 | 400         | WEEKLY_REPORT_BAD_REQUEST           | 잘못된 요청 형식(필수 필드 누락, JSON 구조 오류 등)                              |
-| 422         | WEEKLY_REPORT_VALIDATION_ERROR      | 입력 값 검증 실패(ISO 8601 포맷 오류, BIGINT 범위 오류, baseTime 월요일 조건 위반 등) |
-| 404         | WEEKLY_REPORT_DATA_NOT_FOUND        | 레포트 생성에 필요한 직전 1주 데이터가 AI DB에 없음                               |
+| 422         | WEEKLY_REPORT_VALIDATION_ERROR      | 입력 값 검증 실패(날짜 포맷 오류, BIGINT 범위 오류 등) |
+| 404         | WEEKLY_REPORT_DATA_NOT_FOUND        | 레포트 생성에 필요한 데이터(과거 4주)가 부족하거나 사용자 없음                        |
 | 409         | WEEKLY_REPORT_CONFLICT              | 동일 reportId로 이미 레포트가 생성됨(중복 생성/아이템포턴시 충돌)                      |
 | 500         | WEEKLY_REPORT_INTERNAL_SERVER_ERROR | 레포트 생성(LLM/로직) 중 서버 내부 오류                                      |
 | 503         | WEEKLY_REPORT_SERVICE_UNAVAILABLE   | AI DB/LLM 등 의존성 장애 또는 타임아웃으로 서비스 이용 불가                         |
