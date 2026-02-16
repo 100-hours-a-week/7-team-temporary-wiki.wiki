@@ -688,14 +688,16 @@ ChatContent = Annotated[
 ### 1) Enum (POST /ai/v2/reports/{reportId}/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
 ```python
-cclass SenderType(str, Enum):
+class SenderType(str, Enum):
     """
     발신자 타입.
     - USER: 사용자가 입력한 메시지
     - AI: 챗봇(LLM)이 생성한 메시지
+    - SYSTEM: 백엔드가 주입하는 시스템 메시지 (예: 주간 레포트 컨텍스트)
     """
     USER = "USER"
     AI = "AI"
+    SYSTEM = "SYSTEM"
 
 
 class MessageType(str, Enum):
@@ -720,10 +722,11 @@ class ChatHistoryMessage(BaseModel):
     [요청] 대화 이력 메시지 단위(Backend가 Redis/DB에서 구성).
 
     - messageId: 메시지 식별자(BIGINT)
-    - senderType: USER/AI
+    - senderType: USER/AI/SYSTEM
     - messageType:
-        * senderType=USER -> TEXT/FILE 가능
-        * senderType=AI   -> TEXT만 가능(= MARKDOWN)
+        * senderType=USER   -> TEXT/FILE 가능
+        * senderType=AI     -> TEXT만 가능(= MARKDOWN)
+        * senderType=SYSTEM -> TEXT만 가능(주간 레포트 등 컨텍스트 주입용)
     - content:
         * TEXT: MARKDOWN 문자열(권장)
         * FILE: 파일 자체가 아니라, AI가 이해 가능한 '설명/요약/추출 텍스트'를 담는 것을 권장
@@ -731,14 +734,15 @@ class ChatHistoryMessage(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
     message_id: BigInt64 = Field(..., alias="messageId", description="메시지 ID(BIGINT)")
-    sender_type: SenderType = Field(..., alias="senderType", description="발신자 타입(USER/AI)")
+    sender_type: SenderType = Field(..., alias="senderType", description="발신자 타입(USER/AI/SYSTEM)")
     message_type: MessageType = Field(..., alias="messageType", description="메시지 타입(TEXT/FILE)")
     content: ChatContent = Field(..., description="메시지 본문(TEXT=MARKDOWN 권장)")
 
     @model_validator(mode="after")
     def _validate_sender_message_type(self) -> "ChatHistoryMessage":
-        if self.sender_type == SenderType.AI and self.message_type != MessageType.TEXT:
-            raise ValueError("senderType=AI 인 경우 messageType은 TEXT만 허용됩니다.")
+        # AI 또는 SYSTEM인 경우 TEXT만 허용
+        if self.sender_type in (SenderType.AI, SenderType.SYSTEM) and self.message_type != MessageType.TEXT:
+            raise ValueError(f"senderType={self.sender_type.value} 인 경우 messageType은 TEXT만 허용됩니다.")
         return self
 
 ```
@@ -765,7 +769,7 @@ class ChatRespondRequest(BaseModel):
         ...,
         min_length=1,
         max_length=50,
-        description="대화 이력(최근 N턴). 마지막은 USER 메시지여야 함",
+        description="대화 이력. (Backend가 API 3-2로 조회한 레포트 내용을 SYSTEM 메시지로 포함 권장)",
     )
 
     @model_validator(mode="after")
@@ -842,6 +846,7 @@ BigInt64 = Annotated[
 class SenderType(str, Enum):
     USER = "USER"
     AI = "AI"
+    SYSTEM = "SYSTEM"
 
 
 class MessageType(str, Enum):
@@ -1360,8 +1365,9 @@ Backend에는 전체 배치 작업의 성공 여부만 반환한다.
     - userId (Long) : 사용자 식별자(권한/개인화 라우팅/로그용)
     - messageId (BIGINT) : 이번 AI 응답 생성 세션의 구독 키(이후 stream 경로에 사용)
     - messages[] : 최근 대화 이력(Backend가 Redis/Conversation Store에서 구성)
-        - 각 원소: messageId, senderType(USER/AI), messageType(TEXT/FILE), content
-        - 규칙: 마지막 원소는 USER, AI는 TEXT만
+        - **중요**: Backend는 API 3-2로 조회한 주간 레포트 본문을 `senderType=SYSTEM` 메시지로 포함하여 AI에게 컨텍스트를 제공해야 한다.
+        - 각 원소: messageId, senderType(USER/AI/SYSTEM), messageType(TEXT/FILE), content
+        - 규칙: 마지막 원소는 USER, AI/SYSTEM은 TEXT만
 
 > 참고: AI API는 DB/Redis에 직접 접근하지 않는 구조를 전제로 한다(필요한 대화 맥락은 Backend가 messages[]로 제공)
 
@@ -2345,28 +2351,34 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 ## IV-4-2. 엔드포인트 : GET /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream
 ### **↑** [목차로 돌아가기](#목차)
 
-### 1) Chat Stream Request Body:
+### 1) Chat Stream Request Parameters:
 ### **↑** [목차로 돌아가기](#목차)
-- Path Parameters
-    - reportId (LONG, required) : 리포트(대화창) 식별자
-    - messageId (BIGINT, required) : 스트림 구독 키(이번 AI 응답 세션 ID)
-- Headers (필수)
-    - Authorization: Bearer {accessToken}
-    - Accept: text/event-stream
-- Headers (권장)
-    - Cache-Control: no-cache
-    - Connection: keep-alive
+- **Path Parameters**
+    - `reportId` (BigInt, required) : 리포트(대화창) 식별자
+    - `messageId` (BigInt, required) : 스트림 구독 키(이번 AI 응답 세션 ID)
+- **Query Parameters**
+    - `resumeFromSequence` (Integer, optional) : 스트림 재연결 시, 이어서 받을 sequence 번호 (기본값: 0)
+- **Headers (필수)**
+    - `Authorization`: Bearer {accessToken}
+    - `Accept`: text/event-stream
+- **Headers (권장)**
+    - `Cache-Control`: no-cache
+    - `Connection`: keep-alive
 
-### 2) Chat Stream Request 예시: 
+### 2) Chat Stream Request 예시 (GET):
 ### **↑** [목차로 돌아가기](#목차)
-```bash
-GET /ai/v2/reports/20/chat/respond/101/stream?resumeFromSequence=13 HTTP/1.1
-Host: ai.example.com
+- 기본 요청
+`GET /ai/v2/reports/20/chat/respond/101/stream`
+
+- 재연결 요청 (Sequence 13번부터)
+`GET /ai/v2/reports/20/chat/respond/101/stream?resumeFromSequence=13`
+
+- **Header 예시**
+```http
 Authorization: Bearer eyJhbGciOi...
 Accept: text/event-stream
 Cache-Control: no-cache
 Connection: keep-alive
-
 ```
 
 ### 3) Chat Stream Response Body (200 OK):
