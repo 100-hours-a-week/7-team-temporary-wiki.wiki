@@ -1,4 +1,4 @@
-## 최종 수정일 : 2026년 2월 12일   
+## 최종 수정일 : 2026년 2월 16일   
 > 수정 이력
 > - 26.01.09 AI 플래너 생성 API 명세서 초안 작성 (`who_change`, `is_excluded_Task`, `is_Todolist` 변수명 가칭)  
 > - 26.01.11 개인화 AI, 주간 레포트 작성 API 명세서 초안 작성
@@ -8,6 +8,7 @@
 > - 26.01.22 POST /ai/v1/planners `children` 로직 추가
 > - 26.02.08 POST /ai/v1/personalizations/ingest 역할 및 구조 변경 (Full Ingest → Trigger 방식으로 전환)
 > - 26.02.12 POST /ai/v2/reports/weekly (주간 레포트 생성) 명세서 변경 (생성된 레포트 POST => DB에 저장)
+> - 26.02.16 POST /ai/v2/reports/weekly/fetch (주간 레포트 조회) API 명세서 추가
 
 ## 작성자 : ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) [max.ji](https://github.com/Max-JI64/)
 ---
@@ -27,9 +28,12 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum](#1-Enum-POST-aiv1personalizationsingest)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models](#2-Request-Models-POST-aiv1personalizationsingest)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Response Models](#3-Response-Models-POST-aiv1personalizationsingest)  
-> &nbsp;&nbsp;&nbsp;&nbsp;II-3. [주간 레포트 작성 (POST /ai/v2/reports/weekly)](#II-3-주간-레포트-작성-POST-aiv2reportsweekly)    
+> &nbsp;&nbsp;&nbsp;&nbsp;II-3-1. [주간 레포트 작성 (POST /ai/v2/reports/weekly)](#II-3-1-주간-레포트-작성-POST-aiv2reportsweekly)    
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Models](#1-Request-Models-POST-aiv2reportsweekly)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Response Models](#2-Response-Models-POST-aiv2reportsweekly)  
+> &nbsp;&nbsp;&nbsp;&nbsp;II-3-2. [주간 레포트 조회 (POST /ai/v2/reports/weekly/fetch)](#II-3-2-주간-레포트-조회-POST-aiv2reportsweeklyfetch)    
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Request Models](#1-Request-Models-POST-aiv2reportsweeklyfetch)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Response Models](#2-Response-Models-POST-aiv2reportsweeklyfetch)  
 > &nbsp;&nbsp;&nbsp;&nbsp;II-4-1. [챗봇 (POST /ai/v2/reports/{reportId}/chat/respond)](#ii-4-1-챗봇-post-aiv2reportsreportidchatrespond)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Enum](#1-enum-post-aiv2reportsreportidchatrespond)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Request Models](#2-request-models-post-aiv2reportsreportidchatrespond)  
@@ -50,7 +54,8 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;III-2. [API별 역할 및 책임](#III-2-API별-역할-및-책임) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [Planner Auto-Scheduling API (POST /ai/v1/planners)](#1-Planner-Auto-Scheduling-API-POST-aiv1planners)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [Personalization Ingest API (POST /ai/v1/personalizations/ingest)](#2-Personalization-Ingest-API-POST-aiv1personalizationsingest)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [Weekly Report API (POST /ai/v2/reports/weekly)](#3-Weekly-Report-API-POST-aiv2reportsweekly)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3-1) [Weekly Report API (POST /ai/v2/reports/weekly)](#3-1-Weekly-Report-API-POST-aiv2reportsweekly)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3-2) [Weekly Report Fetch API (POST /ai/v2/reports/weekly/fetch)](#3-2-Weekly-Report-Fetch-API-POST-aiv2reportsweeklyfetch)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4-1) [Chat Respond API (POST /ai/v2/reports/{reportId}/chat/respond)](#4-1-chat-respond-api-post-aiv2reportsreportidchatrespond)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4-2) [Chat Stream API (GET /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream)](#4-2-chat-stream-api-get-aiv2reportsreportidchatrespondmessageidstream)  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4-3) [Chat Stream Cancel API (DELETE /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream)](#4-3-chat-stream-cancel-api-delete-aiv2reportsreportidchatrespondmessageidstream)  
@@ -64,10 +69,14 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Personalizations Request Body 구조와 예시](#1-Personalizations-Request-Body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Personalizations Response Body (200 OK) 구조와 예시](#3-Personalizations-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Personalizations Response Body (Error 모음):](#5-Personalizations-Response-400-Bad-Request)  
-> &nbsp;&nbsp;&nbsp;&nbsp;IV-3. 엔드포인트 : POST /ai/v2/reports/weekly   
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-3-1. 엔드포인트 : POST /ai/v2/reports/weekly   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Reports Request Body 구조와 예시](#1-Reports-Request-Body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Reports Response Body (200 OK) 구조와 예시](#3-Reports-Response-Body-200-OK) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 10) [Reports Response Body (Error 모음):](#5-Reports-Response-400-Bad-Request)  
+> &nbsp;&nbsp;&nbsp;&nbsp;IV-3-2. 엔드포인트 : POST /ai/v2/reports/weekly/fetch   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Fetch Reports Request Body 구조와 예시](#1-Fetch-Reports-Request-Body) ※중요  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Fetch Reports Response Body (200 OK) 구조와 예시](#3-Fetch-Reports-Response-Body-200-OK) ※중요   
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5 ~ 9) [Fetch Reports Response Body (Error 모음):](#5-Fetch-Reports-Response-400-Bad-Request)  
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-4-1. 엔드포인트 : /ai/v2/reports/{reportId}/chat/respond  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 ~ 2) [Chat Respond Request Body 구조와 예시](#1-chat-respond-request-body) ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 ~ 4) [Chat Respond Response Body (200 OK) 구조와 예시](#3-chat-respond-response-body-200-ok) ※중요   
@@ -86,11 +95,12 @@
 > &nbsp;&nbsp;&nbsp;&nbsp;IV-5. API별 Status Code 리스트 ※중요  
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1) [FUNCTION_NAME 리스트](#1-FUNCTION_NAME-리스트) ※중요   
 > &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2) [PLANNER_GENERATE의 Status Code](#2-PLANNER_GENERATE의-Status-Code)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [PLANNER_GENERATE의 Status Code](#3-PERSONALIZATION_INGEST의-Status-Code)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [PLANNER_GENERATE의 Status Code](#4-WEEKLY_REPORT의-Status-Code)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5) [CHAT_RESPOND의 Status Code](#5-chat_respond의-status-code)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6) [CHAT_STREAM의 Status Code](#6-chat_stream의-status-code)  
-> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7) [CHAT_CANCEL의 Status Code](#7-chat_cancel의-status-code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3) [PERSONALIZATION_INGEST의 Status Code](#3-PERSONALIZATION_INGEST의-Status-Code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4) [WEEKLY_REPORT의 Status Code](#4-WEEKLY_REPORT의-Status-Code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5) [WEEKLY_REPORT_FETCH의 Status Code](#5-WEEKLY_REPORT_FETCH의-Status-Code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;6) [CHAT_RESPOND의 Status Code](#6-chat_respond의-status-code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;7) [CHAT_STREAM의 Status Code](#7-chat_stream의-status-code)  
+> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;8) [CHAT_CANCEL의 Status Code](#8-chat_cancel의-status-code)  
 > 
 >
 > 부록. [서비스 관점의 필요성](#부록-서비스-관점의-필요성)  
@@ -111,7 +121,8 @@
 -- | -- | -- | --
 1 | POST | /ai/v1/planners | AI 플래너 생성
 2 | POST | /ai/v1/personalizations/ingest | 개인화 AI
-3 | POST | /ai/v2/reports/weekly | 주간 레포트 작성
+3-1 | POST | /ai/v2/reports/weekly | 주간 레포트 작성
+3-2 | POST | /ai/v2/reports/weekly/fetch | 주간 레포트 데이터 조회
 4-1 | POST | /ai/v2/reports/{reportId}/chat/respond | 챗봇
 4-2 | GET  | /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream | 실시간 응답 스트림
 4-3 | DELETE | /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream | 응답 생성 취소
@@ -125,11 +136,16 @@
 - 대상 사용자 ID 목록(`userIds`)과 기준 날짜(`targetDate`)를 수신하여 개인화 분석 시작
 - AI 서버가 직접 필요한 플래너 데이터 및 수정 이력을 조회하여 DB에 저장 후 완료 메시지 송출
 
-## I-3. 주간 레포트 작성
+## I-3-1. 주간 레포트 작성
 - 백엔드 트리거(매주 월요일 0시 20분)로 실행
 - 과거 4주 데이터 기반 레포트 생성(LLM)
 - 생성된 레포트는 AI 서버가 직접 DB(`weekly_reports`)에 저장
 - 백엔드에는 생성 완료 여부(Success/Fail)만 응답
+ 
+## I-3-2. 주간 레포트 데이터 조회
+- 백엔드가 요청하는 (userId, reportId) 리스트에 대해,
+- AI 서버는 DB에 저장된 레포트 데이터를 조회하여 반환한다.
+- 레포트가 존재하지 않거나 권한이 없는 경우, 해당 항목의 status를 실패로 표시하여 부분 성공/실패를 지원한다.
 
 ## I-4-1. 챗봇
 - 백엔드가 reportId 대화창에서의 이번 사용자 입력 + (필요 시) 최근 대화 이력(messages[]) + messageId를 AI 서버로 전달해 응답 생성을 시작한다
@@ -498,7 +514,7 @@ class PersonalizationIngestResponse(BaseModel):
     process_time: float = Field(..., alias="processTime", description="서버 처리 시간(초)", example=0.12)
 ```
 
-## II-3. 주간 레포트 작성 (POST /ai/v2/reports/weekly)
+## II-3-1. 주간 레포트 작성 (POST /ai/v2/reports/weekly)
 ### **↑** [목차로 돌아가기](#목차)
 > 공통 타입: ISO 8601 datetime
 ```python
@@ -578,6 +594,56 @@ class WeeklyReportGenerateResponse(BaseModel):
 
     count: int = Field(..., description="처리 대상 수", example=10)
     message: str = Field(..., description="결과 메시지", example="Batch report generation started for 10 users.")
+```
+
+## II-3-2. 주간 레포트 조회 (POST /ai/v2/reports/weekly/fetch)
+### **↑** [목차로 돌아가기](#목차)
+
+
+### 1) Request Models (POST /ai/v2/reports/weekly/fetch)
+### **↑** [목차로 돌아가기](#목차)
+
+```python
+class WeeklyReportFetchRequest(BaseModel):
+    """
+    [요청] 주간 레포트 데이터 조회 (배치)
+    - 3-1 API의 WeeklyReportTarget(reportId, userId) 리스트를 재사용하여 여러 건 조회
+    """
+    model_config = ConfigDict(populate_by_name=True)
+
+    targets: List[WeeklyReportTarget] = Field(..., description="조회 대상 목록 (userId, reportId 쌍)", min_length=1)
+```
+
+### 2) Response Models (POST /ai/v2/reports/weekly/fetch)
+### **↑** [목차로 돌아가기](#목차)
+
+```python
+class WeeklyReportData(BaseModel):
+    """
+    [응답] 개별 주간 레포트 데이터
+    - reportId: 요청한 레포트 ID
+    - status: 조회 성공 여부 (SUCCESS, NOT_FOUND, FORBIDDEN 등)
+    - content: 레포트 내용 (MarkDown or JSON spec according to DB schema)
+    """
+    model_config = ConfigDict(populate_by_name=True)
+
+    report_id: BigInt64 = Field(..., alias="reportId")
+    user_id: BigInt64 = Field(..., alias="userId")
+    
+    status: str = Field(..., description="조회 상태 (SUCCESS/NOT_FOUND/FORBIDDEN)")
+    
+    # 레포트 내용 (성공 시에만 존재)
+    content: Optional[str] = Field(None, description="레포트 본문(TEXT)")
+
+
+class WeeklyReportFetchResponse(BaseModel):
+    """
+    [응답] 전체 조회 결과
+    """
+    model_config = ConfigDict(populate_by_name=True)
+
+    success: bool = Field(..., description="요청 자체의 성공 여부")
+    results: List[WeeklyReportData] = Field(..., description="개별 레포트 조회 결과 리스트")
 ```
 
 ## II-4-1. 챗봇 (POST ai/v2/reports/{reportId}/chat/respond)
@@ -1184,7 +1250,7 @@ Backend에 “저장 성공/실패” 응답만 반환한다.
 
 6. Backend(선택): 성공/실패 로그 기록, 재시도 큐 적재, 모니터링 지표 수집 등 운영 처리
 
-### 3) Weekly Report API (POST /ai/v2/reports/weekly)
+### 3-1) Weekly Report API (POST /ai/v2/reports/weekly)
 ### **↑** [목차로 돌아가기](#목차)
 
 #### 주요 기능
@@ -1245,6 +1311,22 @@ Backend에는 전체 배치 작업의 성공 여부만 반환한다.
   - 생성 완료 응답을 받으면 성공으로 로그/상태 업데이트
   - (실패 시 재시도 로직 등 수행)
 
+
+### 3-2) Weekly Report Fetch API (POST /ai/v2/reports/weekly/fetch)
+### **↑** [목차로 돌아가기](#목차)
+
+#### 주요 기능
+- **주간 레포트 상세 조회**: Report Creator(LLM)가 생성하여 DB에 저장해둔 레포트 데이터를 조회하여 반환한다.
+- **권한 검증**: 요청된 `reportId`가 해당 `userId`의 소유인지 확인한다.
+- **예외 처리**: 레포트가 아직 생성되지 않았거나(NOT_FOUND), 권한이 없는 경우(FORBIDDEN)에 대해 명확한 상태 값을 반환한다.
+
+#### 데이터 흐름
+1. **Backend**: `WeeklyReportFetchRequest` (userId, reportId 리스트) 전송
+2. **AI Server**:
+   - Pydantic 모델 유효성 검증
+   - DB 조회 (각 reportId에 대해 userId 매칭 확인)
+   - 결과 리스트(`WeeklyReportData`[]) 구성
+3. **Backend**: 결과 수신 후 사용자에게 전달
 
 ### 4-1) Chat Respond API (POST ai/v2/reports/{reportId}/chat/respond)
 ### **↑** [목차로 돌아가기](#목차)
@@ -1778,7 +1860,7 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
 }
 ```
 
-## IV-3. 엔드포인트 : POST /ai/v2/reports/weekly
+## IV-3-1. 엔드포인트 : POST /ai/v2/reports/weekly
 
 ### 1) Reports Request Body:
 ### **↑** [목차로 돌아가기](#목차)
@@ -1958,6 +2040,109 @@ data: {"messageId":101,"senderType":"AI","messageType":"TEXT","status":"COMPLETE
   "traceId": "8a7f6e5d-4c3b-2a19-0f8e-7d6c5b4a3f21"
 }
 
+```
+
+## IV-3-2. 엔드포인트 : POST /ai/v2/reports/weekly/fetch
+
+### 1) Fetch Reports Request Body:
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "targets": [
+    {
+      "reportId": "integer",      // BIGINT
+      "userId": "integer"         // BIGINT
+    }
+  ]
+}
+```
+
+### 2) Fetch Reports Request 예시:
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "targets": [
+    {
+      "reportId": 1001,
+      "userId": 42
+    },
+    {
+      "reportId": 1002,
+      "userId": 43
+    }
+  ]
+}
+```
+
+### 3) Fetch Reports Response Body (200 OK):
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": "boolean",
+  "results": [
+    {
+      "reportId": "integer",      // BIGINT
+      "userId": "integer",        // BIGINT
+      "status": "string",         // "SUCCESS" | "NOT_FOUND" | "FORBIDDEN"
+      "content": "string|null"    // Markdown Text (성공 시)
+    }
+  ]
+}
+```
+
+### 4) Fetch Reports Response (200 OK) 예시:
+### **↑** [목차로 돌아가기](#목차)
+```json
+{
+  "success": true,
+  "results": [
+    {
+      "reportId": 1001,
+      "userId": 42,
+      "status": "SUCCESS",
+      "content": "이번 주는 목표 달성률이 85%입니다... (중략) ... 다음 주는 휴식 시간을 좀 더 확보해보세요."
+    },
+    {
+      "reportId": 1002,
+      "userId": 43,
+      "status": "NOT_FOUND",
+      "content": null
+    }
+  ]
+}
+```
+
+### 5) Fetch Reports Response (400 Bad Request):
+### **↑** [목차로 돌아가기](#목차)
+- 필수 필드 누락 등
+```json
+{
+  "success": false,
+  "errorCode": "WEEKLY_REPORT_FETCH_BAD_REQUEST",
+  "message": "잘못된 요청 형식입니다."
+}
+```
+
+### 6) Fetch Reports Response (401 Unauthorized):
+### **↑** [목차로 돌아가기](#목차)
+- 토큰 만료 또는 유효하지 않음
+```json
+{
+  "success": false,
+  "errorCode": "UNAUTHORIZED",
+  "message": "토큰이 유효하지 않습니다."
+}
+```
+
+### 7) Fetch Reports Response (500 Internal Server Error):
+### **↑** [목차로 돌아가기](#목차)
+- 데이터 조회 또는 처리 중 내부 오류
+```json
+{
+  "success": false,
+  "errorCode": "INTERNAL_SERVER_ERROR",
+  "message": "서버 내부 오류가 발생했습니다."
+}
 ```
 
 ## IV-4-1. 엔드포인트 : POST /ai/v2/reports/{reportId}/chat/respond
@@ -2524,6 +2709,7 @@ HTTP/1.1 204 No Content
 | POST | /ai/v1/planners | PLANNER_GENERATE |
 | POST | /ai/v1/personalizations/ingest | PERSONALIZATION_INGEST |
 | POST | /ai/v2/reports/weekly | WEEKLY_REPORT |
+| POST | /ai/v2/reports/weekly/fetch | WEEKLY_REPORT_FETCH |
 | POST | /ai/v2/reports/{reportId}/chat/respond | CHAT_RESPOND |
 | GET	| /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream | CHAT_STREAM |
 | DELETE | /ai/v2/reports/{reportId}/chat/respond/{messageId}/stream |	CHAT_CANCEL |
@@ -2564,7 +2750,16 @@ HTTP/1.1 204 No Content
 | 500         | WEEKLY_REPORT_INTERNAL_SERVER_ERROR | 레포트 생성(LLM/로직) 중 서버 내부 오류                                      |
 | 503         | WEEKLY_REPORT_SERVICE_UNAVAILABLE   | AI DB/LLM 등 의존성 장애 또는 타임아웃으로 서비스 이용 불가                         |
 
-### 5) CHAT_RESPOND의 Status Code
+### 5) WEEKLY_REPORT_FETCH의 Status Code
+### **↑** [목차로 돌아가기](#목차)
+| Status Code | Message                             | Description                                                    |
+| ----------- | ----------------------------------- | -------------------------------------------------------------- |
+| 200         | WEEKLY_REPORT_FETCH_SUCCESS         | 레포트 조회 성공 (단, 개별 레포트는 status 필드로 확인 필요)                 |
+| 400         | WEEKLY_REPORT_FETCH_BAD_REQUEST     | 잘못된 요청 형식(필수 필드 누락 등)                              |
+| 401         | UNAUTHORIZED                        | 토큰 유효하지 않음                                              |
+| 500         | INTERNAL_SERVER_ERROR               | 서버 내부 오류                                                  |
+
+### 6) CHAT_RESPOND의 Status Code
 ### **↑** [목차로 돌아가기](#목차)
 | Status Code | Message                            | Description                                           |
 | ----------- | ---------------------------------- | ----------------------------------------------------- |
@@ -2577,7 +2772,7 @@ HTTP/1.1 204 No Content
 | 500         | INTERNAL_SERVER_ERROR        | 서버 오류                              |
 
 
-### 6) CHAT_STREAM의 Status Code
+### 7) CHAT_STREAM의 Status Code
 ### **↑** [목차로 돌아가기](#목차)
 | Status Code | Message                           | Description                                       |
 | ----------- | --------------------------------- | ------------------------------------------------- |
@@ -2589,7 +2784,7 @@ HTTP/1.1 204 No Content
 | 500         | INTERNAL_SERVER_ERROR | 서버 오류                  |
 
 
-### 7) CHAT_CANCEL의 Status Code
+### 8) CHAT_CANCEL의 Status Code
 ### **↑** [목차로 돌아가기](#목차)
 | Status Code | Message                           | Description                                         |
 | ----------- | --------------------------------- | --------------------------------------------------- |
