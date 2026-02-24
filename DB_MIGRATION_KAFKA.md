@@ -113,7 +113,7 @@
   - 성공: 처리 진행
   - 실패(중복): 이미 적용된 이벤트로 판단하고 스킵
 
-### 2) aggregateVersion (선택)
+### 2) domainVersion
 - 도메인별 version 컬럼을 둔다.
 - 컨슈머는 동일 aggregateId에 대해 더 큰 version만 처리한다.
 - eventId + version을 함께 쓰면 중복/순서 문제를 완화한다.
