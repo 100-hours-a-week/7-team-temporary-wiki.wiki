@@ -144,19 +144,14 @@
   - 재처리 배치/수동 재처리 툴 제공
   - DLQ 소비 재시도 실패 시 알람(슬랙/이메일)
 
-## 전체 테이블 Kafka 적재 방식에 대한 의견
-### 모든 테이블 변경 이벤트를 Kafka로 전달하는 방식
-- 장점: 신규 DB에 변경분을 빠짐없이 전달 가능
-- 단점: 이벤트 수 폭증, 토픽/스키마 관리 복잡, 불필요한 이벤트 생성
-
-### 권장 방식
+## 구체적 구현 전략
+### 구현 방식
 - "도메인 이벤트 중심"으로 필요한 변경만 이벤트화
 - Outbox에 필요한 테이블만 기록하고 점진적으로 확장
-- 전체 테이블을 한 번에 이벤트화하는 방식은 운영 복잡도가 커서 비추천
+- 전체 테이블을 한 번에 이벤트화하는 방식에 비해 부피가 적다는 장점 존재
 
 ### 파티션 키
-- 일반적으로 userId 또는 aggregateId 기준
-- 동일 사용자에 대한 이벤트 순서 보장을 위해 userId 사용 권장
+- aggregateId 기준
 
 ## Producer 전략
 ### 1) Outbox 패턴
@@ -165,22 +160,17 @@
 - 장점: DB 변경과 이벤트 발행의 정합성 확보
 - 단점: outbox/relay 구성 필요
 
-### 2) 직접 Produce
-- 서비스에서 DB 저장 직후 Kafka 전송
-- 장점: 구현 단순
-- 단점: DB 저장 성공, Kafka 전송 실패 시 정합성 깨짐 가능
 
 ## 구현 상태 (Backend, 현재 반영됨)
-### 버전 설계 (현재 반영됨)
+### 버전 설계
 - 모든 JPA 엔티티에 `@Version` 필드 추가
 - 각 도메인 테이블에 `version BIGINT` 컬럼 추가
 - Outbox 이벤트에 `event_version` 저장
 - Outbox payload에 `version` 포함
 
-### 파티셔닝 전략 (현재 반영됨)
+### 파티셔닝 전략
 - Kafka key는 `aggregateId` 사용
   - 동일 엔티티(PK 기준) 이벤트 순서 보장
-  - 유저 단위 전역 순서가 필요한 경우에만 `userId` 파티셔닝 고려
 
 ### Outbox 이벤트 기록
 - 공통 서비스: `OutboxEventService`
@@ -256,25 +246,6 @@ migration:
     password: migration
 ```
 
-### 로컬 테스트 (application-local.yml 예시)
-```yaml
-kafka:
-  enabled: true
-  producer:
-    enabled: true
-  consumer:
-    enabled: true
-  topics:
-    domain-events: domain.events.v1
-    dlq: domain.events.v1.DLQ
-
-migration:
-  enabled: true
-  datasource:
-    url: jdbc:mysql://localhost:3306/migration
-    username: migration
-    password: migration
-```
 
 ## Consumer 전략
 ### 기본 원칙
