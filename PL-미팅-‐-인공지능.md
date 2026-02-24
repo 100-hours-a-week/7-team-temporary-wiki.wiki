@@ -20,3 +20,6 @@
 
 2026-02-11 PL 미팅
 - https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/271
+
+2026-02-24 PL 미팅
+- https://github.com/100-hours-a-week/7-team-temporary-wiki/issues/283
