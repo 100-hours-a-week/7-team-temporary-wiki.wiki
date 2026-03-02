@@ -14,6 +14,7 @@
 3. 같은 메시지의 재시도에는 **동일한 `idempotencyKey`** 를 사용해야 한다.
 4. FE의 성공 기준은 **서버 저장 성공 응답**이다.
 5. room fan-out 성공 여부와 재시도는 BE 책임이다.
+6. STOMP 기준으로 send destination 과 subscribe channel 을 구분해야 한다.
 
 ---
 
@@ -29,7 +30,23 @@
 - 첫 WS 전송: `idempotencyKey = abc-123`
 - ACK timeout 후 REST fallback: `idempotencyKey = abc-123` 그대로 사용
 
-### 3-2. 발신자 기준 성공 신호
+### 3-2. 전송/수신 경로
+
+- STOMP connect: `/ws` endpoint 에 `CONNECT` frame 전송
+- STOMP connect header: `accessToken`, `deviceId`
+- STOMP 연결 성공: `CONNECTED` frame 수신
+- 앱 레벨 연결 완료 수신: `/user/queue/handshake` 의 `socket.connected`
+- message send: `/pub/room/message`
+- 발신자 성공 응답 수신: `/user/queue/room`
+- 수신자 메시지 구독: `/sub/room/{roomId}`
+
+### 3-3. 헤더 사용 원칙
+
+- `accessToken`, `deviceId`는 기본적으로 **STOMP CONNECT frame 의 native header** 로 전달한다.
+- 메시지 payload에는 비즈니스 데이터만 넣는다.
+- 즉, 인증 정보는 header, 메시지 내용은 body로 분리한다.
+
+### 3-4. 발신자 기준 성공 신호
 
 현재 권장 기준:
 - `message.sendAccepted`를 **발신자 기준 성공 신호**로 본다.
@@ -50,9 +67,9 @@
 
 1. FE가 로컬 임시 메시지 생성
    - 상태: `SENDING`
-2. FE가 `message.send` 이벤트를 소켓으로 전송
+2. FE가 `/pub/room/message` 로 `message.send` 이벤트를 전송
    - payload에 `idempotencyKey`, `roomId`, `messageType`, `content`, `imageKeys`
-3. 서버가 메시지 저장에 성공하면 `message.sendAccepted` 반환
+3. 서버가 메시지 저장에 성공하면 `/user/queue/room` 채널로 `message.sendAccepted` 반환
 4. FE는 해당 응답으로 임시 메시지를 실제 `messageId` 기반 메시지로 치환
    - 상태: `SENT`
 5. 이후 room fan-out은 BE가 후속 처리
@@ -148,11 +165,13 @@ FE는:
 ## 8-1. `message.send`
 - FE -> Server
 - 기본 전송 경로
+- send destination: `/pub/room/message`
 
 ## 8-2. `message.sendAccepted`
 - “서버가 저장까지 완료했다”는 의미
 - 발신자는 이 응답을 받으면 성공 처리 가능
 - `messageId`, `sentAt` 등 서버 확정값으로 로컬 메시지 갱신
+- 수신 채널: `/user/queue/room`
 
 ## 8-3. `message.sendRejected`
 - 즉시 실패
@@ -173,6 +192,7 @@ FE는:
 - 수신자에게 전달되는 room fan-out 이벤트
 - 발신자에게는 필수 성공 신호가 아님
 - 발신자에게 도착하더라도 보통 무시하거나 보조 동기화용으로만 사용
+- 수신 채널: `/sub/room/{roomId}`
 
 ---
 
