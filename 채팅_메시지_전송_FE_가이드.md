@@ -32,19 +32,18 @@
 
 ### 3-2. 전송/수신 경로
 
-- STOMP connect: `/ws` endpoint 에 `CONNECT` frame 전송
-- STOMP connect header: `accessToken`, `deviceId`
-- STOMP 연결 성공: `CONNECTED` frame 수신
-- 앱 레벨 연결 완료 수신: `/user/queue/handshake` 의 `socket.connected`
+- STOMP connect: `/ws` endpoint 에 연결 수립
+- connect 인증 요청: `/pub/handshake/connect`
+- connect 응답 수신: `/user/queue/handshake` 의 `socket.connected` 또는 `socket.error`
 - message send: `/pub/room/message`
 - 발신자 성공 응답 수신: `/user/queue/room`
 - 수신자 메시지 구독: `/sub/room/{roomId}`
 
 ### 3-3. 헤더 사용 원칙
 
-- `accessToken`, `deviceId`는 기본적으로 **STOMP CONNECT frame 의 native header** 로 전달한다.
+- `accessToken`, `deviceId`는 기본적으로 초기 `socket.connect` payload 로 전달한다.
 - 메시지 payload에는 비즈니스 데이터만 넣는다.
-- 즉, 인증 정보는 header, 메시지 내용은 body로 분리한다.
+- 즉, 초기 인증 정보는 `socket.connect` payload 에 넣고, 이후 비즈니스 이벤트는 각 payload 에 필요한 데이터만 넣는다.
 
 ### 3-4. 발신자 기준 성공 신호
 
