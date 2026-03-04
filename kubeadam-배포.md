@@ -180,7 +180,7 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 
 ### 3.2 노드별 Pod 분산 배치
 
-<img width="1234" height="825" alt="image" src="https://github.com/user-attachments/assets/c17868a1-124d-4007-9c47-40a1aa2b7cc5" />
+<img width="900" height="601.7" alt="image" src="https://github.com/user-attachments/assets/c17868a1-124d-4007-9c47-40a1aa2b7cc5" />
 
 
 |  | Worker 1 | Worker 2 | Worker 3 | Worker 4 |
