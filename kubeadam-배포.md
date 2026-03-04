@@ -260,21 +260,28 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 
 ### 5.2 네트워크 Calico 선택 근거
 
-| CNI | NetworkPolicy | 성능 | 선택 |
-| --- | --- | --- | --- |
-| Calico | 네이티브 | 높음 (BGP L3) | O |
-| Flannel | 미지원 | 보통 | — |
-| Cilium | eBPF | 매우 높음 | 학습 곡선 |
+항목 | Flannel | Calico (iptables dataplane) | Cilium (eBPF dataplane)
+-- | -- | -- | --
+네트워크 방식 | VXLAN 기반 Overlay | L3 Routing + 필요 시 VXLAN/IPIP | eBPF 기반 dataplane
+NetworkPolicy | 기본 미지원 | L3/L4 NetworkPolicy 지원 | L3~L7 Policy 지원
+Service Routing | kube-proxy (iptables) | kube-proxy (iptables) | eBPF Load Balancer (kube-proxy 제거 가능)
+성능 | 보통 (overlay encapsulation 오버헤드) | 높음 (direct routing 가능) | 매우 높음 (iptables bypass)
+Latency | overlay로 인한 추가 latency | 낮음 | 매우 낮음
+확장성 | 중간 | 높음 | 매우 높음
+Observability | 거의 없음 | 제한적 | Hubble 등 강력한 observability
+운영 안정성 | 높음 (단순 구조) | 매우 높음 (production 검증) | 비교적 최신 기술
+기능 수준 | 최소 기능 | 균형 잡힌 기능 | 고급 기능 (L7 policy, tracing 등)
+적용 환경 | 테스트 / 소규모 cluster | 일반적인 production cluster | 대규모 / 고성능 cluster
 
-> **~~Calico 선정 이유:~~**
+> **Calico 선정 이유:**
 > 
 > 
-> ~~이 클러스터는 frontend, backend, media, middleware 등 네임스페이스를 분리해서 운영하는데, 네임스페이스 간 트래픽을 제어하려면 NetworkPolicy 지원이 반드시 필요하다. Flannel은 이걸 지원 안 하고, Cilium은 eBPF 기반으로 성능은 더 좋지만 운영 복잡도와 학습 곡선이 높아 초기 구축에는 부적합하다.~~
+> 우리 서비스는 API, Chat, Media 등 여러 서비스로 구성되어 있어 서비스 간 통신 제어를 위한 NetworkPolicy 적용이 필요하다. Flannel은 VXLAN 기반 overlay 네트워크로 구조가 단순하다는 장점이 있지만 NetworkPolicy 지원이 제한적이기 때문에 서비스 환경에는 적합하지 않다고 판단하였다. Cilium은 eBPF 기반 dataplane을 통해 높은 네트워크 성능과 observability를 제공하지만, 현재 서비스 규모에서는 kube-proxy의 iptables rule 수가 병목이 될 정도로 많지 않아 eBPF 도입에 따른 성능 이점이 제한적이다. 따라서 NetworkPolicy 지원, 운영 안정성, 그리고 현재 서비스 규모에 적합한 구조를 고려하여 Calico를 선택하였다.
 > 
-> ~~특히 Media SFU가 hostNetwork로 외부 UDP를 직접 받는 구조에서, media 네임스페이스에만 외부 UDP를 허용하고 나머지는 deny-all로 잠그는 정책이 보안상 핵심이다. Calico는 이런 L3/L4 수준의 NetworkPolicy를 네이티브로 지원하면서도 BGP 기반 라우팅으로 오버레이 오버헤드 없이 성능을 유지한다.~~
+> 특히 Media SFU는 hostNetwork를 사용하여 외부 UDP 트래픽을 직접 수신하는 구조이기 때문에, 네트워크 보안 측면에서 media 네임스페이스에만 외부 UDP 접근을 허용하고 나머지 네임스페이스는 `deny-all` 정책으로 제한하는 것이 중요한 요구사항있다. 
 > 
-> ~~또한 향후 EKS 전환 시에도 Calico는 그대로 사용 가능하므로 마이그레이션 호환성도 고려했다.~~
-> 
+> Calico는 L3/L4 기반 NetworkPolicy를 네이티브로 지원하여 네임스페이스 단위의 세밀한 트래픽 제어가 가능하며, 필요 시 HostEndpoint 정책을 통해 hostNetwork 기반 서비스에도 네트워크 정책을 적용할 수 있다. 또한 Calico는 L3 라우팅 기반 네트워크 구성을 지원하여 overlay 의존도를 줄이고 안정적인 네트워크 성능을 유지할 수 있다.
+>
 
 ### 5.3 네트워크 구성
 
