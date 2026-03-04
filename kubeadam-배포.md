@@ -38,7 +38,6 @@
 | EC2 인스턴스 단위 스케일링 (1~3분) | Pod 단위 HPA 스케일링 (10~30초) |
 | Media Server 종료 시 룸 전체 끊김 | preStop + PDB로 Graceful Drain 보장 |
 | 서비스별 CodeDeploy 또는 수동 배포 | ArgoCD + Helm으로 전 서비스 통합 GitOps |
-| CloudWatch 분산 모니터링 | Prometheus + Grafana 통합 대시보드 |
 | 서비스 간 호출 = Private IP 하드코딩 | CoreDNS 기반 서비스 디스커버리 |
 | WebRTC SFU + TURN 개별 관리 | 같은 클러스터에서 통합 관리 + hostNetwork |
 
