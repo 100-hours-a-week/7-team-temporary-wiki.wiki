@@ -11,7 +11,6 @@
 | Frontend | EC2 + ASG + Docker (Next.js) | SSR 렌더링, UI 서빙 |
 | Task API | EC2 + ASG + Docker (Spring Boot) | 할일/프로젝트 CRUD |
 | Chat API | EC2 + ASG + Docker (Spring Boot) | 실시간 채팅 (WebSocket) |
-| Media Server | EC2 + ASG + Docker (WebRTC SFU) | 캠 공유 독서실 (WebRTC Signaling + SFU) |
 | AI Server | EC2 + Docker  | AI API 호출 |
 | 미들웨어 | Redis + Kafka | 캐시, 메시지 큐 |
 | DB | RDS MySQL | 데이터 저장 |
