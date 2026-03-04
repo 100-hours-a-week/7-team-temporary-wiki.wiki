@@ -297,8 +297,7 @@ Service CIDR: 10.96.0.0/12
 
 ### 5.4 트래픽 흐름
 
-<img width="542" height="257" alt="image 1" src="https://github.com/user-attachments/assets/2edfee36-df76-4594-913c-983ff2df42c9" />
-
+<img width="595" height="285" alt="image" src="https://github.com/user-attachments/assets/8df84414-ef06-431d-ae56-e4468fab362d" />
 
 > 핵심은 HTTP 트래픽과 WebRTC 미디어 트래픽이 다른 경로를 탄다는 것이다. HTTP는 Ingress를 통해 L7 라우팅되지만, WebRTC의 UDP 미디어 패킷은 hostNetwork를 통해 SFU Pod에 직접 도달한다. Signaling(룸 입장, 미디어 협상)만 Ingress를 경유한다.
 > 
