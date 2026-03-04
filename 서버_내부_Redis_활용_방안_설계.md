@@ -131,10 +131,11 @@ Redis 자료구조:
 - `socket:session:{sessionId}`
 
 저장 값:
-- `userId:deviceId`
+- `userId|deviceId|connectedAt`
 
 역할:
 - 특정 STOMP 세션이 어떤 사용자/기기인지 추적
+- 연결 시각 메타까지 함께 저장해 세션 touch/정리 기준으로 활용
 
 ### 5-2. 사용자/기기 기준 키
 
@@ -185,14 +186,23 @@ Redis 자료구조:
 
 Redis Pub/Sub 토픽:
 - `chat:room-events`
+- `chat:user-events`
 
-이 토픽은 FE용 채널이 아닙니다.
+이 토픽들은 FE용 채널이 아닙니다.
 - FE는 Redis를 직접 구독하지 않습니다.
-- 이 토픽은 서버 인스턴스들끼리 내부 이벤트를 공유하기 위한 용도입니다.
+- 이 토픽들은 서버 인스턴스들끼리 내부 이벤트를 공유하기 위한 용도입니다.
 
-### 7-2. 왜 room별 토픽이 아니라 공통 토픽 1개를 쓰는가
+역할:
+- `chat:room-events`
+  - 방 전체 브로드캐스트용
+  - 예: `message.created`, `message.updated`, `message.deleted`, `participant.joined`, `participant.left`, `lastSeenUpdated`
+- `chat:user-events`
+  - 특정 사용자 세션 fan-out용
+  - 예: `unreadChanged`, `room.updated`, `room.deleted`
 
-초기 구현 기준으로는 공통 토픽 1개가 더 단순합니다.
+### 7-2. 왜 계열별로 공통 토픽 1개를 쓰는가
+
+초기 구현 기준으로는 room 계열, user 계열 각각 공통 토픽 1개가 더 단순합니다.
 
 장점:
 - 토픽 관리 단순
@@ -203,7 +213,11 @@ Redis Pub/Sub 토픽:
 - 모든 인스턴스가 모든 room 이벤트를 받음
 - 받은 뒤 `roomId`로 분기해야 함
 
-현재 단계에서는 구현 단순성이 더 중요하므로 `chat:room-events` 단일 토픽을 채택합니다.
+현재 단계에서는 구현 단순성이 더 중요하므로:
+- room 계열은 `chat:room-events`
+- user 계열은 `chat:user-events`
+
+처럼 역할별 공통 토픽을 채택합니다.
 
 ## 8. Pub/Sub 이벤트 포맷
 
@@ -312,6 +326,24 @@ flowchart TD
 4. `SimpMessagingTemplate`로 `/sub/room/{roomId}` 브로드캐스트
 
 즉, subscriber는 “내부 Redis 이벤트 -> FE용 STOMP 이벤트” 변환기 역할입니다.
+
+추가:
+- room 이벤트는 `/sub/room/{roomId}` destination 기준 브로드캐스트이므로, 이 경로에서는 개별 `sessionId`를 Redis에서 찾지 않습니다.
+- 반면 user 이벤트는 `RedisDeviceStore`와 `RedisSocketSessionStore`를 사용해 `userId -> deviceId -> sessionId`를 찾은 뒤 각 세션으로 직접 전송합니다.
+
+구현체:
+- `ChatUserRealtimeSubscriber`
+
+역할:
+1. Redis `chat:user-events` 구독
+2. message body를 `ChatUserRealtimeEnvelope`로 역직렬화
+3. `eventType` 기준으로 payload 타입 결정
+4. `userId`를 기준으로 대상 사용자 확인
+5. `RedisDeviceStore`에서 해당 사용자의 `deviceId` 목록 조회
+6. `RedisSocketSessionStore`에서 각 `deviceId`의 `sessionId` 조회
+7. 각 세션에 `/user/queue/user`로 STOMP 전송
+
+즉, user subscriber는 “내부 Redis user 이벤트 -> 대상 사용자 세션 직접 fan-out” 역할입니다.
 
 ## 12. 현재 채택한 STOMP destination
 
@@ -489,25 +521,15 @@ SUCCEEDED|210|2026-01-13T10:10:10+09:00
 3. `markSucceeded(...)`
 - 저장 성공 결과 기록
 
-현재 단계에서는 저장소만 구현하고, 실제 메시지 전송 REST/소켓 로직과의 연결은 다음 단계에서 진행합니다.
+현재 구현에서는 저장소가 실제 메시지 전송 REST/소켓 공통 경로에 연결되어 있습니다.
 
-### 14-8. REST 먼저, 실시간은 나중에 붙이는 이유
+즉:
+- 소켓 `message.send`
+- REST fallback `POST /chat-rooms/{roomId}/messages`
 
-메시지 전송은 아래 순서로 구현하는 것이 맞습니다.
+모두 같은 멱등 저장소를 사용해 ACK 누락/중복 재시도 시 기존 결과로 수렴합니다.
 
-1. REST fallback 저장 경로 구현
-2. Redis 멱등 처리 연결
-3. 저장 성공 후 실시간 브로드캐스트 연결
-
-이 순서가 맞는 이유:
-
-1. 기준 저장 경로를 먼저 안정화할 수 있다
-2. 소켓 전송도 같은 저장 로직을 재사용할 수 있다
-3. 브로드캐스트는 저장 성공 이후의 후행 처리로 고정할 수 있다
-
-즉, 멱등과 저장 성공 응답을 먼저 닫고, 실시간은 그 다음에 붙이는 것이 구조적으로 안전합니다.
-
-### 14-9. 시나리오 예시
+### 14-8. 시나리오 예시
 
 #### 소켓 전송 후 ACK 누락
 
