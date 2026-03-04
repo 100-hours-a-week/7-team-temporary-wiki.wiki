@@ -1,4 +1,6 @@
 # 쿠버네티스 설계 5단계 - kubeadm
+<img width="1036" height="794" alt="image" src="https://github.com/user-attachments/assets/7516b61d-e041-4d82-9c9f-759fe4bb91f1" />
+
 
 ## 1. Kubeadm 도입 배경 및 필요성
 
