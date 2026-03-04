@@ -443,7 +443,7 @@ helm-charts/
 │   ├── media-sfu/              # SFU 전용 (hostNetwork, preStop drain)
 │   ├── ai-server/              # AI 전용 (GPU)
 │   ├── redis-cluster/          # Redis StatefulSet
-│   └── rabbitmq/               # RabbitMQ StatefulSet
+│   └── kafka/               # Kafka StatefulSet
 └── environments/
     ├── values-dev.yaml
     ├── values-staging.yaml
