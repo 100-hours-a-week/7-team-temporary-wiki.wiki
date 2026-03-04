@@ -224,10 +224,10 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Next.js FE | Deploy+ClusterIP | 3 | 6 | 100m/1000m | 128/1Gi | 3000 | Rolling | L+R |
 | Task API | Deploy+ClusterIP | 2 | 4 | 500m/1500m | 512Mi/2Gi | 8080 | Rolling | L+R |
-| Chat API | Deploy+ClusterIP | 2 | 5 | 200m/1500m | 512Mi/2Gi | 8081 | Rolling | L+R |
+| Chat API | Deploy+ClusterIP | 2 | 4 | 200m/1500m | 512Mi/2Gi | 8081 | Rolling | L+R |
 | Media SFU | Deploy+Headless+hostNetwork | 4 | 10 | 1500m/3000m | 512Mi/2Gi | UDP 10000-10100 | Rolling(maxUnavail:0) | custom |
 | TURN Relay | DaemonSet+hostNetwork | 노드당1 | — | 100m/1000m | 128Mi/1Gi | UDP 3478, 49152-65535 | Rolling | L(UDP) |
-| AI Server | Deploy+ClusterIP | 1 | — | 100m/500m |  64Mi/512Mi | 8000 | Recreate | Startup+L+R |
+| AI Server | Deploy+ClusterIP | 1 | 2 | 100m/500m |  64Mi/512Mi | 8000 | Recreate | Startup+L+R |
 | Redis | STS+Headless | 3 | — | 100m/1000m | 128Mi/2Gi | 6379 | Ordered | L(tcp) |
 | Kafka | STS+Headless | 2 | — | 100m/1000m | 256Mi/2Gi | 5672 | Ordered | L(tcp) |
 | ArgoCD | STS+Headless | 1 | — | 100m/500m | 256Mi/512Mi | 8080 | Recreate | L+R |
@@ -353,6 +353,7 @@ Service CIDR: 10.96.0.0/12
 | 서비스 | 메트릭 | 임계값 | min | max | 비고 |
 | --- | --- | --- | --- | --- | --- |
 | FE | CPU | 70% | 3 | 6 | SSR 부하 기준 |
+| AI | CPU | 70% | 1 | 2 | LLM호출 증가시 확장 |
 | Task API | CPU | 70% | 2 | 4 | DB 쿼리 병목 시 확장 |
 | Chat API | CPU + connections | 70% / 2000conn | 2 | 5 | WebSocket 연결 기반 |
 | Media SFU | CPU + room count | 70% / 2rooms | 5 | 10 | 커스텀 메트릭: Pod당 활성 룸 수 기반 확장 |
