@@ -1,6 +1,8 @@
-# 쿠버네티스 설계 5단계 - kubeadm
-<img width="950" height="728" alt="image" src="https://github.com/user-attachments/assets/7516b61d-e041-4d82-9c9f-759fe4bb91f1" />
+# k8s
 
+# 쿠버네티스 설계 5단계 - kubeadm
+
+[image](https://github.com/user-attachments/assets/7516b61d-e041-4d82-9c9f-759fe4bb91f1)
 
 ## 1. Kubeadm 도입 배경 및 필요성
 
@@ -13,7 +15,7 @@
 | Frontend | EC2 + ASG + Docker (Next.js) | SSR 렌더링, UI 서빙 |
 | Task API | EC2 + ASG + Docker (Spring Boot) | 할일/프로젝트 CRUD |
 | Chat API | EC2 + ASG + Docker (Spring Boot) | 실시간 채팅 (WebSocket) |
-| AI Server | EC2 + Docker  | AI API 호출 |
+| AI Server | EC2 + Docker | AI API 호출 |
 | 미들웨어 | Redis + Kafka | 캐시, 메시지 큐 |
 | DB | RDS MySQL | 데이터 저장 |
 | 트래픽 | ALB → Target Group별 라우팅 | L7 로드밸런싱 |
@@ -21,16 +23,22 @@
 ### 1.2 기존 구조의 한계
 
 > **트래픽 특성 변경:** 과거에는 짧은 장애가 발생해도 트래픽이 적은 시간대가 존재했으나, 현재는 상시 트래픽으로 인해 작은 장애도 즉시 사용자에게 영향이 발생한다.사용자가 일정 확인/생성이 불가능해지면, 서비스의 핵심 가치(더 나은 하루)를 제공할 수 없게 되므로 즉각 복구(Self-healing)가 필요하다.
+> 
 
->**다운타임 비용 증가:** 우리 서비스의 핵심은 Task Manager이며, 사용자는 언제든 일정/시간표를 조회·생성·수정할 수 있어야 한다. 일정 기능이 중단되면 “오늘의 계획” 자체가 깨지므로, 짧은 장애라도 서비스 신뢰도 하락으로 직결된다.
+> **다운타임 비용 증가:** 우리 서비스의 핵심은 Task Manager이며, 사용자는 언제든 일정/시간표를 조회·생성·수정할 수 있어야 한다. 일정 기능이 중단되면 “오늘의 계획” 자체가 깨지므로, 짧은 장애라도 서비스 신뢰도 하락으로 직결된다.
+> 
 
 > **서비스별 개별 관리 부담:** 6개 서비스가 각각 독립된 EC2 + ASG + Target Group + ALB 규칙으로 구성되어 있어, 서비스 추가 시마다 인프라 리소스를 수동으로 생성해야 한다. 특히 Media Server(WebRTC SFU)는 UDP 트래픽을 처리해야 하므로 ALB가 아닌 NLB를 별도로 구성해야 하는 복잡성이 추가된다.
+> 
 
 > **배포 파이프라인 분산:** 각 서비스마다 배포 스크립트/절차/권한/환경변수가 제각각이라 운영자가 관리해야 하는 포인트가 서비스 수만큼 늘어나고, 배포할 때마다 체크·검증·수동 작업이 누적된다. 이 구조는 실수 가능성을 키우며, 장애 시에도 동일한 기준으로 되돌리기/재배포하기가 어려워진다. MAU 1,000만 규모에서는 한 번의 배포 실수가 수십만 명에게 영향을 줄 수 있으므로, 배포 방식을 표준화해 관리 포인트를 줄이는 통합 배포 시스템이 필수적이다.
+> 
 
 > **자원 낭비 및 스케일링 한계**: ASG는 EC2 인스턴스 단위로 스케일링하므로 확장에 1-3분이 소요된다. MAU 1,000만 서비스에서 피크 타임에 사용자가 급증하면, 인스턴스 단위의 느린 스케일링으로는 대응이 어렵다.
+> 
 
 > **WebRTC 특유의 운영 복잡성**: Media Server(SFU)는 실시간 미디어 스트림을 중계하므로 CPU/네트워크 사용량이 높고, 룸 단위의 세션 상태를 가진다. ASG가 인스턴스를 갑자기 종료하면 해당 룸의 모든 참여자가 끊기는 문제가 있으며, 이를 Graceful하게 처리할 수단이 부족하다.
+> 
 
 ### 1.3 Kubernetes 전환의 필요성
 
@@ -52,6 +60,7 @@
 | EKS | Control Plane 완전 관리 | 월 $75+, 클라우드 종속 |
 
 > 최종선택: Kubeadm으로 학습한 클러스터 구조는 EKS 전환 시 그대로 적용 가능하며, 포트폴리오 및 실무 역량 측면에서 가장 효과적인 선택이다.
+> 
 
 ### 1.5 도입 기대 효과
 
@@ -98,7 +107,7 @@
 | --- | --- | --- |
 | 참여자당 업스트림 | 1 video(300kbps) = 300kbps | 캠 |
 | 룸 인바운드 합계 | 10명 × 300kbps = 3Mbps | 모든 참여자의 업스트림 |
-| 룸 아웃바운드 합계 | 10명 × 1.07Mbps = 10.7Mbps | |
+| 룸 아웃바운드 합계 | 10명 × 1.07Mbps = 10.7Mbps |  |
 | 룸당 SFU 총 처리량 | 3 + 10.7 = ~13.7Mbps |  |
 | 룸당 CPU (SFU) | 0.8 × 0.237 = ~0.19 vCPU/룸 vCPU | 10명 DTLS/SRTP + 패킷 포워딩 |
 
@@ -147,12 +156,13 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 | --- | --- | --- | --- |
 | Next.js FE | 300 RPS ÷ 100/Pod = 3 | 3 | 6 |
 | Task API | 150 RPS ÷ 80/Pod = 1.9 | 2 | 4 |
-| Chat API | WS 4,000연결 ÷ 2,000/Pod = 2 | 2 | 5 |
-| Media SFU | 사용자생성 pod당 최대 9룸/Pod | 4 | 10 |
+| Chat API | WS 4,000연결 ÷ 2,000/Pod = 2 | 2 | 4 |
+| Media Signaling | 시그널링 특성상 SFU 수 연동, SFU 4대 대비 여유 | 1 | 2 |
+| Media SFU | 사용자생성 pod당 최대 9룸/Pod | 1 | — |
+| COTURN | NAT 통과 보조, 노드당1개 | 1 | — |
 | AI Server | 25 RPS, GPU 고정 | 1 | 2 |
 | Redis | Cluster 최소 | 3 | — |
-| Kafka | 미러링 최소 | 2 | — |
-| TURN Relay | NAT 통과 보조, 노드당1개 | 4 | — |
+| Kafka | Cluster 최소 | 3 | — |
 
 ---
 
@@ -162,22 +172,25 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 
 | 노드 | IP | 스펙 | 역할 |
 | --- | --- | --- | --- |
-| Master 1 | 192.168.1.10 | 2 vCPU, 4GB RAM, 50GB SSD | Control Plane |
-| Master 2 | 192.168.1.11 | 2 vCPU, 4GB RAM, 50GB SSD | Control Plane |
-| Master 3 | 192.168.1.12 | 2 vCPU, 4GB RAM, 50GB SSD | Control Plane |
+| Master 1 | 192.168.1.10 | 2 vCPU, 4GB RAM, 40GB SSD | Control Plane |
+| Master 2 | 192.168.1.11 | 2 vCPU, 4GB RAM, 40GB SSD | Control Plane |
+| Master 3 | 192.168.1.12 | 2 vCPU, 4GB RAM, 40GB SSD | Control Plane |
 | VIP | 192.168.1.100 | — | kube-vip제공,kubectl/kubelet이 VIP로 apiserver접근 |
-| Worker 1 | 192.168.1.21 | 4 vCPU, 16GB RAM, 200GB SSD | 일반 워크로드 + SFU |
-| Worker 2 | 192.168.1.22 | 4 vCPU, 16GB RAM, 200GB SSD | 일반 워크로드 + SFU |
-| Worker 3 | 192.168.1.23 | 4 vCPU, 16GB RAM, 200GB SSD | 일반 워크로드 + SFU |
-| Worker 4 | 192.168.1.24 | 4 vCPU, 16GB RAM, 200GB SSD | 일반 워크로드 + SFU |
+| Worker 1 | 192.168.1.21 | 4 vCPU, 8GB RAM, 50GB SSD | 일반 워크로드 |
+| Worker 2 | 192.168.1.22 | 4 vCPU, 8GB RAM, 50GB SSD | 일반 워크로드  |
+| Worker 3 | 192.168.1.23 | 4 vCPU, 8GB RAM, 50GB SSD | 일반 워크로드  |
+| Worker 4 | 192.168.1.24 | 8 vCPU, 32GB RAM, 50GB SSD | SFU(고민..) |
 
 > **Master Node 3대 근거:** etcd는 Raft합의 알고리즘을 사용하며, 과반수(quorum)가 유지되어야 쓰기가 가능하기때문에 3대중 1대가 죽어도 과반수(2/3)가 유지되어 클러스터가 정상 동작한다. 2대면 1대 죽으면 과반수 실패(1/2), 4대면 2대 죽어야 실패인데 3대와 내결함성이 같아 비용대비 효율이 낮다.
+> 
 
-> **kube-vip를 사용한 VIP**: kubectl, kubelet등은 apiserver에 요청을 보내야하는데 master가 3개인경우 어디로 보내야하는지 모른다. kube-vip가 vip(192.168.1.100)을 제공하고 vip는 항상 현재 leader master를 가리키고 있는다. leader가 죽으면 kube-vip가 VIP를 다른 master로 자동이전(2~3초)하기때문에 kubectl, kubelet입장에서는 항상 같은 ip로 접근가능하다. 
+> **kube-vip를 사용한 VIP**: kubectl, kubelet등은 apiserver에 요청을 보내야하는데 master가 3개인경우 어디로 보내야하는지 모른다. kube-vip가 vip(192.168.1.100)을 제공하고 vip는 항상 현재 leader master를 가리키고 있는다. leader가 죽으면 kube-vip가 VIP를 다른 master로 자동이전(2~3초)하기때문에 kubectl, kubelet입장에서는 항상 같은 ip로 접근가능하다.
+> 
 
-> **Master Node 스펙 근거**:  Control Plane 컴포넌트(apiserver, etcd, scheduler, controller-manager, kube-proxy, calico-node) 합산 CPU ~1 vCPU, MEM ~2Gi. 2 vCPU / 4GB는 2배 여유를 확보한 수준이다. etcd는 디스크 I/O가 병목이므로 SSD를 사용한다.
+> **Master Node 스펙 근거**: Control Plane 컴포넌트(apiserver, etcd, scheduler, controller-manager, kube-proxy, calico-node) 합산 CPU ~1 vCPU, MEM ~2Gi. 2 vCPU / 4GB는 2배 여유를 확보한 수준이다. etcd는 디스크 I/O가 병목이므로 SSD를 사용한다.
+> 
 
-> **Worker Node 4대 근거**: SFU Pod가 hostNetwork를 사용하므로 노드당 1개만 배치 가능하다. 4대면 기본 SFU 4개로 룸 8개를 커버하며, 노드 1대 장애 시에도 전체의 25%만 손실된다. 4대(4 vCPU)가 비용 $280로 가성비를 챙길 수 있으며 가용성도 유지할수있다.
+> **Worker Node 4대 근거**: SFU Pod가 hostNetwork를 사용하므로 노드당 1개만 배치 가능하다. 단, SFU 전용 격리 없이 4대 전체에 분산 배치 시 일반 워크로드와 리소스 경합이 발생한다. 이를 방지하기 위해 Worker 4를 SFU 전용으로 Taint 격리하고, Worker 1~3는 일반 워크로드 전용으로 분리한다. SFU 1대로 룸 전체를 커버하며, 노드 1대 장애 시 100% 손실이 발생하나 일반 워크로드 안정성 확보를 우선시한 트레이드오프이다.
 > 
 
 ### 3.2 네임스페이스 구성
@@ -204,11 +217,12 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 | Next.js FE | Deploy+ClusterIP | 3 | 6 | 100m/1000m | 128/1Gi | 3000 | Rolling | L+R |
 | Task API | Deploy+ClusterIP | 2 | 4 | 500m/1500m | 512Mi/2Gi | 8080 | Rolling | L+R |
 | Chat API | Deploy+ClusterIP | 2 | 4 | 200m/1500m | 512Mi/2Gi | 8081 | Rolling | L+R |
-| Media SFU | Deploy+Headless+hostNetwork | 4 | 10 | 1500m/3000m | 512Mi/2Gi | UDP 10000-10100 | Rolling(maxUnavail:0) | custom |
-| TURN Relay | DaemonSet+hostNetwork | 노드당1 | — | 100m/1000m | 128Mi/1Gi | UDP 3478, 49152-65535 | Rolling | L(UDP) |
-| AI Server | Deploy+ClusterIP | 1 | 2 | 100m/500m |  64Mi/512Mi | 8000 | Recreate | Startup+L+R |
+| Media Signaling  | Deploy+ClusterIP | 1 | 2 | 200m/1500m | 512Mi/2Gi | 8082 | Rolling | L+R |
+| Media SFU | Deploy+Headless+hostNetwork | 1 | 1 | - | - | UDP 10000-10100 | Rolling(maxUnavail:0) | custom |
+| COTURN  | DaemonSet+hostNetwork | 1 | 1 | - | - | UDP 3478, 49152-65535 | Rolling | L(UDP) |
+| AI Server | Deploy+ClusterIP | 1 | 2 | 100m/500m | 64Mi/512Mi | 8000 | Recreate | Startup+L+R |
 | Redis | STS+Headless | 3 | — | 100m/1000m | 128Mi/2Gi | 6379 | Ordered | L(tcp) |
-| Kafka | STS+Headless | 2 | — | 100m/1000m | 256Mi/2Gi | 5672 | Ordered | L(tcp) |
+| Kafka | STS+Headless | 3 | — | 100m/1000m | 256Mi/2Gi | 5672 | Ordered | L(tcp) |
 | ArgoCD | STS+Headless | 1 | — | 100m/500m | 256Mi/512Mi | 8080 | Recreate | L+R |
 | Prometheus+Grafana | STS+Headless | 1 | — | 200m/500m | 256Mi/1Gi | 9090,3000 | Recreate | L+R |
 | Ingress | DaemonSet | 노드당1 | — | 200m/500m | 256Mi/512Mi | 80,443 | Rolling | L+R |
@@ -221,9 +235,10 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 | --- | --- | --- | --- |
 | Anti-Affinity (preferred) | FE, Task, Chat, AI | `topologyKey: hostname` | 같은 서비스 Pod 다른 노드 분산 |
 | Anti-Affinity (required) | Redis, RabbitMQ | `topologyKey: hostname` | 반드시 다른 노드 |
-| Anti-Affinity (preferred) | Media SFU | `topologyKey: hostname` | SFU Pod 노드 간 분산 |
+| Affinity | Media SFU | `topologyKey: hostname` | SFU Pod 노드 4에만 배치 |
+| Affinity | Cotun | `topologyKey: hostname` | 미디어서버가 위치한 노드4에만 배치 |
 | Affinity (preferred) | Task, Chat | Redis Pod와 같은 노드 | 캐시 latency 최소화 |
-| DaemonSet | Ingress, TURN, promtail, exporter | — | 모든 Worker에 1개씩 |
+| DaemonSet | Ingress, promtail, exporter | — | 모든 Worker에 1개씩 |
 
 ---
 
@@ -239,28 +254,28 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 
 ### 5.2 네트워크 Calico 선택 근거
 
-항목 | Flannel | Calico (iptables dataplane) | Cilium (eBPF dataplane)
--- | -- | -- | --
-네트워크 방식 | VXLAN 기반 Overlay | L3 Routing + 필요 시 VXLAN/IPIP | eBPF 기반 dataplane
-NetworkPolicy | 기본 미지원 | L3/L4 NetworkPolicy 지원 | L3~L7 Policy 지원
-Service Routing | kube-proxy (iptables) | kube-proxy (iptables) | eBPF Load Balancer (kube-proxy 제거 가능)
-성능 | 보통 (overlay encapsulation 오버헤드) | 높음 (direct routing 가능) | 매우 높음 (iptables bypass)
-Latency | overlay로 인한 추가 latency | 낮음 | 매우 낮음
-확장성 | 중간 | 높음 | 매우 높음
-Observability | 거의 없음 | 제한적 | Hubble 등 강력한 observability
-운영 안정성 | 높음 (단순 구조) | 매우 높음 (production 검증) | 비교적 최신 기술
-기능 수준 | 최소 기능 | 균형 잡힌 기능 | 고급 기능 (L7 policy, tracing 등)
-적용 환경 | 테스트 / 소규모 cluster | 일반적인 production cluster | 대규모 / 고성능 cluster
+| 항목 | Flannel | Calico (iptables dataplane) | Cilium (eBPF dataplane) |
+| --- | --- | --- | --- |
+| 네트워크 방식 | VXLAN 기반 Overlay | L3 Routing + 필요 시 VXLAN/IPIP | eBPF 기반 dataplane |
+| NetworkPolicy | 기본 미지원 | L3/L4 NetworkPolicy 지원 | L3~L7 Policy 지원 |
+| Service Routing | kube-proxy (iptables) | kube-proxy (iptables) | eBPF Load Balancer (kube-proxy 제거 가능) |
+| 성능 | 보통 (overlay encapsulation 오버헤드) | 높음 (direct routing 가능) | 매우 높음 (iptables bypass) |
+| Latency | overlay로 인한 추가 latency | 낮음 | 매우 낮음 |
+| 확장성 | 중간 | 높음 | 매우 높음 |
+| Observability | 거의 없음 | 제한적 | Hubble 등 강력한 observability |
+| 운영 안정성 | 높음 (단순 구조) | 매우 높음 (production 검증) | 비교적 최신 기술 |
+| 기능 수준 | 최소 기능 | 균형 잡힌 기능 | 고급 기능 (L7 policy, tracing 등) |
+| 적용 환경 | 테스트 / 소규모 cluster | 일반적인 production cluster | 대규모 / 고성능 cluster |
 
 > **Calico 선정 이유:**
 > 
 > 
 > 우리 서비스는 API, Chat, Media 등 여러 서비스로 구성되어 있어 서비스 간 통신 제어를 위한 NetworkPolicy 적용이 필요하다. Flannel은 VXLAN 기반 overlay 네트워크로 구조가 단순하다는 장점이 있지만 NetworkPolicy 지원이 제한적이기 때문에 서비스 환경에는 적합하지 않다고 판단하였다. Cilium은 eBPF 기반 dataplane을 통해 높은 네트워크 성능과 observability를 제공하지만, 현재 서비스 규모에서는 kube-proxy의 iptables rule 수가 병목이 될 정도로 많지 않아 eBPF 도입에 따른 성능 이점이 제한적이다. 따라서 NetworkPolicy 지원, 운영 안정성, 그리고 현재 서비스 규모에 적합한 구조를 고려하여 Calico를 선택하였다.
 > 
-> 특히 Media SFU는 hostNetwork를 사용하여 외부 UDP 트래픽을 직접 수신하는 구조이기 때문에, 네트워크 보안 측면에서 media 네임스페이스에만 외부 UDP 접근을 허용하고 나머지 네임스페이스는 `deny-all` 정책으로 제한하는 것이 중요한 요구사항있다. 
+> 특히 Media SFU는 hostNetwork를 사용하여 외부 UDP 트래픽을 직접 수신하는 구조이기 때문에, 네트워크 보안 측면에서 media 네임스페이스에만 외부 UDP 접근을 허용하고 나머지 네임스페이스는 `deny-all` 정책으로 제한하는 것이 중요한 요구사항있다.
 > 
 > Calico는 L3/L4 기반 NetworkPolicy를 네이티브로 지원하여 네임스페이스 단위의 세밀한 트래픽 제어가 가능하며, 필요 시 HostEndpoint 정책을 통해 hostNetwork 기반 서비스에도 네트워크 정책을 적용할 수 있다. 또한 Calico는 L3 라우팅 기반 네트워크 구성을 지원하여 overlay 의존도를 줄이고 안정적인 네트워크 성능을 유지할 수 있다.
->
+> 
 
 ### 5.3 네트워크 구성
 
@@ -276,9 +291,13 @@ Service CIDR: 10.96.0.0/12
 
 ### 5.4 트래픽 흐름
 
-<img width="595" height="285" alt="image" src="https://github.com/user-attachments/assets/8df84414-ef06-431d-ae56-e4468fab362d" />
+![image.png](k8s/image.png)
 
-> 핵심은 HTTP 트래픽과 WebRTC 미디어 트래픽이 다른 경로를 탄다는 것이다. HTTP는 Ingress를 통해 L7 라우팅되지만, WebRTC의 UDP 미디어 패킷은 hostNetwork를 통해 SFU Pod에 직접 도달한다. Signaling(룸 입장, 미디어 협상)만 Ingress를 경유한다.
+> **MetalLB 선정 근거:** CSP Managed Load Balancer를 사용하면 클라우드 종속이기 때문에 MetalLB를 채택했다
+
+**HAProxy 선정 근거:** HAProxy는 hitless reload를 지원해서 설정 변경시 기존 연결을 끊지 않는다, 우리 서비스 chat API의 websocket이 수만 개 연결을 유지한 상황에서 reload시 연결이 끊기는 것을 방지하기 위해 HAProxy를 사용하기로 결정했다
+
+핵심은 HTTP 트래픽과 WebRTC 미디어 트래픽이 다른 경로를 탄다는 것이다. HTTP는 Ingress를 통해 L7 라우팅되지만, WebRTC의 UDP 미디어 패킷은 hostNetwork를 통해 SFU Pod에 직접 도달한다. Signaling(룸 입장, 미디어 협상)만 Ingress를 경유한다.
 > 
 
 ### 5.5 Service 구성
@@ -313,7 +332,7 @@ Service CIDR: 10.96.0.0/12
 | --- | --- |
 | 기본 | deny all (모든 네임스페이스) |
 | frontend ← ingress만 허용 | Ingress에서만 FE 접근 |
-| backend-chat ← ingress + frontend +  media 허용 | Ingress + FE + SFU Signaling 접근 |
+| backend-chat ← ingress + frontend + media 허용 | Ingress + FE + SFU Signaling 접근 |
 | backend-task ← frontend +media허용 | FE + SFU Signaling 접근 |
 | ai ← backend만 허용 | BE에서만 추론 요청 |
 | middleware ← backend + media 허용 | BE와 SFU 모두 Redis/Kafka 사용 |
@@ -333,8 +352,8 @@ Service CIDR: 10.96.0.0/12
 | FE | CPU | 70% | 3 | 6 | SSR 부하 기준 |
 | AI | CPU | 70% | 1 | 2 | LLM호출 증가시 확장 |
 | Task API | CPU | 70% | 2 | 4 | DB 쿼리 병목 시 확장 |
-| Chat API | CPU + connections | 70% / 2000conn | 2 | 5 | WebSocket 연결 기반 |
-| Media SFU | CPU + room count | 70% / 2rooms | 5 | 10 | 커스텀 메트릭: Pod당 활성 룸 수 기반 확장 |
+| Chat API | CPU + connections | 70% / 2000conn | 2 | 4 | WebSocket 연결 기반 |
+| Signalling Server | CPU  | 70% | 1 | 2 | Room 입장 요청 증가시 확장 |
 
 ### 6.3 PDB (Pod Disruption Budget)
 
@@ -343,8 +362,9 @@ Service CIDR: 10.96.0.0/12
 | FE | 1 | 3개 중 1개 항상 유지 |
 | Task | 1 | 2개 중 1개 유지 |
 | Chat | 1 | 2개 중 1개 유지 |
+| Media Signaling | 1 | 2개중 1개유지 |
 | AI | 1 | 1개 유지 |
-| Media SFU | 3 | 5개 중 3개 유지 / 기본 10룸 중 6룸 이상 보호 |
+| Media SFU | 1 | 워커노드4 전체 사용 |
 | Redis | 1 | 1개 유지 |
 | Kafka | 1 | 1개 유지 |
 
@@ -356,8 +376,8 @@ Service CIDR: 10.96.0.0/12
 
 | 서비스 | 전략 | maxUnavailable | maxSurge | 근거 |
 | --- | --- | --- | --- | --- |
-| FE, Task | RollingUpdate | 25% | 25% | 표준 무중단 |
-| Chat API | RollingUpdate | 0% | 1 | WebSocket 끊김 최소화 |
+| FE, Task-BE | RollingUpdate | 25% | 25% | 표준 무중단 |
+| Chat-BE, Media Signaling | RollingUpdate | 0% | 1 | WebSocket 끊김 최소화, 미디어 시그널링 끊김 최소화 |
 | Media SFU | RollingUpdate | 0% | 1 | 활성 룸 보호. 새 Pod Ready 후에만 기존 종료 |
 | AI Server | Recreate | — | — | RUNPOD 대채용 LLM서버 |
 | Redis, Kafka | OrderedReady | — | — | 데이터 정합성 |
@@ -378,7 +398,7 @@ Service CIDR: 10.96.0.0/12
 
 ### 7.3 GitOps CI/CD 파이프라인
 
-<img width="504" height="217" alt="image 2" src="https://github.com/user-attachments/assets/fdd5050b-954f-4e04-a90a-e10df976bbab" />
+[image 2](https://github.com/user-attachments/assets/fdd5050b-954f-4e04-a90a-e10df976bbab)
 
 ---
 
@@ -439,58 +459,58 @@ helm-charts/
 ### 10.2 공통 BE Chart — values.yaml (기본값)
 
 ```yaml
-replicaCount: 1
+replicaCount:1
 image:
-  repository: registry/service
-  tag: latest
+repository: registry/service
+tag: latest
 
 service:
-  port: 80
-  targetPort: 8080
+port:80
+targetPort:8080
 
 resources:
-  requests: { cpu: 500m, memory: 1Gi }
-  limits: { cpu: 1500m, memory: 2Gi }
+requests:{cpu: 500m,memory: 1Gi}
+limits:{cpu: 1500m,memory: 2Gi}
 
 hpa:
-  enabled: true
-  minReplicas: 1
-  maxReplicas: 3
-  targetCPUUtilization: 70
+enabled:true
+minReplicas:1
+maxReplicas:3
+targetCPUUtilization:70
 
 pdb:
-  enabled: false
-  minAvailable: 1
+enabled:false
+minAvailable:1
 
 probes:
-  liveness: { path: /actuator/health, initialDelay: 30, period: 10 }
-  readiness: { path: /actuator/health, initialDelay: 20, period: 5 }
+liveness:{path: /actuator/health,initialDelay:30,period:10}
+readiness:{path: /actuator/health,initialDelay:20,period:5}
 
 affinity:
-  antiAffinity: true
-  redisAffinity: false
+antiAffinity:true
+redisAffinity:false
 
-configMapRef: ""
-secretRef: ""
+configMapRef:""
+secretRef:""
 ```
 
 ### 10.3 values-chat.yaml (Chat API 오버라이드)
 
 ```yaml
-replicaCount: 2
+replicaCount:2
 image:
-  repository: registry/chat-api
+repository: registry/chat-api
 service:
-  targetPort: 8081
+targetPort:8081
 hpa:
-  minReplicas: 2
-  maxReplicas: 5
+minReplicas:2
+maxReplicas:5
 pdb:
-  enabled: true
-  minAvailable: 1
+enabled:true
+minAvailable:1
 affinity:
-  antiAffinity: true
-  redisAffinity: true
+antiAffinity:true
+redisAffinity:true
 configMapRef: backend-config
 secretRef: db-secret
 ```
@@ -498,38 +518,38 @@ secretRef: db-secret
 ### 10.4 Media SFU Chart — values.yaml
 
 ```yaml
-replicaCount: 5
+replicaCount:5
 image:
-  repository: registry/mediasoup-sfu
-  tag: latest
+repository: registry/mediasoup-sfu
+tag: latest
 
-hostNetwork: true
+hostNetwork:true
 dnsPolicy: ClusterFirstWithHostNet
 
 resources:
-  requests: { cpu: 2000m, memory: 1Gi }
-  limits: { cpu: 3000m, memory: 2Gi }
+requests:{cpu: 2000m,memory: 1Gi}
+limits:{cpu: 3000m,memory: 2Gi}
 
 hpa:
-  enabled: true
-  minReplicas: 5
-  maxReplicas: 10
-  targetCPUUtilization: 70
-  customMetric:
-    name: sfu_active_rooms
-    averageValue: "2"
+enabled:true
+minReplicas:5
+maxReplicas:10
+targetCPUUtilization:70
+customMetric:
+name: sfu_active_rooms
+averageValue:"2"
 
 pdb:
-  enabled: true
-  minAvailable: 3
+enabled:true
+minAvailable:3
 
-terminationGracePeriodSeconds: 300
+terminationGracePeriodSeconds:300
 
 ports:
-  signaling: 3443
-  rtpMin: 10000
-  rtpMax: 10100
-  maxRoomsPerPod: 2
+signaling:3443
+rtpMin:10000
+rtpMax:10100
+maxRoomsPerPod:2
 ```
 
 ### 10.5 Helm 배포 명령
@@ -554,8 +574,7 @@ helm rollback chat-api 1 -n backend
 
 ### 11.1 CI/CD 전체 파이프라인
 
-<img width="328" height="311" alt="image 3" src="https://github.com/user-attachments/assets/28337f3c-0b2a-4cbf-8760-149d0975016a" />
-
+[image 3](https://github.com/user-attachments/assets/28337f3c-0b2a-4cbf-8760-149d0975016a)
 
 ### 11.2 ArgoCD Application 예시
 
@@ -563,24 +582,24 @@ helm rollback chat-api 1 -n backend
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: media-sfu
-  namespace: argocd
+name: media-sfu
+namespace: argocd
 spec:
-  project: default
-  source:
-    repoURL: https://github.com/our-team/helm-charts.git
-    targetRevision: main
-    path: charts/media-sfu
-    helm:
-      valueFiles:
-        - ../../environments/values-prod.yaml
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: media
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
+project: default
+source:
+repoURL: https://github.com/our-team/helm-charts.git
+targetRevision: main
+path: charts/media-sfu
+helm:
+valueFiles:
+- ../../environments/values-prod.yaml
+destination:
+server: https://kubernetes.default.svc
+namespace: media
+syncPolicy:
+automated:
+prune:true
+selfHeal:true
 ```
 
 ### 11.3 서비스별 Sync 정책
@@ -614,88 +633,88 @@ helm rollback media-sfu 1 -n media
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: media-sfu
-  namespace: media
+name: media-sfu
+namespace: media
 spec:
-  replicas: 5
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 0     # 기존 Pod를 먼저 죽이지 않음
-      maxSurge: 1
-  selector:
-    matchLabels:
-      app: media-sfu
-  template:
-    metadata:
-      labels:
-        app: media-sfu
-      annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "3443"
-    spec:
-      hostNetwork: true
-      dnsPolicy: ClusterFirstWithHostNet
-      terminationGracePeriodSeconds: 300
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              podAffinityTerm:
-                labelSelector:
-                  matchLabels:
-                    app: media-sfu
-                topologyKey: "kubernetes.io/hostname"
-      containers:
-        - name: mediasoup-sfu
-          image: registry/mediasoup-sfu:latest
-          ports:
-            - containerPort: 3443
-              protocol: TCP
-          resources:
-            requests:
-              cpu: "2000m"
-              memory: "1Gi"
-            limits:
-              cpu: "3000m"
-              memory: "2Gi"
-          env:
-            - name: RTP_MIN_PORT
-              value: "10000"
-            - name: RTP_MAX_PORT
-              value: "10100"
-            - name: ANNOUNCED_IP
-              valueFrom:
-                fieldRef:
-                  fieldPath: status.hostIP    # 노드의 공인 IP를 SFU에 전달
-            - name: REDIS_URL
-              valueFrom:
-                configMapKeyRef:
-                  name: media-config
-                  key: REDIS_URL
-          startupProbe:
-            httpGet:
-              path: /healthz
-              port: 3443
-            failureThreshold: 12
-            periodSeconds: 5
-          livenessProbe:
-            httpGet:
-              path: /healthz
-              port: 3443
-            periodSeconds: 15
-          readinessProbe:
-            httpGet:
-              path: /ready      # room-count < max일 때만 200
-              port: 3443
-            periodSeconds: 5
-          lifecycle:
-            preStop:
-              exec:
-                command:
-                  - /bin/sh
-                  - -c
-                  - |
+replicas:5
+strategy:
+type: RollingUpdate
+rollingUpdate:
+maxUnavailable:0     # 기존 Pod를 먼저 죽이지 않음
+maxSurge:1
+selector:
+matchLabels:
+app: media-sfu
+template:
+metadata:
+labels:
+app: media-sfu
+annotations:
+prometheus.io/scrape:"true"
+prometheus.io/port:"3443"
+spec:
+hostNetwork:true
+dnsPolicy: ClusterFirstWithHostNet
+terminationGracePeriodSeconds:300
+affinity:
+podAntiAffinity:
+preferredDuringSchedulingIgnoredDuringExecution:
+-weight:100
+podAffinityTerm:
+labelSelector:
+matchLabels:
+app: media-sfu
+topologyKey:"kubernetes.io/hostname"
+containers:
+-name: mediasoup-sfu
+image: registry/mediasoup-sfu:latest
+ports:
+-containerPort:3443
+protocol: TCP
+resources:
+requests:
+cpu:"2000m"
+memory:"1Gi"
+limits:
+cpu:"3000m"
+memory:"2Gi"
+env:
+-name: RTP_MIN_PORT
+value:"10000"
+-name: RTP_MAX_PORT
+value:"10100"
+-name: ANNOUNCED_IP
+valueFrom:
+fieldRef:
+fieldPath: status.hostIP    # 노드의 공인 IP를 SFU에 전달
+-name: REDIS_URL
+valueFrom:
+configMapKeyRef:
+name: media-config
+key: REDIS_URL
+startupProbe:
+httpGet:
+path: /healthz
+port:3443
+failureThreshold:12
+periodSeconds:5
+livenessProbe:
+httpGet:
+path: /healthz
+port:3443
+periodSeconds:15
+readinessProbe:
+httpGet:
+path: /ready      # room-count < max일 때만 200
+port:3443
+periodSeconds:5
+lifecycle:
+preStop:
+exec:
+command:
+- /bin/sh
+- -c
+                  -|
                     curl -X POST http://localhost:3443/admin/drain
                     while [ $(curl -s http://localhost:3443/admin/room-count) -gt 0 ]; do
                       sleep 10
@@ -708,61 +727,61 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: chat-api
-  namespace: backend
+name: chat-api
+namespace: backend
 spec:
-  replicas: 2
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 0
-      maxSurge: 1
-  selector:
-    matchLabels:
-      app: chat-api
-  template:
-    spec:
-      terminationGracePeriodSeconds: 60
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              podAffinityTerm:
-                labelSelector:
-                  matchLabels:
-                    app: chat-api
-                topologyKey: "kubernetes.io/hostname"
-        podAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 50
-              podAffinityTerm:
-                labelSelector:
-                  matchLabels:
-                    app: redis
-                topologyKey: "kubernetes.io/hostname"
-      containers:
-        - name: chat-api
-          image: registry/chat-api:latest
-          ports:
-            - containerPort: 8081
-          resources:
-            requests: { cpu: "500m", memory: "1Gi" }
-            limits: { cpu: "1500m", memory: "2Gi" }
-          envFrom:
-            - configMapRef: { name: backend-config }
-            - secretRef: { name: db-secret }
-          livenessProbe:
-            httpGet: { path: /actuator/health, port: 8081 }
-            initialDelaySeconds: 30
-            periodSeconds: 10
-          readinessProbe:
-            httpGet: { path: /actuator/health, port: 8081 }
-            initialDelaySeconds: 20
-            periodSeconds: 5
-          lifecycle:
-            preStop:
-              exec:
-                command: ["/bin/sh", "-c", "sleep 5 && kill -SIGTERM 1"]
+replicas:2
+strategy:
+type: RollingUpdate
+rollingUpdate:
+maxUnavailable:0
+maxSurge:1
+selector:
+matchLabels:
+app: chat-api
+template:
+spec:
+terminationGracePeriodSeconds:60
+affinity:
+podAntiAffinity:
+preferredDuringSchedulingIgnoredDuringExecution:
+-weight:100
+podAffinityTerm:
+labelSelector:
+matchLabels:
+app: chat-api
+topologyKey:"kubernetes.io/hostname"
+podAffinity:
+preferredDuringSchedulingIgnoredDuringExecution:
+-weight:50
+podAffinityTerm:
+labelSelector:
+matchLabels:
+app: redis
+topologyKey:"kubernetes.io/hostname"
+containers:
+-name: chat-api
+image: registry/chat-api:latest
+ports:
+-containerPort:8081
+resources:
+requests:{cpu:"500m",memory:"1Gi"}
+limits:{cpu:"1500m",memory:"2Gi"}
+envFrom:
+-configMapRef:{name: backend-config}
+-secretRef:{name: db-secret}
+livenessProbe:
+httpGet:{path: /actuator/health,port:8081}
+initialDelaySeconds:30
+periodSeconds:10
+readinessProbe:
+httpGet:{path: /actuator/health,port:8081}
+initialDelaySeconds:20
+periodSeconds:5
+lifecycle:
+preStop:
+exec:
+command:["/bin/sh","-c","sleep 5 && kill -SIGTERM 1"]
 ```
 
 ### 12.3 Redis StatefulSet
@@ -771,43 +790,43 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: redis
-  namespace: middleware
+name: redis
+namespace: middleware
 spec:
-  serviceName: redis-svc
-  replicas: 3
-  podManagementPolicy: OrderedReady
-  selector:
-    matchLabels:
-      app: redis
-  template:
-    spec:
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  app: redis
-              topologyKey: "kubernetes.io/hostname"
-      containers:
-        - name: redis
-          image: redis:7-alpine
-          ports: [{ containerPort: 6379 }]
-          resources:
-            requests: { cpu: "500m", memory: "1Gi" }
-            limits: { cpu: "1000m", memory: "2Gi" }
-          livenessProbe:
-            tcpSocket: { port: 6379 }
-            periodSeconds: 10
-          volumeMounts:
-            - name: redis-data
-              mountPath: /data
-  volumeClaimTemplates:
-    - metadata: { name: redis-data }
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests: { storage: 10Gi }
+serviceName: redis-svc
+replicas:3
+podManagementPolicy: OrderedReady
+selector:
+matchLabels:
+app: redis
+template:
+spec:
+affinity:
+podAntiAffinity:
+requiredDuringSchedulingIgnoredDuringExecution:
+-labelSelector:
+matchLabels:
+app: redis
+topologyKey:"kubernetes.io/hostname"
+containers:
+-name: redis
+image: redis:7-alpine
+ports:[{containerPort:6379}]
+resources:
+requests:{cpu:"500m",memory:"1Gi"}
+limits:{cpu:"1000m",memory:"2Gi"}
+livenessProbe:
+tcpSocket:{port:6379}
+periodSeconds:10
+volumeMounts:
+-name: redis-data
+mountPath: /data
+volumeClaimTemplates:
+-metadata:{name: redis-data}
+spec:
+accessModes:["ReadWriteOnce"]
+resources:
+requests:{storage: 10Gi}
 ```
 
 ### 12.4 Ingress
@@ -816,36 +835,36 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: main-ingress
-  namespace: ingress
-  annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"    # WebSocket 유지
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+name: main-ingress
+namespace: ingress
+annotations:
+nginx.ingress.kubernetes.io/proxy-body-size:"50m"
+nginx.ingress.kubernetes.io/proxy-read-timeout:"3600"    # WebSocket 유지
+nginx.ingress.kubernetes.io/proxy-send-timeout:"3600"
 spec:
-  ingressClassName: nginx
-  rules:
-    - host: app.example.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend: { service: { name: nextjs-fe-svc, port: { number: 80 } } }
-    - host: api.example.com
-      http:
-        paths:
-          - path: /task
-            pathType: Prefix
-            backend: { service: { name: task-api-svc, port: { number: 80 } } }
-          - path: /chat
-            pathType: Prefix
-            backend: { service: { name: chat-api-svc, port: { number: 80 } } }
-          - path: /media/signal
-            pathType: Prefix
-            backend: { service: { name: media-signaling-svc, port: { number: 80 } } }
-          - path: /ai
-            pathType: Prefix
-            backend: { service: { name: ai-svc, port: { number: 80 } } }
+ingressClassName: nginx
+rules:
+-host: app.example.com
+http:
+paths:
+-path: /
+pathType: Prefix
+backend:{service:{name: nextjs-fe-svc,port:{number:80}}}
+-host: api.example.com
+http:
+paths:
+-path: /task
+pathType: Prefix
+backend:{service:{name: task-api-svc,port:{number:80}}}
+-path: /chat
+pathType: Prefix
+backend:{service:{name: chat-api-svc,port:{number:80}}}
+-path: /media/signal
+pathType: Prefix
+backend:{service:{name: media-signaling-svc,port:{number:80}}}
+-path: /ai
+pathType: Prefix
+backend:{service:{name: ai-svc,port:{number:80}}}
 ```
 
 ---
@@ -911,7 +930,7 @@ spec:
 
 ### 14.1 한계
 
- **Control Plane 수동 관리:** etcd 백업, 인증서 갱신, 버전 업그레이드를 운영자가 직접 수행해야 한다.
+**Control Plane 수동 관리:** etcd 백업, 인증서 갱신, 버전 업그레이드를 운영자가 직접 수행해야 한다.
 
 **스토리지 볼륨 제약:** 온프레미스에서는 NFS 또는 Longhorn 등 별도 스토리지 솔루션이 필요하다.
 
