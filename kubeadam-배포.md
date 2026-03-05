@@ -232,7 +232,7 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 | 규칙 | 대상 | 설정 | 효과 |
 | --- | --- | --- | --- |
 | Anti-Affinity (preferred) | FE, Task, Chat, AI | `topologyKey: hostname` | 같은 서비스 Pod 다른 노드 분산 |
-| Anti-Affinity (required) | Redis, RabbitMQ | `topologyKey: hostname` | 반드시 다른 노드 |
+| Anti-Affinity (required) | Redis, Kafka | `topologyKey: hostname` | 반드시 다른 노드 |
 | Affinity | Media SFU | `topologyKey: hostname` | SFU Pod 노드 4에만 배치 |
 | Affinity | Cotun | `topologyKey: hostname` | 미디어서버가 위치한 노드4에만 배치 |
 | Affinity (preferred) | Task, Chat | Redis Pod와 같은 노드 | 캐시 latency 최소화 |
