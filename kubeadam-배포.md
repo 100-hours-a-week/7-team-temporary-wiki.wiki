@@ -289,7 +289,7 @@ Service CIDR: 10.96.0.0/12
 
 ### 5.4 트래픽 흐름
 
-<img width="1192" height="508" alt="image" src="https://github.com/user-attachments/assets/9ea8697d-d9b4-4f9a-b6ca-33bf5a2c338f" />
+<img width="950" height="404" alt="image" src="https://github.com/user-attachments/assets/9ea8697d-d9b4-4f9a-b6ca-33bf5a2c338f" />
 
 
 > **MetalLB 선정 근거:** CSP Managed Load Balancer를 사용하면 클라우드 종속이기 때문에 MetalLB를 채택했다
