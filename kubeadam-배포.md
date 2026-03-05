@@ -459,102 +459,107 @@ helm-charts/
 ### 10.2 공통 BE Chart — values.yaml (기본값)
 
 ```yaml
-replicaCount:1
+replicaCount: 1
 image:
-repository: registry/service
-tag: latest
+  repository: registry/service
+  tag: latest
 
 service:
-port:80
-targetPort:8080
+  port: 80
+  targetPort: 8080
 
 resources:
-requests:{cpu: 500m,memory: 1Gi}
-limits:{cpu: 1500m,memory: 2Gi}
+  requests: { cpu: 500m, memory: 1Gi }
+  limits: { cpu: 1500m, memory: 2Gi }
 
 hpa:
-enabled:true
-minReplicas:1
-maxReplicas:3
-targetCPUUtilization:70
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilization: 70
 
 pdb:
-enabled:false
-minAvailable:1
+  enabled: false
+  minAvailable: 1
 
 probes:
-liveness:{path: /actuator/health,initialDelay:30,period:10}
-readiness:{path: /actuator/health,initialDelay:20,period:5}
+  liveness: { path: /actuator/health, initialDelay: 30, period: 10 }
+  readiness: { path: /actuator/health, initialDelay: 20, period: 5 }
 
 affinity:
-antiAffinity:true
-redisAffinity:false
+  antiAffinity: true
+  redisAffinity: false
 
-configMapRef:""
-secretRef:""
+configMapRef: ""
+secretRef: ""
+
 ```
 
 ### 10.3 values-chat.yaml (Chat API 오버라이드)
 
 ```yaml
-replicaCount:2
+replicaCount: 2
 image:
-repository: registry/chat-api
+  repository: registry/chat-api
 service:
-targetPort:8081
+  targetPort: 8081
 hpa:
-minReplicas:2
-maxReplicas:5
+  minReplicas: 2
+  maxReplicas: 5
 pdb:
-enabled:true
-minAvailable:1
+  enabled: true
+  minAvailable: 1
 affinity:
-antiAffinity:true
-redisAffinity:true
+  antiAffinity: true
+  redisAffinity: true
 configMapRef: backend-config
 secretRef: db-secret
+
 ```
 
 ### 10.4 Media SFU Chart — values.yaml
 
 ```yaml
-replicaCount:5
-image:
-repository: registry/mediasoup-sfu
-tag: latest
 
-hostNetwork:true
+replicaCount: 5
+image:
+  repository: registry/mediasoup-sfu
+  tag: latest
+
+hostNetwork: true
 dnsPolicy: ClusterFirstWithHostNet
 
 resources:
-requests:{cpu: 2000m,memory: 1Gi}
-limits:{cpu: 3000m,memory: 2Gi}
+  requests: { cpu: 2000m, memory: 1Gi }
+  limits: { cpu: 3000m, memory: 2Gi }
 
 hpa:
-enabled:true
-minReplicas:5
-maxReplicas:10
-targetCPUUtilization:70
-customMetric:
-name: sfu_active_rooms
-averageValue:"2"
+  enabled: true
+  minReplicas: 5
+  maxReplicas: 10
+  targetCPUUtilization: 70
+  customMetric:
+    name: sfu_active_rooms
+    averageValue: "2"
 
 pdb:
-enabled:true
-minAvailable:3
+  enabled: true
+  minAvailable: 3
 
-terminationGracePeriodSeconds:300
+terminationGracePeriodSeconds: 300
 
 ports:
-signaling:3443
-rtpMin:10000
-rtpMax:10100
-maxRoomsPerPod:2
+  signaling: 3443
+  rtpMin: 10000
+  rtpMax: 10100
+  maxRoomsPerPod: 2
+
 ```
 
 ### 10.5 Helm 배포 명령
 
 ```bash
+
 # Chat API 배포
 helm install chat-api ./charts/spring-boot-app \
   -n backend -f ./charts/spring-boot-app/values-chat.yaml \
@@ -566,6 +571,7 @@ helm install media-sfu ./charts/media-sfu \
 
 # 롤백
 helm rollback chat-api 1 -n backend
+
 ```
 
 ---
@@ -582,24 +588,25 @@ helm rollback chat-api 1 -n backend
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-name: media-sfu
-namespace: argocd
+  name: media-sfu
+  namespace: argocd
 spec:
-project: default
-source:
-repoURL: https://github.com/our-team/helm-charts.git
-targetRevision: main
-path: charts/media-sfu
-helm:
-valueFiles:
-- ../../environments/values-prod.yaml
-destination:
-server: https://kubernetes.default.svc
-namespace: media
-syncPolicy:
-automated:
-prune:true
-selfHeal:true
+  project: default
+  source:
+    repoURL: https://github.com/our-team/helm-charts.git
+    targetRevision: main
+    path: charts/media-sfu
+    helm:
+      valueFiles:
+        - ../../environments/values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: media
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
 ```
 
 ### 11.3 서비스별 Sync 정책
@@ -633,92 +640,93 @@ helm rollback media-sfu 1 -n media
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-name: media-sfu
-namespace: media
+  name: media-sfu
+  namespace: media
 spec:
-replicas:5
-strategy:
-type: RollingUpdate
-rollingUpdate:
-maxUnavailable:0     # 기존 Pod를 먼저 죽이지 않음
-maxSurge:1
-selector:
-matchLabels:
-app: media-sfu
-template:
-metadata:
-labels:
-app: media-sfu
-annotations:
-prometheus.io/scrape:"true"
-prometheus.io/port:"3443"
-spec:
-hostNetwork:true
-dnsPolicy: ClusterFirstWithHostNet
-terminationGracePeriodSeconds:300
-affinity:
-podAntiAffinity:
-preferredDuringSchedulingIgnoredDuringExecution:
--weight:100
-podAffinityTerm:
-labelSelector:
-matchLabels:
-app: media-sfu
-topologyKey:"kubernetes.io/hostname"
-containers:
--name: mediasoup-sfu
-image: registry/mediasoup-sfu:latest
-ports:
--containerPort:3443
-protocol: TCP
-resources:
-requests:
-cpu:"2000m"
-memory:"1Gi"
-limits:
-cpu:"3000m"
-memory:"2Gi"
-env:
--name: RTP_MIN_PORT
-value:"10000"
--name: RTP_MAX_PORT
-value:"10100"
--name: ANNOUNCED_IP
-valueFrom:
-fieldRef:
-fieldPath: status.hostIP    # 노드의 공인 IP를 SFU에 전달
--name: REDIS_URL
-valueFrom:
-configMapKeyRef:
-name: media-config
-key: REDIS_URL
-startupProbe:
-httpGet:
-path: /healthz
-port:3443
-failureThreshold:12
-periodSeconds:5
-livenessProbe:
-httpGet:
-path: /healthz
-port:3443
-periodSeconds:15
-readinessProbe:
-httpGet:
-path: /ready      # room-count < max일 때만 200
-port:3443
-periodSeconds:5
-lifecycle:
-preStop:
-exec:
-command:
-- /bin/sh
-- -c
-                  -|
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0     # 기존 Pod를 먼저 죽이지 않음
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: media-sfu
+  template:
+    metadata:
+      labels:
+        app: media-sfu
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3443"
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      terminationGracePeriodSeconds: 300
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: media-sfu
+                topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: mediasoup-sfu
+          image: registry/mediasoup-sfu:latest
+          ports:
+            - containerPort: 3443
+              protocol: TCP
+          resources:
+            requests:
+              cpu: "2000m"
+              memory: "1Gi"
+            limits:
+              cpu: "3000m"
+              memory: "2Gi"
+          env:
+            - name: RTP_MIN_PORT
+              value: "10000"
+            - name: RTP_MAX_PORT
+              value: "10100"
+            - name: ANNOUNCED_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP    # 노드의 공인 IP를 SFU에 전달
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: media-config
+                  key: REDIS_URL
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 3443
+            failureThreshold: 12
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3443
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /ready      # room-count < max일 때만 200
+              port: 3443
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
                     curl -X POST http://localhost:3443/admin/drain
                     while [ $(curl -s http://localhost:3443/admin/room-count) -gt 0 ]; do
                       sleep 10
                     done
+
 ```
 
 ### 12.2 Chat API Deployment
@@ -727,61 +735,61 @@ command:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-name: chat-api
-namespace: backend
+  name: chat-api
+  namespace: backend
 spec:
-replicas:2
-strategy:
-type: RollingUpdate
-rollingUpdate:
-maxUnavailable:0
-maxSurge:1
-selector:
-matchLabels:
-app: chat-api
-template:
-spec:
-terminationGracePeriodSeconds:60
-affinity:
-podAntiAffinity:
-preferredDuringSchedulingIgnoredDuringExecution:
--weight:100
-podAffinityTerm:
-labelSelector:
-matchLabels:
-app: chat-api
-topologyKey:"kubernetes.io/hostname"
-podAffinity:
-preferredDuringSchedulingIgnoredDuringExecution:
--weight:50
-podAffinityTerm:
-labelSelector:
-matchLabels:
-app: redis
-topologyKey:"kubernetes.io/hostname"
-containers:
--name: chat-api
-image: registry/chat-api:latest
-ports:
--containerPort:8081
-resources:
-requests:{cpu:"500m",memory:"1Gi"}
-limits:{cpu:"1500m",memory:"2Gi"}
-envFrom:
--configMapRef:{name: backend-config}
--secretRef:{name: db-secret}
-livenessProbe:
-httpGet:{path: /actuator/health,port:8081}
-initialDelaySeconds:30
-periodSeconds:10
-readinessProbe:
-httpGet:{path: /actuator/health,port:8081}
-initialDelaySeconds:20
-periodSeconds:5
-lifecycle:
-preStop:
-exec:
-command:["/bin/sh","-c","sleep 5 && kill -SIGTERM 1"]
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: chat-api
+  template:
+    spec:
+      terminationGracePeriodSeconds: 60
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: chat-api
+                topologyKey: "kubernetes.io/hostname"
+        podAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 50
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: redis
+                topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: chat-api
+          image: registry/chat-api:latest
+          ports:
+            - containerPort: 8081
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits: { cpu: "1500m", memory: "2Gi" }
+          envFrom:
+            - configMapRef: { name: backend-config }
+            - secretRef: { name: db-secret }
+          livenessProbe:
+            httpGet: { path: /actuator/health, port: 8081 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8081 }
+            initialDelaySeconds: 20
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5 && kill -SIGTERM 1"]
 ```
 
 ### 12.3 Redis StatefulSet
@@ -790,81 +798,84 @@ command:["/bin/sh","-c","sleep 5 && kill -SIGTERM 1"]
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-name: redis
-namespace: middleware
+  name: redis
+  namespace: middleware
 spec:
-serviceName: redis-svc
-replicas:3
-podManagementPolicy: OrderedReady
-selector:
-matchLabels:
-app: redis
-template:
-spec:
-affinity:
-podAntiAffinity:
-requiredDuringSchedulingIgnoredDuringExecution:
--labelSelector:
-matchLabels:
-app: redis
-topologyKey:"kubernetes.io/hostname"
-containers:
--name: redis
-image: redis:7-alpine
-ports:[{containerPort:6379}]
-resources:
-requests:{cpu:"500m",memory:"1Gi"}
-limits:{cpu:"1000m",memory:"2Gi"}
-livenessProbe:
-tcpSocket:{port:6379}
-periodSeconds:10
-volumeMounts:
--name: redis-data
-mountPath: /data
-volumeClaimTemplates:
--metadata:{name: redis-data}
-spec:
-accessModes:["ReadWriteOnce"]
-resources:
-requests:{storage: 10Gi}
+  serviceName: redis-svc
+  replicas: 3
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: redis
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports: [{ containerPort: 6379 }]
+          resources:
+            requests: { cpu: "500m", memory: "1Gi" }
+            limits: { cpu: "1000m", memory: "2Gi" }
+          livenessProbe:
+            tcpSocket: { port: 6379 }
+            periodSeconds: 10
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata: { name: redis-data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: { storage: 10Gi }
+
 ```
 
 ### 12.4 Ingress
 
 ```yaml
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-name: main-ingress
-namespace: ingress
-annotations:
-nginx.ingress.kubernetes.io/proxy-body-size:"50m"
-nginx.ingress.kubernetes.io/proxy-read-timeout:"3600"    # WebSocket 유지
-nginx.ingress.kubernetes.io/proxy-send-timeout:"3600"
+  name: main-ingress
+  namespace: ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"    # WebSocket 유지
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
 spec:
-ingressClassName: nginx
-rules:
--host: app.example.com
-http:
-paths:
--path: /
-pathType: Prefix
-backend:{service:{name: nextjs-fe-svc,port:{number:80}}}
--host: api.example.com
-http:
-paths:
--path: /task
-pathType: Prefix
-backend:{service:{name: task-api-svc,port:{number:80}}}
--path: /chat
-pathType: Prefix
-backend:{service:{name: chat-api-svc,port:{number:80}}}
--path: /media/signal
-pathType: Prefix
-backend:{service:{name: media-signaling-svc,port:{number:80}}}
--path: /ai
-pathType: Prefix
-backend:{service:{name: ai-svc,port:{number:80}}}
+  ingressClassName: nginx
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: nextjs-fe-svc, port: { number: 80 } } }
+    - host: api.example.com
+      http:
+        paths:
+          - path: /task
+            pathType: Prefix
+            backend: { service: { name: task-api-svc, port: { number: 80 } } }
+          - path: /chat
+            pathType: Prefix
+            backend: { service: { name: chat-api-svc, port: { number: 80 } } }
+          - path: /media/signal
+            pathType: Prefix
+            backend: { service: { name: media-signaling-svc, port: { number: 80 } } }
+          - path: /ai
+            pathType: Prefix
+            backend: { service: { name: ai-svc, port: { number: 80 } } }
+
 ```
 
 ---
@@ -956,6 +967,7 @@ backend:{service:{name: ai-svc,port:{number:80}}}
 
 | 서버 | 스펙 | AWS 환산 (월) |
 | --- | --- | --- |
-| Master 3대 | 각 2 vCPU, 4GB RAM | t3.medium ×3 ~$90 |
-| Worker 4대 | 각 4 vCPU, 16GB RAM | m5.large ×4 ~$280 |
-| **합계** | **7대** | **~$370/월 (약 49만원)** + RDS, S3 별도 |
+| Master 3대 | 각 2 vCPU, 4GB RAM | t3.medium ×3 ~$110 |
+| Worker 3대 | 각 2 vCPU, 8GB RAM | t3.large ×3 ~$230 |
+| Worker 1대 | 8 vCPU, 16GB RAM | c6i.2xlarge x1 ~$280 |
+| **합계** | **7대** | **~$620/월 (약 90만원)** + RDS, S3 별도 |
