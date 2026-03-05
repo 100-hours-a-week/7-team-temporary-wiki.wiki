@@ -1,8 +1,6 @@
-# k8s
-
 # 쿠버네티스 설계 5단계 - kubeadm
 
-[image](https://github.com/user-attachments/assets/7516b61d-e041-4d82-9c9f-759fe4bb91f1)
+<img width="828" height="579" alt="image" src="https://github.com/user-attachments/assets/a19c4387-01d6-451d-9859-6de8eae01282" />
 
 ## 1. Kubeadm 도입 배경 및 필요성
 
@@ -291,7 +289,8 @@ Service CIDR: 10.96.0.0/12
 
 ### 5.4 트래픽 흐름
 
-![image.png](k8s/image.png)
+<img width="1192" height="508" alt="image" src="https://github.com/user-attachments/assets/9ea8697d-d9b4-4f9a-b6ca-33bf5a2c338f" />
+
 
 > **MetalLB 선정 근거:** CSP Managed Load Balancer를 사용하면 클라우드 종속이기 때문에 MetalLB를 채택했다
 
@@ -398,9 +397,8 @@ Service CIDR: 10.96.0.0/12
 
 ### 7.3 GitOps CI/CD 파이프라인
 
-[image 2](https://github.com/user-attachments/assets/fdd5050b-954f-4e04-a90a-e10df976bbab)
+<img width="1008" height="434" alt="image" src="https://github.com/user-attachments/assets/d884b83f-5357-4158-86f7-fe734cad6ac6" />
 
----
 
 ## 8. SPOF 분석 및 고가용성
 
@@ -580,7 +578,8 @@ helm rollback chat-api 1 -n backend
 
 ### 11.1 CI/CD 전체 파이프라인
 
-[image 3](https://github.com/user-attachments/assets/28337f3c-0b2a-4cbf-8760-149d0975016a)
+<img width="656" height="622" alt="image" src="https://github.com/user-attachments/assets/bdc5ebce-cee4-4294-bba3-475059b9a559" />
+
 
 ### 11.2 ArgoCD Application 예시
 
