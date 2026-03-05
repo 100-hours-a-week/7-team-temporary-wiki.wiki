@@ -180,30 +180,7 @@ MAU 1,000만을 목표로 하되, 초기에는 전체 트래픽의 5~10%에서 �
 > **Worker Node 4대 근거**: SFU Pod가 hostNetwork를 사용하므로 노드당 1개만 배치 가능하다. 4대면 기본 SFU 4개로 룸 8개를 커버하며, 노드 1대 장애 시에도 전체의 25%만 손실된다. 4대(4 vCPU)가 비용 $280로 가성비를 챙길 수 있으며 가용성도 유지할수있다.
 > 
 
-### 3.2 노드별 Pod 분산 배치
-
-<img width="900" height="601.7" alt="image" src="https://github.com/user-attachments/assets/c17868a1-124d-4007-9c47-40a1aa2b7cc5" />
-
-
-|  | Worker 1 | Worker 2 | Worker 3 | Worker 4 |
-| --- | --- | --- | --- | --- |
-| Ingress (DaemonSet) | 기본 | 기본 | 기본 | 기본 |
-| FE Pod | 1개 | 1개 | 1개 | — |
-| Task Pod | 1개 | — | — | 1개 |
-| Chat Pod | — | 1개 | — | 1개 |
-| Media SFU Pod | 1개 | 1개 | 1개 | 1개 |
-| AI Pod | — | — | 1개  |  |
-| TURN Relay (DaemonSet) | 기본 | 기본 | 기본 | 기본 |
-| Redis | redis-0 | redis-1 | redis-2 |  |
-| Kafka | kafka-0 | — | — | kafka-1 |
-| ArgoCD | 1개 |  |  |  |
-| Prometheus + Grafana |  | 1개 |  |  |
-| promtail (DaemonSet) | 기본 | 기본 | 기본 | 기본 |
-| node-exporter (DaemonSet) | 기본 | 기본 | 기본 | 기본 |
-| **CPU request 합계** | ~2.4 vCPU | ~2.4 vCPU | ~2..1vCPU | ~2.3 vCPU |
-| **MEM request 합계** | ~1.9Gi | ~1.9Gi | ~1.5Gi | ~1.7Gi |
-
-### 3.3 네임스페이스 구성
+### 3.2 네임스페이스 구성
 
 | Namespace | 포함 리소스 | 목적 |
 | --- | --- | --- |
