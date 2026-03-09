@@ -5,7 +5,7 @@
 - AI 응답: `{"detail":[{"type":"missing","loc":["body"],"msg":"Field required","input":null}]}`
 - 특징:
   - 동일 코드/요청인데 `https` 경로(staging)는 정상
-  - private `http://10.x.x.x:8000` 경로에서만 실패
+  - private `http://x.x.x.x:8000` 경로에서만 실패
 
 ## 2. 실제 관측 로그
 
@@ -104,7 +104,7 @@ Request factory JdkClientHttpRequestFactory does not have a suitable setConnectT
    - `ai planner request` 출력 여부
    - 422 body 상세 확인
 3. AI 로그 확인
-   - `POST /ai/v1/planners` 수신 여부
+   - `POST {path}` 수신 여부
    - `request=None` 여부
 4. 패치 적용 후 재확인
    - 422 body missing이 사라지는지
