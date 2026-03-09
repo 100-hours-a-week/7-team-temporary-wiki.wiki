@@ -1,7 +1,7 @@
 # Spring Boot -> FastAPI(private HTTP) 호출 시 422(body missing) 트러블슈팅
 
 ## 1. 개요
-- 현상: BE(Spring Boot)에서 AI(FastAPI) `POST /ai/v1/planners` 호출 시 `422 Unprocessable Entity`
+- 현상: BE(Spring Boot)에서 AI(FastAPI) `POST {path}` 호출 시 `422 Unprocessable Entity`
 - AI 응답: `{"detail":[{"type":"missing","loc":["body"],"msg":"Field required","input":null}]}`
 - 특징:
   - 동일 코드/요청인데 `https` 경로(staging)는 정상
