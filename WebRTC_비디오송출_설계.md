@@ -3,15 +3,17 @@
 ## 1. 목표와 전제
 - 목표: 기존 채팅방(`OPEN_CHAT`) 기반으로 최대 10명 카메라 송출 지원
 - 전제:
-  - 방 생성 API는 기존 재사용, `type`만 확장(`VIDEO_CHAT`)
+  - 방 생성 API는 기존 재사용, `type`은 `CAM_STUDY` 사용
+  - 사용자는 CAM_STUDY 방 생성 가능
+  - CAM_STUDY 최대 인원은 10명
   - 참여자는 `cameraEnabled=true`인 경우에만 publish(송출)
   - 기존 STOMP(`/ws`, `/pub`, `/sub`)는 시그널링 채널로 활용
   - 백엔드(Sprint 범위): 룸/참여자 상태 관리, 시그널링 중계, 인증/권한, 관측성
-  - **미디어 서버는 클라우드 환경에서 운영(필수)**
+  - **미디어 서버는 Self-hosted LiveKit(Private VPC)로 운영(확정)**
   - **직접 WebRTC 엔진 구현은 지양하고, 검증된 라이브러리/SDK 우선**
 
 ## 1.1 설계 원칙
-- 원칙 1: 미디어 라우팅/ICE/TURN/스케일링은 **Cloud SFU 서비스**에 위임
+- 원칙 1: 미디어 라우팅/ICE/TURN/스케일링은 **Self-hosted LiveKit SFU**에 위임
 - 원칙 2: 백엔드는 토큰 발급/권한/상태 동기화에 집중
 
 ## 2. WebRTC 방식 3가지 비교
@@ -36,9 +38,8 @@
 ## 3. 결정안
 - **SFU 기반** 구현
 - 후보: LiveKit / Janus / mediasoup(자체)
-- 현재 팀/속도 기준: **LiveKit Cloud(Managed) 1순위**
-  - 이유: SDK/문서 성숙, 운영 부담 최소, 10명 규모 즉시 대응 가능
-  - 차선: Self-hosted LiveKit (VPC 내부 운영 필요 시)
+- 확정: **Self-hosted LiveKit (Private VPC)**
+  - 이유: 내부망 통신 경로 통제, 보안/운영 정책 정합성, 기존 private 환경과 일치
 
 ## 4. 각 파트별 역할
 - BE 서버(현재 Spring):
@@ -46,9 +47,9 @@
   - WebRTC 세션 토큰 발급
   - 참여/퇴장/카메라 상태 소스 오브 트루스
   - STOMP 이벤트 브로드캐스트(입장,카메라 on/off,오류)
-- Cloud Media Server (LiveKit Cloud):
+- Self-hosted LiveKit Media Server:
   - 실제 미디어 라우팅(SFU), ICE/TURN, 세션 관리
-  - 방 단위 확장/관측/장애복구를 플랫폼에 위임
+  - 방 단위 확장/관측/장애복구를 우리 인프라에서 운영
 - Redis:
   - 멀티 인스턴스 이벤트 fan-out
 
@@ -58,7 +59,7 @@
 - `WebRtcTokenFacade`:
   - LiveKit roomName 규칙 생성
   - LiveKit access token 발급
-  - 발급 전 `participantActive && roomType==VIDEO_CHAT` 검증
+  - 발급 전 `participantActive && roomType==CAM_STUDY` 검증
 - `WebRtcEventFacade`(신규):
   - STOMP 브로드캐스트(`video.*`)
   - 멀티 인스턴스면 Redis pub/sub 사용
@@ -69,19 +70,22 @@
   - camera on/off 시 기존 API + SDK 트랙 enable/disable 동시 처리
 
 ## 5. 방 타입/정책
-- `ChatRoomType`에 `VIDEO_CHAT` 추가
+- `ChatRoomType.CAM_STUDY` 사용
 - 입장 정책:
   - 기존 `chat_room_participant` 재사용
   - `camera_enabled=true`면 publish 허용
   - `false`면 시청자(join only)
 - 하드 리밋:
-  - `maxParticipants <= 10` (VIDEO_CHAT 생성 시 강제)
+  - `maxParticipants <= 10` (CAM_STUDY 생성 시 강제)
+- 방 생명주기:
+  - 활성 참여자 수가 0명이 되면 방 삭제 처리
+  - 활성 참여자가 1명이고 카메라만 OFF인 경우 방은 유지
 
 ## 6. API 설계 (백엔드)
 
 ### 6.1 방 생성 (기존 확장)
 - `POST /chat-rooms`
-- 요청: 기존 + `type=VIDEO_CHAT`
+- 요청: 기존 + `type=CAM_STUDY`
 - 응답: 기존 유지 + `participantId` 유지
 
 ### 6.2 WebRTC 접속 토큰 발급
@@ -186,10 +190,22 @@
   - `JOINED_* -> LEFT`: leave/disconnect timeout
 - 불변 조건:
   - `LEFT` 상태는 publish 금지
-  - `VIDEO_CHAT`가 아닌 방은 WebRTC token 발급 금지
+  - `CAM_STUDY`가 아닌 방은 WebRTC token 발급 금지
+
+## 8.2 방 생명주기 모델
+- Room 상태:
+  - `ACTIVE`
+  - `EMPTY_PENDING_DELETE` (삭제 처리 직전)
+  - `DELETED`
+- 전이 규칙:
+  - `ACTIVE -> EMPTY_PENDING_DELETE`: 활성 참여자 수 0
+  - `EMPTY_PENDING_DELETE -> DELETED`: 삭제 트랜잭션 완료
+- 불변 조건:
+  - 마지막 1명이 `cameraEnabled=false`로 변경해도 `ACTIVE` 유지
+  - 삭제 조건은 카메라 상태가 아니라 활성 참여자 수 기준
 
 ## 9. 동작 시퀀스
-1. 사용자 A가 `VIDEO_CHAT` 방 입장
+1. 사용자 A가 `CAM_STUDY` 방 입장
 2. `POST /webrtc/token` 호출(publish 여부 포함)
 3. FE가 LiveKit connect
 4. publish 시작 시 BE에 상태 반영(또는 webhook 수신)
@@ -202,7 +218,7 @@ sequenceDiagram
     autonumber
     participant FE as Frontend
     participant BE as Spring BE
-    participant SFU as LiveKit Cloud
+    participant SFU as Self-hosted LiveKit
     participant STOMP as STOMP Broker
 
     FE->>BE: POST /chat-rooms/{roomId}/participants
@@ -224,7 +240,7 @@ sequenceDiagram
     autonumber
     participant FE as Frontend
     participant BE as Spring BE
-    participant SFU as LiveKit Cloud
+    participant SFU as Self-hosted LiveKit
     participant STOMP as STOMP Broker
 
     FE->>FE: 사용자 카메라 OFF 클릭
@@ -246,7 +262,7 @@ sequenceDiagram
     autonumber
     participant FE as Frontend
     participant BE as Spring BE
-    participant SFU as LiveKit Cloud
+    participant SFU as Self-hosted LiveKit
     participant STOMP as STOMP Broker
 
     FE->>SFU: 네트워크 불안정/연결 단절 발생
@@ -270,7 +286,7 @@ sequenceDiagram
   - BE 이벤트 `video.error` 발행
 
 ## 10.1 에러 코드 가이드
-- `VIDEO_ROOM_REQUIRED`(400): `VIDEO_CHAT`이 아닌 방
+- `VIDEO_ROOM_REQUIRED`(400): `CAM_STUDY`가 아닌 방
 - `VIDEO_PARTICIPANT_FORBIDDEN`(403): participant 권한 없음
 - `VIDEO_ROOM_CAPACITY_EXCEEDED`(409): 인원 초과
 - `VIDEO_TOKEN_ISSUE_FAILED`(503): LiveKit token 발급 실패
@@ -292,13 +308,15 @@ sequenceDiagram
   - `roomId`, `participantId`, `sessionId`, `eventType` 공통 태깅
 
 ## 13. 구현 순서 (백엔드 기준)
-1. `ChatRoomType`에 `VIDEO_CHAT` 추가 + 생성 검증
+1. `ChatRoomType.CAM_STUDY` 정책 고정 + 생성 검증
 2. WebRTC token 발급 API 추가
 3. camera 상태 변경 API와 STOMP 이벤트 연결
 4. publisher 목록 API 추가
-5. observability/logging 추가
-6. 부하/동시성 테스트(10명 입장/송출 on/off)
-7. Cloud 미디어 서버 운영값(키/시크릿/region/TTL) 환경변수화 및 시크릿 관리
+5. 방 자동 삭제 로직(활성 참여자 0명 시) 추가
+6. 마지막 1명 camera OFF 시 방 유지 규칙 검증
+7. observability/logging 추가
+8. 부하/동시성 테스트(10명 입장/송출 on/off)
+9. Self-hosted LiveKit 운영값(키/시크릿/도메인/TURN/TTL) 환경변수화 및 시크릿 관리
 
 
 ## 14. 테스트 체크리스트
@@ -324,6 +342,6 @@ sequenceDiagram
   - 토큰 발급 p95 목표 시간 내(예: 100ms~300ms)
 
 ## 15. 작업 요약
-- **방식: Cloud SFU (LiveKit Cloud 우선)**
-- **백엔드 전략: 기존 채팅방/참여자 모델 재사용 + 토큰 발급 API 추가 + camera 상태 기반 publish 제어 + 미디어 처리는 클라우드 위임**
+- **방식: Self-hosted LiveKit SFU (확정)**
+- **백엔드 전략: 기존 채팅방/참여자 모델 재사용 + 토큰 발급 API 추가 + camera 상태 기반 publish 제어 + 빈 방 자동 삭제(활성 참여자 0)**
 - **작업 난이도 대비 안정성/확장성 가장 우수**
