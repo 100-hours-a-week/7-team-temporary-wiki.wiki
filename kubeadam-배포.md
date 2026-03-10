@@ -2,7 +2,8 @@
 
 # 쿠버네티스 설계 5단계 - kubeadm
 
-[image](https://github.com/user-attachments/assets/a19c4387-01d6-451d-9859-6de8eae01282)
+<img width="1656" height="1158" alt="쿠버" src="https://github.com/user-attachments/assets/9d436b6d-816e-4326-9cdd-2c0c6db30dce" />
+
 
 ## 1. Kubeadm 도입 배경 및 필요성
 
@@ -418,7 +419,7 @@ Service CIDR: 10.96.0.0/12
 
 ### 5.4 트래픽 흐름
 
-![image.png](kubeadam-%EB%B0%B0%ED%8F%AC/image.png)
+<img width="768" height="418" alt="인그레스" src="https://github.com/user-attachments/assets/749b9ca9-546c-4af3-a5e5-ae7e2b3aa7b0" />
 
 > **ALB 선정 근거:** ALB는 HTTP/HTTPS 기반 L7 로드밸런싱을 제공하며, Path 기반 라우팅과 TLS 종료 기능을 지원한다. 우리 서비스에서는 FE, API, Chat Signaling 등 대부분의 트래픽이 HTTP/WebSocket 기반이므로 ALB를 통해 Ingress 역할을 수행하도록 설계하였다. 또한 AWS Managed Load Balancer를 사용함으로써 별도의 Ingress Controller나 L7 Proxy를 직접 운영하지 않아도 되어 운영 복잡도를 줄이고 안정적인 트래픽 처리가 가능하다.
 > 
@@ -864,7 +865,8 @@ StatefulSet은 빠른 재시작 자체보다 안정적인 재합류와 데이터
 
 ### 7.3 GitOps CI/CD 파이프라인
 
-[image](https://github.com/user-attachments/assets/d884b83f-5357-4158-86f7-fe734cad6ac6)
+<img width="1008" height="434" alt="알고시디" src="https://github.com/user-attachments/assets/ab036959-d420-47ff-9f7b-df3c4800944f" />
+
 
 ## 8. SPOF 분석 및 고가용성
 
@@ -1033,7 +1035,7 @@ helm rollback chat-api 1 -n backend
 
 ### 11.1 CI/CD 전체 파이프라인
 
-[image](https://github.com/user-attachments/assets/bdc5ebce-cee4-4294-bba3-475059b9a559)
+<img width="656" height="622" alt="cicid" src="https://github.com/user-attachments/assets/5b14d67c-f898-464b-ada0-4aa4029cfe7b" />
 
 ### 11.2 ArgoCD Application 예시
 
