@@ -93,8 +93,7 @@
 - 요청:
 ```json
 {
-  "publish": true,
-  "subscribe": true,
+  "participantId": 100,
   "cameraEnabled": true
 }
 ```
@@ -111,7 +110,7 @@
 - 처리:
   - JWT 사용자 = room participant 검증
   - `cameraEnabled` 값 업데이트
-  - SFU용 access token 발급
+  - SFU용 access token 발급(`publish=true`, `subscribe=true` 고정)
 
 ### 6.3 카메라 상태 변경
 - `PATCH /chat-rooms/participants/{participantId}`
@@ -121,21 +120,9 @@
 ```
 - 동작:
   - DB 업데이트
-  - STOMP로 `camera.state.changed` 브로드캐스트
+  - STOMP로 `video.camera.changed` 브로드캐스트
 
-### 6.4 현재 송출자 목록 조회
-- `GET /chat-rooms/{roomId}/video/publishers`
-- 응답:
-```json
-{
-  "roomId": 25,
-  "publishers": [
-    { "participantId": 100, "userId": 7, "nickname": "roy", "cameraEnabled": true }
-  ]
-}
-```
-
-### 6.5 WebRTC 연결 상태 동기화
+### 6.4 WebRTC 연결 상태 동기화
 - `POST /chat-rooms/{roomId}/video/sessions`
 - 목적:
   - FE가 LiveKit 연결 성공 시 세션 상태를 BE에 알려 운영/관측 정합성 확보
@@ -152,7 +139,8 @@
   - `video.participant.joined` 또는 `video.publish.started` 이벤트 발행
 
 ## 7. STOMP 시그널링 이벤트
-- 클라이언트 구독: `/sub/chat-rooms/{roomId}/video`
+- 클라이언트 구독(방 브로드캐스트): `/sub/room/{roomId}`
+- 클라이언트 구독(개인 에러): `/user/queue/user`
 - 이벤트 타입:
   - `video.participant.joined`
   - `video.participant.left`
@@ -206,7 +194,7 @@
 
 ## 9. 동작 시퀀스
 1. 사용자 A가 `CAM_STUDY` 방 입장
-2. `POST /webrtc/token` 호출(publish 여부 포함)
+2. `POST /webrtc/token` 호출
 3. FE가 LiveKit connect
 4. publish 시작 시 BE에 상태 반영(또는 webhook 수신)
 5. BE가 STOMP 브로드캐스트
@@ -223,7 +211,7 @@ sequenceDiagram
 
     FE->>BE: POST /chat-rooms/{roomId}/participants
     BE-->>FE: participantId
-    FE->>BE: POST /chat-rooms/{roomId}/webrtc/token (publish=true,cameraEnabled=true)
+    FE->>BE: POST /chat-rooms/{roomId}/webrtc/token (participantId,cameraEnabled=true)
     BE->>BE: participant/room 권한 검증 + cameraEnabled 저장
     BE->>SFU: AccessToken 생성(서명)
     BE-->>FE: accessToken, webrtcRoomName
@@ -311,12 +299,11 @@ sequenceDiagram
 1. `ChatRoomType.CAM_STUDY` 정책 고정 + 생성 검증
 2. WebRTC token 발급 API 추가
 3. camera 상태 변경 API와 STOMP 이벤트 연결
-4. publisher 목록 API 추가
-5. 방 자동 삭제 로직(활성 참여자 0명 시) 추가
-6. 마지막 1명 camera OFF 시 방 유지 규칙 검증
-7. observability/logging 추가
-8. 부하/동시성 테스트(10명 입장/송출 on/off)
-9. Self-hosted LiveKit 운영값(키/시크릿/도메인/TURN/TTL) 환경변수화 및 시크릿 관리
+4. 방 자동 삭제 로직(활성 참여자 0명 시) 추가
+5. 마지막 1명 camera OFF 시 방 유지 규칙 검증
+6. observability/logging 추가
+7. 부하/동시성 테스트(10명 입장/송출 on/off)
+8. Self-hosted LiveKit 운영값(키/시크릿/도메인/TURN/TTL) 환경변수화 및 시크릿 관리
 
 
 ## 14. 테스트 체크리스트
