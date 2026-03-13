@@ -17,8 +17,6 @@
 
 ## **3) 프로젝트 구조 및 기술 아키텍처**
 
-(백엔드 아키텍처 이미지)
-
 - Spring Boot 기반 REST API + STOMP 서버
 - MySQL(업무 데이터) + Redis(세션/이벤트 동기화)
 - AI 서버(FastAPI) 연동
