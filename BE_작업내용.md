@@ -17,6 +17,9 @@
 
 ## **3) 프로젝트 구조 및 기술 아키텍처**
 
+<img alt="image" src="https://github.com/user-attachments/assets/76f180fa-eb15-4389-b27b-157d11f861c5" />
+
+
 - Spring Boot 기반 REST API + STOMP 서버
 - MySQL(업무 데이터) + Redis(세션/이벤트 동기화)
 - AI 서버(FastAPI) 연동
