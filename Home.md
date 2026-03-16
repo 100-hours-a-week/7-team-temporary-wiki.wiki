@@ -7,7 +7,7 @@
 
 sam     |   ran  |  colie  |   roy   |   max
 --      |    --  |   --    |     --  |   --
-사진 입력 | 사진 입력 | 사진 입력 | <img width="130" height="130" alt="image" src="https://github.com/user-attachments/assets/b358d916-0cdf-4e97-9665-cfb333c34195" /> | <img width="130" height="130" alt="AvatarStickers_20260205_160201_17702749212240" src="https://github.com/user-attachments/assets/09f2d10c-1f5a-44bc-9edd-f8670129817a" /> | 
+<img width="130" height="130" alt="new_image" src="https://github.com/user-attachments/assets/f8909a6f-4536-42f1-ac1f-ba2cb0549657" /> | 사진 입력 | 사진 입력 | <img width="130" height="130" alt="image" src="https://github.com/user-attachments/assets/b358d916-0cdf-4e97-9665-cfb333c34195" /> | <img width="130" height="130" alt="AvatarStickers_20260205_160201_17702749212240" src="https://github.com/user-attachments/assets/09f2d10c-1f5a-44bc-9edd-f8670129817a" /> | 
 
 
 
