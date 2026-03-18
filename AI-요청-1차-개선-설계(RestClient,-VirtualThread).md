@@ -8,6 +8,8 @@
 - 고부하 시 에러율
 - tail latency(P95/P99)
 
+***
+
 ## 2. 범위
 - RestClient + VirtualThread
 - Redis RateLimit (INCR + TTL)
@@ -15,6 +17,7 @@
 - Resilience4j Circuit Breaker
 - k6 부하 테스트 + Elastic APM 비교
 
+***
 
 ## 3. 문제 정의
 ### 3.1 사용자 관점
@@ -24,6 +27,8 @@
 ### 3.2 서버 관점
 - 외부 AI 동기 호출이 병목이다.
 - 제어가 약하면 burst에서 지연/타임아웃/오류가 급증한다.
+
+***
 
 ## 4. 기술 선택 근거
 대안:
@@ -62,8 +67,11 @@
 - 1차는 \"최소 변경으로 가장 큰 위험(동시성 병목)\"을 줄이는 현실적 선택이고,
 - 비동기 구조 전환은 2차 개선에서 수행한다.
 
+***
+
 ## 5. 현재 구조 및 수치(기준선)
 - JDK: `25`
+- Tomcat: `10`
 - Tomcat `maxThreads`: 기본 `200`
 - Tomcat `acceptCount`: 기본 `100`
 - Tomcat `minSpareThreads`: 기본 `10`
@@ -90,6 +98,8 @@
 - Capacity Planning 용 근사치다.
 - 실제값은 AI 서버 응답시간, 네트워크 상태, DB/Redis 지연, 에러율에 따라 달라진다.
 
+***
+
 ## 6. 성공 기준
 ### 6.1 성능
 - 동일 부하에서 After가 Before 대비:
@@ -103,6 +113,8 @@
 
 ### 6.3 제어
 - RateLimit/Bulkhead reject가 의도대로 발생
+
+***
 
 ## 7. 상세 설계
 ### 7.1 RestClient + VirtualThread
@@ -135,6 +147,8 @@
   - waitDurationInOpenState=30s
   - half-open calls=5
 
+***
+
 ## 8. 기대 성능(초기 목표치)
 - Bulkhead 동시 실행 상한: `180`
 - RateLimit: 사용자당 `5 req / 60 sec`
@@ -147,6 +161,8 @@
 - 처리량: `+30% ~ +50%`
 - P95/P99: `20%+ 개선`
 - 버스트 실패율: `30%+ 감소`
+
+***
 
 ## 9. 측정/비교 절차 (k6 + APM)
 ### 9.1 공통 원칙
@@ -171,19 +187,4 @@
 | Bulkhead reject |  |  |  |
 | Circuit open count |  |  |  |
 
-## 10. 운영 파라미터
-필요성:
-1. 환경별 트래픽 차이
-2. 무중단 튜닝 필요
-3. 장애 시 즉시 방어 강도 조정
-
-권장:
-- `PLANNER_RATE_LIMIT_WINDOW_SEC`
-- `PLANNER_RATE_LIMIT_MAX`
-- `PLANNER_BULKHEAD_MAX_CONCURRENCY`
-- `PLANNER_BULKHEAD_ACQUIRE_TIMEOUT_MS`
-- `PLANNER_CB_SLIDING_WINDOW_SIZE`
-- `PLANNER_CB_FAILURE_RATE_THRESHOLD`
-- `PLANNER_CB_SLOW_CALL_DURATION_MS`
-- `PLANNER_CB_WAIT_OPEN_MS`
 
