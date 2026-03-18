@@ -53,6 +53,7 @@
 - [[WebRTC_비디오송출_설계]]
 - [[DB_MIGRATION_KAFKA]]
 - [[일정 캐싱 도입 설계서 (V1)]]
+- [[AI 요청 1차 개선 설계(RestClient, VirtualThread)]]
 - [[BE_트러블슈팅]]
 - [[PL 미팅 ‐ 풀스택]]
 ---
