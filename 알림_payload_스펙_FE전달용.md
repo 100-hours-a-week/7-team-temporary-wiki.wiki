@@ -7,7 +7,6 @@
 ---
 
 ## 2. 알림 Type 목록 (코드 기준 전체)
-- `SCHEDULE_CREATED`
 - `SCHEDULE_REMINDER`
 - `AI_ARRANGE_DONE`
 - `FRIEND_REQUESTED`
@@ -37,28 +36,32 @@
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `roomId` | string | 채팅방 ID |
-| `messageId` | string | 현재 구현에서는 빈 문자열 |
-| `unreadCount` | string | 현재 구현에서는 빈 문자열 |
+| `messageId` | string | 메시지 ID |
+| `unreadCount` | string | 미확인 메시지 수 |
+| `senderUserId` | string | 발신자 유저 ID |
+| `senderNickname` | string | 발신자 닉네임 |
 
 예시:
 ```json
 {
   "type": "CHAT_MESSAGE",
   "notificationId": "12345",
-  "title": "란님의 새 메시지",
+  "title": "새로운 메시지가 도착했습니다.",
   "content": "안녕하세요",
   "roomId": "57",
-  "messageId": "",
-  "unreadCount": "",
+  "messageId": "98765",
+  "unreadCount": "3",
+  "senderUserId": "13771",
+  "senderNickname": "란",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
 
-## 4.2 FRIEND_REQUESTED
+설명:
+- `title`: 고정 문구(`새로운 메시지가 도착했습니다.`)
+- `content`: 푸시 알림 본문(메시지 미리보기 텍스트)
 
-| 필드 | 타입 | 설명 |
-|---|---|---|
-| `targetUserId` | string | 현재 구현에서는 빈 문자열 |
+## 4.2 FRIEND_REQUESTED
 
 예시:
 ```json
@@ -67,16 +70,11 @@
   "notificationId": "22345",
   "title": "란님이 친구 요청을 보냈습니다.",
   "content": "목록에서 확인해주세요!",
-  "targetUserId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
 
 ## 4.3 FRIEND_CREATED
-
-| 필드 | 타입 | 설명 |
-|---|---|---|
-| `targetUserId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -85,7 +83,6 @@
   "notificationId": "32345",
   "title": "콜리님이 친구 요청을 수락했습니다.",
   "content": "친구 목록에서 확인해보세요.",
-  "targetUserId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -94,7 +91,7 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `targetUserId` | string | 현재 구현에서는 빈 문자열 |
+| `reflectionId` | string | 회고 Id |
 
 예시:
 ```json
@@ -103,7 +100,7 @@
   "notificationId": "42345",
   "title": "콜리님이 회고에 좋아요를 눌렀습니다.",
   "content": "회고를 확인해보세요.",
-  "targetUserId": "",
+  "reflectionId" : 3,
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -126,32 +123,11 @@
 }
 ```
 
-## 4.6 SCHEDULE_CREATED
-
-| 필드 | 타입 | 설명 |
-|---|---|---|
-| `scheduleId` | string | 생성된 일정 ID |
-| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
-
-예시:
-```json
-{
-  "type": "SCHEDULE_CREATED",
-  "notificationId": "62345",
-  "title": "일정이 생성되었습니다.",
-  "content": "생성된 일정을 확인해보세요.",
-  "scheduleId": "11892",
-  "dayPlanId": "",
-  "sentAt": "2026-03-23T14:05:00+09:00"
-}
-```
-
-## 4.7 SCHEDULE_REMINDER
+## 4.6 SCHEDULE_REMINDER
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `scheduleId` | string | 일정 ID |
-| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -161,12 +137,11 @@
   "title": "일정 시작 5분 전입니다.",
   "content": "09:30 코딩 테스트 준비",
   "scheduleId": "11892",
-  "dayPlanId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
 
-## 4.8 AI_ARRANGE_DONE
+## 4.7 AI_ARRANGE_DONE
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
@@ -181,28 +156,9 @@
   "title": "AI 일정 배치가 완료되었습니다.",
   "content": "배치 결과를 확인해보세요.",
   "scheduleId": "11892",
-  "dayPlanId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
-
----
-
-## 5. 생성 시점 확장 가능 여부
-- 결론: **가능**
-- 현재 누락 필드는 “전달 불가”가 아니라 “저장 안 함” 때문에 dispatch 시점에 잃어버리는 구조
-
-필요 변경:
-1. 이벤트 record에 필요한 필드 추가 (`messageId`, `unreadCount`, `peerUserId`, `reflectionId`, `dayPlanId` 등)
-2. `Notification` 엔티티에 전용 컬럼 또는 `metadata(json)` 컬럼 추가
-3. `create*Notification` 시점에 해당 값 저장
-4. `NotificationDispatchFacade`에서 저장된 값으로 payload 구성
-
----
-
-## 6. 알림 조회 API 정책
-- 알림 목록 조회(`GET /notifications`)에서는 `CHAT_MESSAGE` 타입을 제외
-- 조회 응답은 기존대로 `title`, `content` 중심으로 사용
 
 ---
 
