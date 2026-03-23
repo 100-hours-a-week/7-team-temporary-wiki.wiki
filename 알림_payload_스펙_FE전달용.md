@@ -143,11 +143,6 @@
 
 ## 4.7 AI_ARRANGE_DONE
 
-| 필드 | 타입 | 설명 |
-|---|---|---|
-| `scheduleId` | string | 현재 구현에서는 `Notification.scheduleId`를 사용 |
-| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
-
 예시:
 ```json
 {
@@ -155,7 +150,6 @@
   "notificationId": "82345",
   "title": "AI 일정 배치가 완료되었습니다.",
   "content": "배치 결과를 확인해보세요.",
-  "scheduleId": "11892",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
