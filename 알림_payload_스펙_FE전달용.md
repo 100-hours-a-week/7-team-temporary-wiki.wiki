@@ -1,7 +1,7 @@
-# 알림 Payload 스펙 (BE/FE 연동용)
+# 알림 Payload 스펙 (현재 구현 기준)
 
 ## 1. 책임 분리
-- BE: 알림 타입별 payload 데이터 구성 및 전송(FCM `data`)
+- BE: 알림 생성 시 Outbox payload 기록 + dispatch 시 Outbox payload를 병합해 FCM `data` 구성
 - FE: payload 해석 후 실제 화면 이동/화면 갱신 처리
 
 ---
@@ -18,7 +18,7 @@
 
 ---
 
-## 3. 공통 필드
+## 3. 공통 필드 (현재 구현)
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
@@ -30,18 +30,15 @@
 
 ---
 
-## 4. 타입별 필드
+## 4. 타입별 필드 (현재 구현)
 
 ## 4.1 CHAT_MESSAGE
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `roomId` | string | 채팅방 ID |
-| `messageId` | string | 메시지 ID |
-| `senderUserId` | string | 발신자 유저 ID |
-| `senderNickname` | string | 발신자 닉네임 |
-| `messagePreview` | string | 메시지 미리보기 |
-| `unreadCount` | string | 미확인 메시지 수 |
+| `messageId` | string | 현재 구현에서는 빈 문자열 |
+| `unreadCount` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -51,11 +48,8 @@
   "title": "란님의 새 메시지",
   "content": "안녕하세요",
   "roomId": "57",
-  "messageId": "98765",
-  "senderUserId": "13771",
-  "senderNickname": "란",
-  "messagePreview": "안녕하세요",
-  "unreadCount": "3",
+  "messageId": "",
+  "unreadCount": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -64,8 +58,7 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `requesterUserId` | string | 요청 보낸 유저 ID |
-| `requesterNickname` | string | 요청 보낸 유저 닉네임 |
+| `targetUserId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -74,8 +67,7 @@
   "notificationId": "22345",
   "title": "란님이 친구 요청을 보냈습니다.",
   "content": "목록에서 확인해주세요!",
-  "requesterUserId": "101",
-  "requesterNickname": "란",
+  "targetUserId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -84,8 +76,7 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `friendUserId` | string | 친구로 확정된 유저 ID |
-| `friendNickname` | string | 친구로 확정된 유저 닉네임 |
+| `targetUserId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -94,8 +85,7 @@
   "notificationId": "32345",
   "title": "콜리님이 친구 요청을 수락했습니다.",
   "content": "친구 목록에서 확인해보세요.",
-  "friendUserId": "102",
-  "friendNickname": "콜리",
+  "targetUserId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -104,9 +94,7 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `reflectionId` | string | 회고 ID |
-| `likerUserId` | string | 좋아요 누른 유저 ID |
-| `likerNickname` | string | 좋아요 누른 유저 닉네임 |
+| `targetUserId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -115,9 +103,7 @@
   "notificationId": "42345",
   "title": "콜리님이 회고에 좋아요를 눌렀습니다.",
   "content": "회고를 확인해보세요.",
-  "reflectionId": "301",
-  "likerUserId": "103",
-  "likerNickname": "콜리",
+  "targetUserId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -145,8 +131,7 @@
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `scheduleId` | string | 생성된 일정 ID |
-| `dayPlanId` | string | 일자 플랜 ID |
-| `titleText` | string | 일정 제목 |
+| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -156,8 +141,7 @@
   "title": "일정이 생성되었습니다.",
   "content": "생성된 일정을 확인해보세요.",
   "scheduleId": "11892",
-  "dayPlanId": "12724",
-  "titleText": "코딩 테스트 준비",
+  "dayPlanId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -167,9 +151,7 @@
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `scheduleId` | string | 일정 ID |
-| `dayPlanId` | string | 일자 플랜 ID |
-| `startAt` | string(time) | 일정 시작 시각 |
-| `titleText` | string | 일정 제목 |
+| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -179,9 +161,7 @@
   "title": "일정 시작 5분 전입니다.",
   "content": "09:30 코딩 테스트 준비",
   "scheduleId": "11892",
-  "dayPlanId": "12724",
-  "startAt": "09:30",
-  "titleText": "코딩 테스트 준비",
+  "dayPlanId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -190,9 +170,8 @@
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
-| `dayPlanId` | string | AI 배치 대상 일자 플랜 ID |
-| `requestId` | string | 배치 요청 식별자 |
-| `resultStatus` | string | 결과 상태 (`SUCCEEDED`/`FAILED`) |
+| `scheduleId` | string | 현재 구현에서는 `Notification.scheduleId`를 사용 |
+| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
 
 예시:
 ```json
@@ -201,16 +180,33 @@
   "notificationId": "82345",
   "title": "AI 일정 배치가 완료되었습니다.",
   "content": "배치 결과를 확인해보세요.",
-  "dayPlanId": "12724",
-  "requestId": "req-9c7f",
-  "resultStatus": "SUCCEEDED",
+  "scheduleId": "11892",
+  "dayPlanId": "",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
 
 ---
 
-## 5. FE 처리 규칙
+## 5. 생성 시점 확장 가능 여부
+- 결론: **가능**
+- 현재 누락 필드는 “전달 불가”가 아니라 “저장 안 함” 때문에 dispatch 시점에 잃어버리는 구조
+
+필요 변경:
+1. 이벤트 record에 필요한 필드 추가 (`messageId`, `unreadCount`, `peerUserId`, `reflectionId`, `dayPlanId` 등)
+2. `Notification` 엔티티에 전용 컬럼 또는 `metadata(json)` 컬럼 추가
+3. `create*Notification` 시점에 해당 값 저장
+4. `NotificationDispatchFacade`에서 저장된 값으로 payload 구성
+
+---
+
+## 6. 알림 조회 API 정책
+- 알림 목록 조회(`GET /notifications`)에서는 `CHAT_MESSAGE` 타입을 제외
+- 조회 응답은 기존대로 `title`, `content` 중심으로 사용
+
+---
+
+## 7. FE 처리 규칙
 - `type` 기준으로 화면 이동 분기
 - 상세 화면 진입 시 payload ID(`roomId`, `reportId`, `scheduleId` 등)로 데이터 재조회
 - unknown `type` 수신 시 기본 알림 목록 화면으로 fallback
