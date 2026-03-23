@@ -82,7 +82,7 @@
   "type": "FRIEND_CREATED",
   "notificationId": "32345",
   "title": "콜리님이 친구 요청을 수락했습니다.",
-  "content": "친구 목록에서 확인해보세요.",
+  "content": "친구 요청이 수락되어 친구 관계가 맺어졌습니다.",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -134,7 +134,7 @@
 {
   "type": "SCHEDULE_REMINDER",
   "notificationId": "72345",
-  "title": "일정 시작 5분 전입니다.",
+  "title": "5분 후에 일정이 시작됩니다.",
   "content": "09:30 코딩 테스트 준비",
   "scheduleId": "11892",
   "sentAt": "2026-03-23T14:05:00+09:00"
@@ -143,6 +143,11 @@
 
 ## 4.7 AI_ARRANGE_DONE
 
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `scheduleId` | string | 현재 구현에서는 `Notification.scheduleId`를 사용 |
+| `dayPlanId` | string | 현재 구현에서는 빈 문자열 |
+
 예시:
 ```json
 {
@@ -150,6 +155,7 @@
   "notificationId": "82345",
   "title": "AI 일정 배치가 완료되었습니다.",
   "content": "배치 결과를 확인해보세요.",
+  "scheduleId": "11892",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
