@@ -25,7 +25,7 @@
 | `type` | string | 알림 타입 (`CHAT_MESSAGE`, `FRIEND_REQUESTED`, ...) |
 | `notificationId` | string | 알림 식별자 |
 | `title` | string | 알림 제목 |
-| `body` | string | 알림 본문 |
+| `content` | string | 알림 본문 |
 | `sentAt` | string(datetime) | 발송 시각 |
 
 ---
@@ -49,7 +49,7 @@
   "type": "CHAT_MESSAGE",
   "notificationId": "12345",
   "title": "란님의 새 메시지",
-  "body": "안녕하세요",
+  "content": "안녕하세요",
   "roomId": "57",
   "messageId": "98765",
   "senderUserId": "13771",
@@ -72,10 +72,10 @@
 {
   "type": "FRIEND_REQUESTED",
   "notificationId": "22345",
-  "title": "민재님이 친구 요청을 보냈습니다.",
-  "body": "목록에서 확인해주세요!",
+  "title": "란님이 친구 요청을 보냈습니다.",
+  "content": "목록에서 확인해주세요!",
   "requesterUserId": "101",
-  "requesterNickname": "민재",
+  "requesterNickname": "란",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -92,10 +92,10 @@
 {
   "type": "FRIEND_CREATED",
   "notificationId": "32345",
-  "title": "채영님이 친구 요청을 수락했습니다.",
-  "body": "친구 목록에서 확인해보세요.",
+  "title": "콜리님이 친구 요청을 수락했습니다.",
+  "content": "친구 목록에서 확인해보세요.",
   "friendUserId": "102",
-  "friendNickname": "채영",
+  "friendNickname": "콜리",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -113,11 +113,11 @@
 {
   "type": "POST_LIKED",
   "notificationId": "42345",
-  "title": "은서님이 회고에 좋아요를 눌렀습니다.",
-  "body": "회고를 확인해보세요.",
+  "title": "콜리님이 회고에 좋아요를 눌렀습니다.",
+  "content": "회고를 확인해보세요.",
   "reflectionId": "301",
   "likerUserId": "103",
-  "likerNickname": "은서",
+  "likerNickname": "콜리",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
 ```
@@ -134,7 +134,7 @@
   "type": "REPORT_CREATED",
   "notificationId": "52345",
   "title": "주간 리포트가 생성되었습니다.",
-  "body": "새로운 리포트를 확인해보세요.",
+  "content": "새로운 리포트를 확인해보세요.",
   "reportId": "20",
   "sentAt": "2026-03-23T14:05:00+09:00"
 }
@@ -154,7 +154,7 @@
   "type": "SCHEDULE_CREATED",
   "notificationId": "62345",
   "title": "일정이 생성되었습니다.",
-  "body": "생성된 일정을 확인해보세요.",
+  "content": "생성된 일정을 확인해보세요.",
   "scheduleId": "11892",
   "dayPlanId": "12724",
   "titleText": "코딩 테스트 준비",
@@ -177,7 +177,7 @@
   "type": "SCHEDULE_REMINDER",
   "notificationId": "72345",
   "title": "일정 시작 5분 전입니다.",
-  "body": "09:30 코딩 테스트 준비",
+  "content": "09:30 코딩 테스트 준비",
   "scheduleId": "11892",
   "dayPlanId": "12724",
   "startAt": "09:30",
@@ -200,7 +200,7 @@
   "type": "AI_ARRANGE_DONE",
   "notificationId": "82345",
   "title": "AI 일정 배치가 완료되었습니다.",
-  "body": "배치 결과를 확인해보세요.",
+  "content": "배치 결과를 확인해보세요.",
   "dayPlanId": "12724",
   "requestId": "req-9c7f",
   "resultStatus": "SUCCEEDED",
