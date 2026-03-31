@@ -51,7 +51,7 @@
 - [[AI_개인화_데이터_적재_설계]]
 - [[서버_내부_Redis_활용_방안_설계]]
 - [[WebRTC_비디오송출_설계]]
-- [[DB_MIGRATION_KAFKA]]
+- [[DB_MIGRATION_WITH_KAFKA_CDC]]
 - [[일정 캐싱 도입 설계서 (V1)]]
 - [[AI 요청 1차 개선 설계(RestClient, VirtualThread)]]
 - [[BE_트러블슈팅]]
