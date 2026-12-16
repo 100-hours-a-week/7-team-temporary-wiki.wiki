@@ -1,1 +1,4 @@
-[SpringBoot_FastAPI_HTTP통신_422_Body누락_h2c업그레이드_트러블슈팅](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/SpringBoot_FastAPI_HTTP%ED%86%B5%EC%8B%A0_422_Body%EB%88%84%EB%9D%BD_h2c%EC%97%85%EA%B7%B8%EB%A0%88%EC%9D%B4%EB%93%9C_%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85)
+[SpringBoot_FastAPI_HTTP통신_422_Body누락_h2c업그레이드_트러블슈팅](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/SpringBoot_FastAPI_HTTP%ED%86%B5%EC%8B%A0_422_Body%EB%88%84%EB%9D%BD_h2c%EC%97%85%EA%B7%B8%EB%A0%88%EC%9D%B4%EB%93%9C_%ED%8A%B8%EB%9F%AC%EB%B8%94%EC%8A%88%ED%8C%85) <br></br>
+
+
+[FE 화면에 표시된 시각이 의도한 시각과 9시간 차이 나는 문제](https://github.com/100-hours-a-week/7-team-temporary-wiki/wiki/FE-%ED%99%94%EB%A9%B4%EC%97%90-%ED%91%9C%EC%8B%9C%EB%90%9C-%EC%8B%9C%EA%B0%81%EC%9D%B4-%EC%9D%98%EB%8F%84%ED%95%9C-%EC%8B%9C%EA%B0%81%EA%B3%BC-9%EC%8B%9C%EA%B0%84-%EC%B0%A8%EC%9D%B4-%EB%82%98%EB%8A%94-%EB%AC%B8%EC%A0%9C)
